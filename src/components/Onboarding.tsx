@@ -49,7 +49,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       name: name.trim(),
       rank: userType === "seafarer" ? rank.trim() : "General NRI",
       vessel:
-        userType === "seafarer" ? vessel.trim() || "MV Ocean Star" : "None",
+        userType === "seafarer" ? vessel.trim() || "Not set" : "None",
       dob,
       userType,
     });
