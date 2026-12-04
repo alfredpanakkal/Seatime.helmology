@@ -834,7 +834,7 @@ export default function App() {
                 className={`w-3.5 h-3.5 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
               />
               <span className="truncate max-w-[110px]">
-                {cloudAccount ? "Cloud Synced" : "Guest Mode"}
+                {cloudAccount ? "Google Account" : "Device Storage"}
               </span>
             </button>
           </div>
