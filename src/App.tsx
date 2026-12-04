@@ -1008,7 +1008,6 @@ export default function App() {
             onClick={() => setIsMobileMoreOpen((open) => !open)}
             aria-label="More navigation"
             aria-expanded={isMobileMoreOpen}
-            aria-haspopup="true"
             aria-controls={isMobileMoreOpen ? "mobile-more-menu" : undefined}
             aria-current={isMorePageActive ? "page" : undefined}
             className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
