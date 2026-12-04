@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { FYData } from "../types";
 import { daysBetween, fyFromDate, formatDateStr } from "../utils/calc";
 import { Ship, Clock, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -7,8 +7,15 @@ interface ActiveContractTrackerProps {
   fyData: FYData[];
 }
 
+function toLocalDateInputValue(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function ActiveContractTracker({ fyData }: ActiveContractTrackerProps) {
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = toLocalDateInputValue(new Date());
   const currentFYYear = fyFromDate(new Date());
   const currentFYKey = `${currentFYYear}-${(currentFYYear + 1).toString().slice(-2)}`;
 
@@ -25,7 +32,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   const signOn = new Date(signOnDate || todayStr);
   const estimatedSignOff = new Date(signOn);
   estimatedSignOff.setMonth(estimatedSignOff.getMonth() + contractMonths);
-  const estimatedSignOffStr = estimatedSignOff.toISOString().split("T")[0];
+  const estimatedSignOffStr = toLocalDateInputValue(estimatedSignOff);
 
   // Total Contract Duration Days
   const totalContractDays = daysBetween(signOn, estimatedSignOff);
@@ -33,16 +40,12 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   // Today progress
   const now = new Date();
   let daysServed = 0;
-  let daysRemainingContract = totalContractDays;
 
   if (now >= signOn) {
-    if (now <= estimatedSignOff) {
-      daysServed = daysBetween(signOn, now);
-      daysRemainingContract = totalContractDays - daysServed;
-    } else {
-      daysServed = totalContractDays;
-      daysRemainingContract = 0;
-    }
+    daysServed =
+      now <= estimatedSignOff
+        ? daysBetween(signOn, now)
+        : totalContractDays;
   }
 
   // Days needed in current FY to reach target NRI status
@@ -50,7 +53,6 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
 
   // Calculate exact date in current FY when NRI status is achieved
   let nriAchievedDateStr = "—";
-  let daysToNRI = 0;
   let contractReachesNRI = false;
 
   if (neededNRIDaysInFY <= 0) {
@@ -60,8 +62,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
     // Project forward from signOn date
     const targetDate = new Date(signOn);
     targetDate.setDate(targetDate.getDate() + neededNRIDaysInFY);
-    nriAchievedDateStr = formatDateStr(targetDate.toISOString().split("T")[0]);
-    daysToNRI = neededNRIDaysInFY;
+    nriAchievedDateStr = formatDateStr(toLocalDateInputValue(targetDate));
 
     // Check if signOff is on or after targetDate
     if (estimatedSignOff >= targetDate) {
@@ -72,7 +73,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   const progressPct = Math.min(100, Math.max(0, Math.round((daysServed / (totalContractDays || 1)) * 100)));
 
   return (
-    <div className="card-surface rounded-2xl p-5 md:p-6 shadow-sm mb-8">
+    <div className="card-surface rounded-2xl p-5 md:p-6 mb-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -83,7 +84,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
             </h2>
           </div>
           <p className="text-xs text-muted-app">
-            Track live contract progress and predict the exact date when your {targetNRIDays}-day NRI tax exemption milestone will be achieved.
+            Estimate when your selected {targetNRIDays}-day NRI target aligns with the planned contract dates. This is a planning estimate, not a tax-status determination.
           </p>
         </div>
 
@@ -96,21 +97,23 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
       {/* Input Configuration Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6 bg-recessed p-4 rounded-xl border border-app">
         <div>
-          <label className="block text-[11px] font-bold text-muted-app mb-1">Sign-On Date</label>
+          <label htmlFor="contract-sign-on-date" className="block text-xs font-semibold text-muted-app mb-1">Sign-on date</label>
           <input
+            id="contract-sign-on-date"
             type="date"
             value={signOnDate}
             onChange={(e) => setSignOnDate(e.target.value)}
-            className="w-full bg-surface border border-app focus:border-emerald-600 rounded-lg px-2.5 py-1.5 text-xs text-app outline-none"
+            className="w-full min-h-11 bg-surface border border-app focus:border-[var(--app-primary)] rounded-lg px-2.5 py-2 text-xs text-app outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-muted-app mb-1">Contract Duration</label>
+          <label htmlFor="contract-duration" className="block text-xs font-semibold text-muted-app mb-1">Contract duration</label>
           <select
+            id="contract-duration"
             value={contractMonths}
             onChange={(e) => setContractMonths(parseInt(e.target.value, 10))}
-            className="w-full bg-surface border border-app focus:border-emerald-600 rounded-lg px-2.5 py-1.5 text-xs text-app outline-none"
+            className="w-full min-h-11 bg-surface border border-app focus:border-[var(--app-primary)] rounded-lg px-2.5 py-2 text-xs text-app outline-none"
           >
             <option value={2}>2 Months</option>
             <option value={3}>3 Months</option>
@@ -123,11 +126,12 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-muted-app mb-1">Target NRI Days in FY</label>
+          <label htmlFor="nri-target-days" className="block text-xs font-semibold text-muted-app mb-1">NRI target days in FY</label>
           <select
+            id="nri-target-days"
             value={targetNRIDays}
             onChange={(e) => setTargetNRIDays(parseInt(e.target.value, 10))}
-            className="w-full bg-surface border border-app focus:border-emerald-600 rounded-lg px-2.5 py-1.5 text-xs text-app outline-none"
+            className="w-full min-h-11 bg-surface border border-app focus:border-[var(--app-primary)] rounded-lg px-2.5 py-2 text-xs text-app outline-none"
           >
             <option value={184}>184 Days (Standard Seafarer NRI Rule)</option>
             <option value={182}>182 Days (General NRI Rule)</option>
