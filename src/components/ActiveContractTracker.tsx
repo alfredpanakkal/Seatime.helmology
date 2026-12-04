@@ -1,14 +1,13 @@
 import React, { useState } from "react";
 import { FYData } from "../types";
-import { daysBetween, fyFromDate, clampToFY, formatDateStr } from "../utils/calc";
-import { Ship, Clock, Calendar, CheckCircle2, AlertTriangle, Compass, Play, RotateCcw } from "lucide-react";
+import { daysBetween, fyFromDate, formatDateStr } from "../utils/calc";
+import { Ship, Clock, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ActiveContractTrackerProps {
   fyData: FYData[];
-  onAddContractVoyage?: (dep: string, arr: string, vessel: string, rank: string) => void;
 }
 
-export default function ActiveContractTracker({ fyData, onAddContractVoyage }: ActiveContractTrackerProps) {
+export default function ActiveContractTracker({ fyData }: ActiveContractTrackerProps) {
   const todayStr = new Date().toISOString().split("T")[0];
   const currentFYYear = fyFromDate(new Date());
   const currentFYKey = `${currentFYYear}-${(currentFYYear + 1).toString().slice(-2)}`;
@@ -16,8 +15,6 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
   // Inputs
   const [signOnDate, setSignOnDate] = useState<string>(todayStr);
   const [contractMonths, setContractMonths] = useState<number>(4);
-  const [vesselName, setVesselName] = useState<string>("MV Ocean Carrier");
-  const [rankName, setRankName] = useState<string>("Second Officer");
   const [targetNRIDays, setTargetNRIDays] = useState<number>(184); // 184 days for NRI status
 
   // Find existing completed days outside India in current FY
@@ -90,14 +87,14 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
           </p>
         </div>
 
-        <div className="bg-recessed border border-app rounded-xl px-3 py-1.5 text-xs font-mono text-emerald-700 flex items-center gap-2">
+        <div className="bg-recessed border border-app rounded-xl px-3 py-1.5 text-xs font-mono text-[var(--app-primary)] flex items-center gap-2">
           <Calendar className="w-4 h-4 text-muted-app" />
           <span>Current FY: {currentFYKey}</span>
         </div>
       </div>
 
       {/* Input Configuration Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 bg-recessed p-4 rounded-xl border border-app">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6 bg-recessed p-4 rounded-xl border border-app">
         <div>
           <label className="block text-[11px] font-bold text-muted-app mb-1">Sign-On Date</label>
           <input
@@ -138,25 +135,6 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
           </select>
         </div>
 
-        <div>
-          <label className="block text-[11px] font-bold text-muted-app mb-1">Vessel &amp; Rank</label>
-          <div className="grid grid-cols-2 gap-1">
-            <input
-              type="text"
-              placeholder="Vessel Name"
-              value={vesselName}
-              onChange={(e) => setVesselName(e.target.value)}
-              className="bg-surface border border-app focus:border-emerald-600 rounded-lg px-2 py-1.5 text-[11px] text-app outline-none"
-            />
-            <input
-              type="text"
-              placeholder="Rank"
-              value={rankName}
-              onChange={(e) => setRankName(e.target.value)}
-              className="bg-surface border border-app focus:border-emerald-600 rounded-lg px-2 py-1.5 text-[11px] text-app outline-none"
-            />
-          </div>
-        </div>
       </div>
 
       {/* Contract Progress & NRI Prediction Panel */}
@@ -166,13 +144,13 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
           <div>
             <div className="flex items-center justify-between text-xs mb-2">
               <span className="font-bold text-app">Contract Progress</span>
-              <span className="font-mono font-bold text-emerald-700">{progressPct}% Complete</span>
+              <span className="font-mono font-bold text-[var(--app-primary)]">{progressPct}% Complete</span>
             </div>
 
             {/* Visual Bar */}
             <div className="w-full bg-recessed h-3.5 rounded-full overflow-hidden p-0.5 border border-app mb-3">
               <div
-                className="bg-emerald-600 h-full rounded-full transition-all duration-500 shadow-sm"
+                className="bg-[var(--app-primary)] h-full rounded-full transition-[width] duration-500"
                 style={{ width: `${progressPct}%` }}
               ></div>
             </div>
@@ -184,7 +162,7 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
               </div>
               <div>
                 <span className="text-[10px] text-muted-app block">Days Served / Total</span>
-                <span className="font-bold text-emerald-700">{daysServed} / {totalContractDays}d</span>
+                <span className="font-bold text-[var(--app-primary)]">{daysServed} / {totalContractDays}d</span>
               </div>
               <div>
                 <span className="text-[10px] text-muted-app block">Est. Sign-Off Date</span>
@@ -195,13 +173,7 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
         </div>
 
         {/* NRI Milestone Predictor Card */}
-        <div
-          className={`border rounded-xl p-4 flex flex-col justify-between ${
-            contractReachesNRI
-              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-              : "bg-amber-50 border-amber-200 text-amber-900"
-          }`}
-        >
+        <div className="bg-surface border border-app rounded-xl p-4 flex flex-col justify-between text-app">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-app">
@@ -221,18 +193,18 @@ export default function ActiveContractTracker({ fyData, onAddContractVoyage }: A
 
             <div className="bg-surface p-3 rounded-lg border border-app mb-3">
               <div className="text-[10px] text-muted-app uppercase font-bold">Estimated NRI Milestone Date</div>
-              <div className="text-base font-extrabold text-emerald-700 mt-0.5">{nriAchievedDateStr}</div>
+              <div className="text-base font-extrabold text-[var(--app-primary)] mt-0.5">{nriAchievedDateStr}</div>
             </div>
 
             {!contractReachesNRI && neededNRIDaysInFY > 0 && (
-              <p className="text-[11px] text-amber-800 leading-tight">
-                ⚠️ Warning: Your current {contractMonths}-month contract ends on {formatDateStr(estimatedSignOffStr)}, which is BEFORE reaching the {targetNRIDays}-day NRI milestone. An extension of {neededNRIDaysInFY - totalContractDays} days or a second contract is required in FY {currentFYKey}.
+              <p className="text-xs text-muted-app leading-relaxed">
+                This contract is projected to end before the selected NRI target date. Review the sign-off date or contract duration.
               </p>
             )}
 
             {contractReachesNRI && neededNRIDaysInFY > 0 && (
-              <p className="text-[11px] text-emerald-800 leading-tight">
-                ✅ Success: Completing this contract will safely grant you Non-Resident Indian (NRI) tax exemption status for FY {currentFYKey}!
+              <p className="text-xs text-muted-app leading-relaxed">
+                This contract is projected to meet the selected {targetNRIDays}-day NRI target in FY {currentFYKey}.
               </p>
             )}
           </div>
