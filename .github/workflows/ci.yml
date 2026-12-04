@@ -13,6 +13,8 @@ jobs:
   verify:
     name: Typecheck and production build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,6 +27,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Apply non-breaking dependency security updates
+        if: github.event_name == 'pull_request'
+        run: npm audit fix
 
       - name: Report dependency advisories
         continue-on-error: true
@@ -39,3 +45,16 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Commit compatible dependency updates
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No compatible dependency updates to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix: apply compatible dependency security updates"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
