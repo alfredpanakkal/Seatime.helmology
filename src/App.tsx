@@ -122,7 +122,6 @@ const STORAGE_KEY = "seafarer_calc_data_v2";
 const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
-const FONT_FAMILY_KEY = "seafarer_font_family";
 
 export default function App() {
   // Navigation State
@@ -140,11 +139,11 @@ export default function App() {
     return saved ? parseFloat(saved) : 84;
   });
   const [themePreset, setThemePreset] = useState<string>(() => {
-    return localStorage.getItem(THEME_PRESET_KEY) || "slate-green";
+    return localStorage.getItem(THEME_PRESET_KEY) === "dark-night"
+      ? "dark-night"
+      : "slate-green";
   });
-  const [fontFamily, setFontFamily] = useState<string>(() => {
-    return localStorage.getItem(FONT_FAMILY_KEY) || "font-jakarta";
-  });
+  const fontFamily = "font-inter";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themePreset);
@@ -239,12 +238,6 @@ export default function App() {
     setThemePreset(theme);
     localStorage.setItem(THEME_PRESET_KEY, theme);
     showToast(`Theme updated: ${theme.replace("-", " ")}`);
-  };
-
-  const handleUpdateFontFamily = (font: string) => {
-    setFontFamily(font);
-    localStorage.setItem(FONT_FAMILY_KEY, font);
-    showToast("Typography updated");
   };
 
   const handleConnectGoogle = (email: string, name: string) => {
@@ -916,8 +909,6 @@ export default function App() {
                   onUpdateFontScale={handleSetFontScale}
                   themePreset={themePreset}
                   onUpdateThemePreset={handleUpdateThemePreset}
-                  fontFamily={fontFamily}
-                  onUpdateFontFamily={handleUpdateFontFamily}
                   onExportBackup={handleExportJSON}
                   onOpenCloudModal={() => setIsCloudModalOpen(true)}
                   cloudAccount={cloudAccount}
