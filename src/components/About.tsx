@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { onAuthStateChanged, getIdTokenResult } from "firebase/auth";
+import { auth } from "../lib/firebase";
 import {
   Anchor,
   Download,
@@ -74,9 +76,24 @@ export default function About({
     null,
   );
 
-  const ADMIN_EMAIL = "yoursalfred@gmail.com";
-  const isAdminLoggedIn =
-    cloudAccount?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        setIsAdminLoggedIn(false);
+        return;
+      }
+
+      try {
+        const token = await getIdTokenResult(user, true);
+        setIsAdminLoggedIn(token.claims.admin === true);
+      } catch (error) {
+        console.error("Unable to verify administrator claim", error);
+        setIsAdminLoggedIn(false);
+      }
+    });
+  }, []);
 
   const getStorageSize = () => {
     try {
@@ -226,7 +243,7 @@ export default function About({
                       Export Local JSON Backup
                     </div>
                     <div className="text-[11px] text-muted-app">
-                      Download encrypted offline JSON file
+                      Download a standard JSON backup (not encrypted)
                     </div>
                   </div>
                 </button>
@@ -357,10 +374,7 @@ export default function About({
                 ))}
               </div>
               <p className="mt-3 leading-relaxed text-muted-app text-xs">
-                This app operates 100% on standard client-side state. Your
-                voyage data and calculations remain strictly stored in your
-                browser. Backups can be exported anytime in standard JSON
-                format.
+                Voyage records and calculations are stored in this browser. Google sign-in does not currently back up or sync voyage data. Exported JSON files are not encrypted; store them securely.
               </p>
             </div>
 
@@ -499,7 +513,7 @@ export default function About({
                       <div className="text-sm font-bold text-emerald-300 flex items-center gap-2">
                         <span>Admin Session Active</span>
                         <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono">
-                          {ADMIN_EMAIL}
+                          {cloudAccount?.email || "Verified administrator"}
                         </span>
                       </div>
                       <div className="text-xs text-slate-400">
@@ -637,25 +651,13 @@ export default function About({
                   </p>
                 </div>
                 <div className="pt-2">
-                  {onConnectGoogle ? (
-                    <button
-                      onClick={() =>
-                        onConnectGoogle(ADMIN_EMAIL, "Alfred (Admin)")
-                      }
-                      className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer active:scale-98"
-                    >
-                      <UserCheck className="w-4 h-4" />
-                      <span>Authenticate as Administrator</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={onOpenCloudModal}
-                      className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
-                    >
-                      <Cloud className="w-4 h-4 text-amber-400" />
-                      <span>Open Google Authentication Dialog</span>
-                    </button>
-                  )}
+                  <button
+                    onClick={onOpenCloudModal}
+                    className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
+                  >
+                    <Cloud className="w-4 h-4 text-amber-400" />
+                    <span>Sign in with Google</span>
+                  </button>
                 </div>
               </div>
             )}
