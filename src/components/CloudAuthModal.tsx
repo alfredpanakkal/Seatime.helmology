@@ -195,9 +195,7 @@ export default function CloudAuthModal({
                     2. Device-Only Default Privacy
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                    All voyage data is stored directly in your browser's local
-                    storage. No trackers, no ad networks, no external servers
-                    monitoring your logs.
+                    Voyage records are stored in this browser. Google sign-in authenticates your account but does not upload or back up voyage records.
                   </p>
                 </div>
               </div>
