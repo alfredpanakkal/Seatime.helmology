@@ -100,7 +100,7 @@ export default function About({
       }
       return (total / 1024).toFixed(1) + " KB";
     } catch {
-      return "12.4 KB";
+      return "Unavailable";
     }
   };
 
