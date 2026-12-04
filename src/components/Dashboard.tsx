@@ -342,13 +342,13 @@ export default function Dashboard({
         {/* Bento Grid Stats - Tablet: 2 cols, Desktop: 3 cols */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-6 mb-4 lg:mb-6">
           {/* Card 1: NRI Progress */}
-          <div className="card-surface rounded-xl lg:rounded-2xl p-4 lg:p-5 flex flex-col justify-between shadow-sm min-w-0">
+          <div className="card-surface rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
             <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
                   <Shield className="w-4 h-4 text-emerald-600" />
                 </div>
-                <span className="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-muted-app leading-tight">
+                <span className="text-xs font-medium text-muted-app leading-tight">
                   Outside-India days
                 </span>
               </div>
@@ -370,17 +370,22 @@ export default function Dashboard({
                   style={{ width: `${pct}%` }}
                 ></div>
               </div>
+              <p className="text-xs text-muted-app mt-2">
+                {isNRIAchieved
+                  ? "Annual NRI day target met"
+                  : `${Math.max(nriThreshold - outsideDays, 0)} days to target`}
+              </p>
             </div>
           </div>
 
           {/* Card 2: Total Seatime */}
-          <div className="card-surface rounded-xl lg:rounded-2xl p-4 lg:p-5 flex flex-col justify-between shadow-sm min-w-0">
+          <div className="card-surface rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
             <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
                   <Clock className="w-4 h-4 text-emerald-600" />
                 </div>
-                <span className="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-muted-app leading-tight">
+                <span className="text-xs font-medium text-muted-app leading-tight">
                   Total sea days
                 </span>
               </div>
@@ -394,13 +399,13 @@ export default function Dashboard({
           </div>
 
           {/* Card 3: Deadline Countdown */}
-          <div className="card-surface rounded-xl lg:rounded-2xl p-4 lg:p-5 flex flex-col justify-between shadow-sm min-w-0 md:col-span-2 lg:col-span-1">
+          <div className="card-surface rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0 md:col-span-2 lg:col-span-1">
             <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
                   <Calendar className="w-4 h-4 text-emerald-600" />
                 </div>
-                <span className="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-muted-app leading-tight">
+                <span className="text-xs font-medium text-muted-app leading-tight">
                   NRI target deadline
                 </span>
               </div>
@@ -436,30 +441,30 @@ export default function Dashboard({
           </button>
           <button
             onClick={() => onNavigate("fy")}
-            className="px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl lg:rounded-2xl font-semibold text-xs lg:text-base bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center truncate shadow-sm transition-all"
+            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors"
           >
             FY Overview
           </button>
           <button
             onClick={() => onNavigate("sea")}
-            className="px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl lg:rounded-2xl font-semibold text-xs lg:text-base bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center truncate shadow-sm transition-all"
+            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors"
           >
             Analytics
           </button>
         </div>
 
-        {/* Layout Sections: Recent Voyages & Chart */}
+        {/* Layout Sections: Recent voyages & Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-          {/* Recent Voyages (Left / Bento) */}
-          <div className="lg:col-span-5 card-surface rounded-2xl lg:rounded-3xl p-4 lg:p-6 shadow-sm flex flex-col justify-between">
+          {/* Recent voyages (Left / Bento) */}
+          <div className="lg:col-span-5 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between">
             <div className="flex justify-between items-center mb-3 lg:mb-5">
-              <h3 className="text-xs lg:text-sm font-bold tracking-widest text-app uppercase flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-app flex items-center gap-2">
                 <span className="w-1.5 h-3 lg:h-4 bg-emerald-600 rounded-sm"></span>{" "}
-                Recent Voyages
+                Recent voyages
               </h3>
               <button
                 onClick={() => onNavigate("log")}
-                className="text-xs lg:text-sm font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer border-none bg-transparent"
+                className="min-h-11 px-3 text-xs font-semibold text-[var(--app-primary)] hover:underline cursor-pointer border-none bg-transparent"
               >
                 View All
               </button>
@@ -487,21 +492,21 @@ export default function Dashboard({
                     dep && arr && arr >= dep ? daysBetween(dep, arr) : 0;
                   const pillClass =
                     days >= 60
-                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                      ? "bg-recessed text-app border-app"
                       : days >= 30
-                        ? "bg-amber-50 text-amber-800 border-amber-200"
-                        : "bg-red-50 text-red-800 border-red-200";
+                        ? "bg-recessed text-app border-app"
+                        : "bg-recessed text-app border-app";
 
                   return (
                     <div
                       key={s.id}
-                      className="py-2.5 lg:py-3.5 flex justify-between items-center gap-3 hover:bg-recessed px-2 lg:px-3 rounded-xl transition-colors"
+                      className="py-2.5 lg:py-3.5 flex justify-between items-center gap-3 px-2 lg:px-3 rounded-xl"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold text-xs lg:text-base text-app truncate">
                           {s.vessel || "Unnamed Vessel"}
                         </div>
-                        <div className="text-[10px] lg:text-xs font-mono text-muted-app mt-0.5 lg:mt-1">
+                        <div className="text-xs font-mono text-muted-app mt-1">
                           {dep?.toLocaleDateString("en-IN", {
                             day: "2-digit",
                             month: "short",
@@ -526,10 +531,10 @@ export default function Dashboard({
           </div>
 
           {/* Bar Chart (Right / Bento Wide) */}
-          <div className="lg:col-span-7 card-surface rounded-2xl lg:rounded-3xl p-4 lg:p-6 shadow-sm flex flex-col justify-between">
-            <h3 className="text-xs lg:text-sm font-bold tracking-widest text-app uppercase flex items-center gap-2 mb-3 lg:mb-5">
+          <div className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between">
+            <h3 className="text-sm font-semibold text-app flex items-center gap-2 mb-3 lg:mb-5">
               <span className="w-1.5 h-3 lg:h-4 bg-emerald-600 rounded-sm"></span>{" "}
-              FY Summary
+              Outside-India days by financial year
             </h3>
             <div className="relative w-full h-[200px] md:h-[260px] lg:h-[300px] flex-1">
               {Object.keys(fyData).length === 0 ? (
@@ -541,7 +546,12 @@ export default function Dashboard({
                   </p>
                 </div>
               ) : (
-                <canvas ref={chartRef} className="w-full h-full"></canvas>
+                <canvas
+                  ref={chartRef}
+                  role="img"
+                  aria-label="Bar chart comparing outside-India days with the NRI target for each financial year"
+                  className="w-full h-full"
+                ></canvas>
               )}
             </div>
           </div>
