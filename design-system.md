@@ -14,8 +14,8 @@ This application follows a mobile-first, content-focused design methodology insp
 
 ### Key Guidelines:
 * **Spacious Whitespace & Typography Hierarchy:** Content is grouped logically using consistent padding and subtle background contrast (`var(--app-recessed)`) rather than heavy decorative borders or nested card clutter.
-* **Calm & Flexible Palette:** Built on custom CSS variables (`--app-bg`, `--app-surface`, `--app-recessed`, `--app-border`, `--app-text`, `--app-primary`, `--app-light-accent`) supporting 5 instant theme presets.
-* **Subtle Elevation & Soft Shadows:** Replaces harsh neumorphic or heavy drop shadows with light, weightless cards (`box-shadow: 0 2px 8px rgba(0,0,0,0.03)`) and 1px crisp borders (`var(--app-border)`).
+* **Calm & Flexible Palette:** Built on custom CSS variables (`--app-bg`, `--app-surface`, `--app-recessed`, `--app-border`, `--app-text`, `--app-primary`, `--app-light-accent`) supporting a light palette and a dark counterpart.
+* **Subtle Elevation & Soft Shadows:** Replaces harsh neumorphic or heavy drop shadows with flat cards without decorative shadows and 1px crisp borders (`var(--app-border)`).
 * **One Dominant CTA:** Every primary screen features a single dominant primary action button (`.btn-primary-cta`) to guide user attention.
 * **Progressive Disclosure:** Secondary controls, detailed logs, export utilities, and transcript options recede visually until requested, keeping the primary workspace clean and focused.
 
@@ -41,27 +41,16 @@ The application supports dynamic CSS theme switching via the `data-theme` attrib
 }
 ```
 
-### Supported Theme Presets
-Users can toggle theme presets in **Settings -> Design System & Appearance**:
-1. **Slate Green (Default):** `#F7F9F8` canvas / `#238B45` forest green
-2. **Emerald:** `#F2F9F5` canvas / `#059669` emerald green
-3. **Indigo:** `#F8F9FC` canvas / `#4F46E5` indigo blue
-4. **Warm Sand:** `#FAF8F5` canvas / `#15803D` green-sand
-5. **Dark Night:** `#0F172A` dark slate canvas / `#22C55E` bright green
+### Supported Appearance Modes
+Users can switch between two modes in **Settings -> Appearance**:
+1. **Light (default):** Slate Green canvas `#F7F9F8`, forest green accent `#238B45`
+2. **Dark:** Dark slate canvas `#0F172A`, green accent `#22C55E`
 
 ---
 
 ## 3. Typography System & Typeface Pairings
 
-The design system provides 5 selectable font pairings configurable via CSS utility classes:
-
-```
-├── Plus Jakarta Sans (.font-jakarta) ── Default: Modern geometric body & display
-├── Inter (.font-inter) ─────────────── High readability, clean UI standard
-├── System Sans (.font-system) ──────── Native OS font stack (-apple-system, BlinkMacSystemFont)
-├── Playfair Display (.font-playfair) ── Elegant serif display headers
-└── JetBrains Mono (.font-mono-jb) ───── High-precision numbers, timers & dates
-```
+The interface uses **Inter** for headings, body text, and controls. Numeric data may use the system monospace stack. This avoids font switching and keeps text metrics consistent across screens.
 
 ### Type Scale Matrix
 * **Primary Metric Headline:** `28px – 32px`, Font Weight: 900 (Black)
@@ -69,10 +58,10 @@ The design system provides 5 selectable font pairings configurable via CSS utili
 * **Section Title (H2):** `14px – 16px`, Font Weight: 700 (Bold)
 * **Body Text:** `14px`, Line Height: 1.5, Font Weight: 400 – 500
 * **Secondary Labels:** `12px – 13px`, Color: `var(--app-muted)`
-* **Micro Labels & Subtitles:** `10px – 11px`, Uppercase tracking: `0.05em`
+* **Secondary Labels:** Prefer `12px` or larger; reserve smaller text only for non-essential metadata.
 
 ### Font Scale Adjuster
-Supports dynamic scaling via `fontScale` setting multiplier (Range: `0.85x` to `1.25x`), ensuring high accessibility for all users onboard vessels or in low-visibility environments.
+Supports validated `90%`, `100%`, and `110%` text sizes through the root font-size multiplier (no browser zoom)., ensuring high accessibility for all users onboard vessels or in low-visibility environments.
 
 ---
 
@@ -87,8 +76,8 @@ All margins, padding, and gaps follow a strict 4pt grid: `4px`, `8px`, `12px`, `
 * **Control Gap:** `8px` to `12px`
 
 ### Radius Hierarchy
-* **Outer Cards & Modals:** `20px` (`rounded-[20px]` / `.app-card`)
-* **Inner Containers / Insets:** `16px` (`rounded-2xl` / `.app-recessed`)
+* **Outer Cards:** `16px` (`.card-surface` / `.app-card`)
+* **Inner Containers / Insets:** `12px` (`.app-recessed`)
 * **Buttons & Form Inputs:** `12px` (`rounded-xl` / `.btn-primary-cta`)
 * **Pill Badges & Chips:** `9999px` (`rounded-full`)
 
@@ -98,7 +87,7 @@ All margins, padding, and gaps follow a strict 4pt grid: `4px`, `8px`, `12px`, `
 
 ### Mobile Phone (320px – 430px)
 - **Header:** Compact header bar with title, profile selector, and quick actions (`min-h-[44px]`).
-- **Bottom Navigation:** Fixed bottom bar with 5 primary destinations (`Dashboard`, `Sailing Log`, `NRI Status`, `FY Overview`, `More`). Touch targets: `44px+`.
+- **Bottom Navigation:** Fixed bottom bar containing the app's available destinations. Keep labels concise and touch targets at `44px+`.
 - **Vertical Scroll:** Single-column flow with zero horizontal page overflow.
 
 ### Tablet & Desktop (768px+)
@@ -113,7 +102,7 @@ All margins, padding, and gaps follow a strict 4pt grid: `4px`, `8px`, `12px`, `
 - **Background:** `var(--app-primary)`
 - **Text:** `#FFFFFF`, Semibold, 14px
 - **Height:** `44px` - `48px`
-- **Radius:** `16px` (`rounded-2xl`)
+- **Radius:** `16px` (`rounded-xl`)
 - **Interaction:** Scale feedback on press (`active:scale-98`), hover background transition (`var(--app-primary-hover)`).
 
 ### B. Circular NRI Status & Seatime Progress Ring
@@ -131,7 +120,7 @@ All margins, padding, and gaps follow a strict 4pt grid: `4px`, `8px`, `12px`, `
 - **Card Background:** `var(--app-surface)` (`#FFFFFF` or theme equivalent)
 - **Inset Background:** `var(--app-recessed)` (`#F3F6F4` or theme equivalent)
 - **Border:** `1px solid var(--app-border)`
-- **Shadow:** `0 2px 8px rgba(0, 0, 0, 0.03)`
+- **Shadow:** None by default; use hierarchy, spacing, and surface contrast instead.
 
 ---
 
@@ -145,8 +134,8 @@ All margins, padding, and gaps follow a strict 4pt grid: `4px`, `8px`, `12px`, `
 
 ## 8. Summary of Recent Design Updates
 
-1. **Theme Preset System:** Integrated 5 color palettes into `index.css` and added theme switcher UI in `About.tsx`.
-2. **Typography System:** Added 5 font pairings with selector controls and dynamic scaling support.
+1. **Appearance Modes:** Consolidated the previous palette options into light and dark modes.
+2. **Typography System:** Standardized the interface on Inter with validated 90%, 100%, and 110% text scaling.
 3. **Sea Time Transcript Modal:** Clean print-ready sea service summary modal inside `SailingLog.tsx`.
 4. **Active Contract Tracker & NRI Predictor Widget:** Interactive contract duration tracker with real-time target projection inside `Dashboard.tsx`.
 5. **Maritime Document Vault:** Document management tab inside `About.tsx` for tracking Passport, CDC, STCW certificates, and COP expiry.
