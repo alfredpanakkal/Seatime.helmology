@@ -86,8 +86,8 @@ export default function SailingLog({
   const sortedSailings = [...sailings]
     .filter((s) => {
       const matchSearch =
-        s.vessel.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.rank.toLowerCase().includes(searchQuery.toLowerCase());
+        (s.vessel || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (s.rank || "").toLowerCase().includes(searchQuery.toLowerCase());
       const matchPort = portFilter === "all" || s.portType === portFilter;
       return matchSearch && matchPort;
     })
