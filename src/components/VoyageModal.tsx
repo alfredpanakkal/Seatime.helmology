@@ -172,14 +172,12 @@ export default function VoyageModal({
 
           {/* Port Type Toggle */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Port Type
-            </label>
+            <span className="form-label">Port type</span>
             <div role="group" aria-label="Port type" className="flex bg-recessed border border-app rounded-xl overflow-hidden p-1">
               <button
                 type="button"
                 onClick={() => setPortType("indian")}
-                className={`flex-1 text-xs font-bold py-2 rounded-lg border-none cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${
+                className={`flex-1 min-h-11 text-xs font-bold py-2 rounded-lg border-none cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${
                   portType === "indian"
                     ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)]"
                     : "bg-transparent text-muted-app hover:text-app"
@@ -190,7 +188,7 @@ export default function VoyageModal({
               <button
                 type="button"
                 onClick={() => setPortType("foreign")}
-                className={`flex-1 text-xs font-bold border-none cursor-pointer py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+                className={`flex-1 min-h-11 text-xs font-bold border-none cursor-pointer py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
                   portType === "foreign"
                     ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)]"
                     : "bg-transparent text-muted-app hover:text-app"
@@ -215,14 +213,11 @@ export default function VoyageModal({
                   setDep(e.target.value);
                   setDepError("");
                 }}
-                className={`form-control font-mono ${
-                  depError
-                    ? "border-red-500 ring-1 ring-red-500/10"
-                    : "border-slate-800"
-                }`}
+                className="form-control font-mono"
+                aria-invalid={Boolean(depError)}
               />
               {depError && (
-                <span className="text-[11px] text-red-500 font-medium font-sans">
+                <span className="text-xs text-rose-600 font-medium">
                   {depError}
                 </span>
               )}
@@ -240,14 +235,11 @@ export default function VoyageModal({
                   setArr(e.target.value);
                   setArrError("");
                 }}
-                className={`form-control font-mono ${
-                  arrError
-                    ? "border-red-500 ring-1 ring-red-500/10"
-                    : "border-slate-800"
-                }`}
+                className="form-control font-mono"
+                aria-invalid={Boolean(arrError)}
               />
               {arrError && (
-                <span className="text-[11px] text-red-400 font-medium">
+                <span className="text-xs text-rose-600 font-medium">
                   {arrError}
                 </span>
               )}
@@ -330,7 +322,7 @@ export default function VoyageModal({
           >
             Save Voyage
           </button>
-        </div>
+        </footer>
       </section>
     </div>
   );
