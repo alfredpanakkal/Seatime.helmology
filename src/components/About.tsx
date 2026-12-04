@@ -8,11 +8,9 @@ import {
   ChevronRight,
   ShieldAlert,
   Terminal,
-  Sliders,
   Mail,
   Info,
   ShieldCheck,
-  CheckCircle2,
   Database,
   Users,
   Edit2,
@@ -62,13 +60,6 @@ export default function About({
 }: AboutProps) {
   const [activeTab, setActiveTab] = useState<"info" | "documents" | "profiles" | "admin">("info");
   const [showDebugState, setShowDebugState] = useState(false);
-  const [taxOverrideRule, setTaxOverrideRule] = useState<"standard" | "120day">(
-    "standard",
-  );
-  const [adminNotification, setAdminNotification] = useState<string | null>(
-    null,
-  );
-
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -122,11 +113,6 @@ export default function About({
     } catch {
       return "Error reading localStorage payload";
     }
-  };
-
-  const triggerAdminAction = (msg: string) => {
-    setAdminNotification(msg);
-    setTimeout(() => setAdminNotification(null), 3000);
   };
 
   return (
@@ -193,13 +179,6 @@ export default function About({
             )}
           </div>
         </div>
-
-        {adminNotification && (
-          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fadeUp">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{adminNotification}</span>
-          </div>
-        )}
 
         {/* TAB 1: INFO & SETTINGS */}
         {activeTab === "info" && (
@@ -497,14 +476,6 @@ export default function About({
                         {getStorageSize()}
                       </div>
                     </div>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-850">
-                      <div className="text-[10px] text-slate-500 font-bold uppercase">
-                        Tax Engine Mode
-                      </div>
-                      <div className="text-xs font-bold text-emerald-400 font-mono mt-1 capitalize">
-                        {taxOverrideRule}
-                      </div>
-                    </div>
                     <div className="bg-slate-950 p-3 rounded-xl border border-slate-850 col-span-2 sm:col-span-1">
                       <div className="text-[10px] text-slate-500 font-bold uppercase">
                         Cloud Connection
@@ -535,33 +506,7 @@ export default function About({
                       />
                     </button>
 
-                    <button
-                      onClick={() => {
-                        const next =
-                          taxOverrideRule === "standard"
-                            ? "120day"
-                            : "standard";
-                        setTaxOverrideRule(next);
-                        triggerAdminAction(
-                          `Tax Engine Rule set to ${next === "standard" ? "Standard 182-Day" : "120-Day High Income"}!`,
-                        );
-                      }}
-                      className="p-3.5 bg-slate-950 hover:bg-slate-850 border border-slate-850 hover:border-slate-700 rounded-xl text-left transition-all cursor-pointer flex items-center justify-between"
-                    >
-                      <div>
-                        <div className="text-xs font-bold text-slate-200 flex items-center gap-2">
-                          <Sliders className="w-3.5 h-3.5 text-emerald-400" />{" "}
-                          Tax Rule Override Engine
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          Current:{" "}
-                          {taxOverrideRule === "standard"
-                            ? "Standard 182 Days"
-                            : "120 Days (High Indian Income > ₹15L)"}
-                        </p>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-slate-500" />
-                    </button>
+
                   </div>
 
                   {/* Debug Console Display */}
