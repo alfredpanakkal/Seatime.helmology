@@ -148,8 +148,8 @@ export default function CloudAuthModal({
 
               <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
                 {cloudAccount
-                  ? `Logged in as ${cloudAccount.email}. Your ${totalVoyagesCount} voyage logs are synced across devices.`
-                  : `Your ${totalVoyagesCount} voyage entries exist strictly inside this browser on your device.`}
+                  ? `Logged in as ${cloudAccount.email}. Google sign-in is active. Voyage records remain stored on this device; cloud backup and cross-device sync are not available.`
+                  : `Your ${totalVoyagesCount} voyage entries are stored in this browser on this device.`}
               </p>
 
               {cloudAccount && (
@@ -159,7 +159,7 @@ export default function CloudAuthModal({
                     {cloudAccount.lastSynced}
                   </span>
                 </div>
-              )}}
+              )}
             </div>
           </div>
 
