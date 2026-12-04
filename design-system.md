@@ -59,6 +59,8 @@ The primary-action foreground is theme-specific. Do not hardcode white text on t
 
 The root `color-scheme` follows the active theme so native form controls use the appropriate browser appearance.
 
+JavaScript components that render theme-dependent visuals (including Chart.js) must read the selected application theme from the root `data-theme` attribute. Do not use the operating-system preference as a substitute for the user's in-app appearance setting.
+
 ---
 
 ## 3. Typography
