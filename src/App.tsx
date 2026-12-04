@@ -137,6 +137,10 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
 
+  useEffect(() => {
+    setIsMobileMoreOpen(false);
+  }, [currentPage]);
+
   // App Settings
   const [fontScale, setFontScale] = useState<number>(() => {
     const saved = Number(localStorage.getItem(FONT_SCALE_KEY));
@@ -803,7 +807,7 @@ export default function App() {
       {/* ═══════════════════════════════════════════
            MAIN SECTION VIEWPORT
            ═══════════════════════════════════════════ */}
-      <main className="flex-grow md:pl-20 lg:pl-64 min-h-screen relative flex flex-col justify-start pb-20 md:pb-8 w-full max-w-full overflow-x-hidden transition-all duration-300">
+      <main className="flex-grow md:pl-20 lg:pl-64 min-h-screen relative flex flex-col justify-start pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8 w-full max-w-full overflow-x-hidden transition-all duration-300">
         {/* Mobile Sticky Top Navigation Header */}
         <header
           className="md:hidden sticky top-0 z-40 min-h-14 backdrop-blur-md px-4 py-2.5 flex items-center justify-between transition-colors border-b border-app bg-surface/95 text-app"
@@ -959,11 +963,12 @@ export default function App() {
           onKeyDown={(event) => {
             if (event.key === "Escape") setIsMobileMoreOpen(false);
           }}
-          className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-16 z-50 flex items-center justify-around px-1 pb-safe border-t border-app bg-surface text-app"
+          className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-[calc(4rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-around px-1 pb-[env(safe-area-inset-bottom)] border-t border-app bg-surface text-app"
         >
           {isMobileMoreOpen && (
             <div
               id="mobile-more-menu"
+              role="group"
               aria-label="Additional navigation"
               className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-app bg-surface p-2 shadow-xl"
             >
@@ -1025,7 +1030,8 @@ export default function App() {
             onClick={() => setIsMobileMoreOpen((open) => !open)}
             aria-label="More navigation"
             aria-expanded={isMobileMoreOpen}
-            aria-controls="mobile-more-menu"
+            aria-haspopup="true"
+            aria-controls={isMobileMoreOpen ? "mobile-more-menu" : undefined}
             aria-current={isMorePageActive ? "page" : undefined}
             className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
               isMobileMoreOpen || isMorePageActive
@@ -1046,7 +1052,7 @@ export default function App() {
               setIsVoyageModalOpen(true);
             }}
             aria-label="Log a voyage"
-            className="md:hidden fixed bottom-20 right-4 w-12 h-12 rounded-full bg-[var(--app-primary)] text-[var(--app-primary-contrast)] flex items-center justify-center font-bold text-2xl btn-neu-fab active:scale-90 transition-all z-40 border-none cursor-pointer"
+            className="md:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 w-12 h-12 rounded-full bg-[var(--app-primary)] text-[var(--app-primary-contrast)] flex items-center justify-center font-bold text-2xl btn-neu-fab active:scale-90 transition-all z-40 border-none cursor-pointer"
             title="Log Voyage"
           >
             +
