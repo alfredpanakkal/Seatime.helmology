@@ -403,8 +403,6 @@ export default function Dashboard({
 
         {/* Quick actions */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-5 lg:mb-6">
-        {/* Quick Action Rail */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-4 lg:mb-8">
           <button
             onClick={onOpenVoyageModal}
             className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 font-semibold text-xs lg:text-sm"
