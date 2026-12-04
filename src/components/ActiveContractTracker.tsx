@@ -14,9 +14,15 @@ function toLocalDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+function parseLocalDateInput(value: string): Date {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
 export default function ActiveContractTracker({ fyData }: ActiveContractTrackerProps) {
-  const todayStr = toLocalDateInputValue(new Date());
-  const currentFYYear = fyFromDate(new Date());
+  const now = new Date();
+  const todayStr = toLocalDateInputValue(now);
+  const currentFYYear = fyFromDate(now);
   const currentFYKey = `${currentFYYear}-${(currentFYYear + 1).toString().slice(-2)}`;
 
   // Inputs
@@ -29,7 +35,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   const existingFYOutsideDays = curFYObj ? curFYObj.outsideDays : 0;
 
   // Calculate estimated sign-off date
-  const signOn = new Date(signOnDate || todayStr);
+  const signOn = parseLocalDateInput(signOnDate || todayStr);
   const estimatedSignOff = new Date(signOn);
   estimatedSignOff.setMonth(estimatedSignOff.getMonth() + contractMonths);
   const estimatedSignOffStr = toLocalDateInputValue(estimatedSignOff);
@@ -38,7 +44,6 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   const totalContractDays = daysBetween(signOn, estimatedSignOff);
 
   // Today progress
-  const now = new Date();
   let daysServed = 0;
 
   if (now >= signOn) {
@@ -77,9 +82,9 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-5 bg-emerald-600 rounded-sm"></span>
+            <span className="w-1 h-5 bg-[var(--app-primary)] rounded-sm"></span>
             <h2 className="text-xl font-bold text-app flex items-center gap-2">
-              <Ship className="w-5 h-5 text-emerald-700" />
+              <Ship className="w-5 h-5 text-[var(--app-primary)]" />
               Active Contract &amp; NRI Target Predictor
             </h2>
           </div>
@@ -181,18 +186,18 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-app">
-                NRI Tax Status Predictor
+                NRI target estimate
               </span>
               {contractReachesNRI ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+                <CheckCircle2 className="w-5 h-5 text-[var(--app-primary)]" />
               ) : (
-                <AlertTriangle className="w-5 h-5 text-amber-700" />
+                <AlertTriangle className="w-5 h-5 text-amber-600" />
               )}
             </div>
 
             <div className="text-xs text-app mb-2">
               Current FY Days: <span className="font-bold text-app">{existingFYOutsideDays}d</span> | Needed:{" "}
-              <span className="font-bold text-emerald-700">{neededNRIDaysInFY}d</span>
+              <span className="font-bold text-[var(--app-primary)]">{neededNRIDaysInFY}d</span>
             </div>
 
             <div className="bg-surface p-3 rounded-lg border border-app mb-3">
