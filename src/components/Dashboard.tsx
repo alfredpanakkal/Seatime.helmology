@@ -300,130 +300,109 @@ export default function Dashboard({
           </div>
         )}
 
-        {/* Dashboard greeting */}
-        <div
-          className="relative overflow-hidden rounded-2xl p-4 sm:p-5 lg:p-8 mb-4 lg:mb-6"
-          style={{
-            backgroundColor: "var(--app-primary)",
-            color: "var(--app-primary-contrast)",
-          }}
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-5 lg:mb-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-app">
+              Financial year {curFYKey}
+            </p>
+            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-app mt-1">
+              Overview
+            </h1>
+            <p className="text-sm text-muted-app mt-1">
+              {profile.name || "Seafarer"} · NRI position and recorded sea service
+            </p>
+          </div>
+          <time
+            dateTime={now.toISOString()}
+            className="text-xs text-muted-app font-mono sm:text-right"
+          >
+            {now.toLocaleDateString("en-IN", {
+              weekday: "short",
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })}
+          </time>
+        </header>
+
+        {/* Current financial-year position */}
+        <section
+          aria-label="Current financial-year status"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 mb-5 lg:mb-6"
         >
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 lg:gap-4">
-            <div className="min-w-0">
-              <h2
-                className="text-lg sm:text-xl lg:text-3xl font-bold tracking-tight flex items-center gap-2 lg:gap-3 truncate"
-                style={{ color: "var(--app-primary-contrast)" }}
-              >
-                Welcome back, {cloudAccount?.name || profile.name || "Seafarer"}{" "}
-                <Anchor className="w-5 h-5 lg:w-7 lg:h-7 shrink-0 inline" />
-              </h2>
-              <p
-                className="text-xs lg:text-base max-w-2xl leading-relaxed mt-1 lg:mt-2 measure-prose"
-                style={{ color: "var(--app-primary-contrast)", opacity: 0.86 }}
-              >
-                Track your NRI tax status and seatime across financial years.
-                Stay on top of your {nriThreshold}-day target.
-              </p>
+          <article className="card-surface md:col-span-2 lg:col-span-7 rounded-2xl p-5 lg:p-6 min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-app">
+                  NRI days · FY {curFYKey}
+                </p>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <span className="text-3xl lg:text-4xl font-bold font-mono tabular-nums text-app">
+                    {outsideDays}
+                  </span>
+                  <span className="text-sm text-muted-app">
+                    of {nriThreshold} days
+                  </span>
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-[var(--app-primary)] bg-recessed border border-app rounded-full px-3 py-1.5">
+                {curFYData
+                  ? isNRIAchieved
+                    ? "Target reached"
+                    : `${Math.max(nriThreshold - outsideDays, 0)} days to target`
+                  : "No current-FY data"}
+              </span>
             </div>
             <div
-              className="text-xs lg:text-sm font-mono shrink-0 sm:text-right"
-              style={{ color: "var(--app-primary-contrast)", opacity: 0.86 }}
+              role="progressbar"
+              aria-label="NRI days recorded this financial year"
+              aria-valuemin={0}
+              aria-valuemax={nriThreshold}
+              aria-valuenow={Math.min(Math.max(outsideDays, 0), nriThreshold)}
+              aria-valuetext={`${outsideDays} of ${nriThreshold} days`}
+              className="w-full h-2.5 bg-recessed border border-app rounded-full overflow-hidden"
             >
-              {now.toLocaleDateString("en-IN", {
-                weekday: "short",
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Bento Grid Stats - Tablet: 2 cols, Desktop: 3 cols */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-6 mb-4 lg:mb-6">
-          {/* Card 1: NRI Progress */}
-          <div className="card-surface rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                  <Shield className="w-4 h-4 text-[var(--app-primary)]" />
-                </div>
-                <span className="text-xs font-medium text-muted-app leading-tight">
-                  Outside-India days
-                </span>
-              </div>
-              <span className="text-xl lg:text-3xl font-extrabold font-mono tabular-nums text-app shrink-0">
-                {outsideDays}/{nriThreshold}d
-              </span>
-            </div>
-            <div>
               <div
-                className="progress-bar w-full bg-recessed border border-app h-2 lg:h-2.5 rounded-full overflow-hidden"
-                role="progressbar"
-                aria-label="Outside-India days toward the NRI target"
-                aria-valuemin={0}
-                aria-valuemax={nriThreshold}
-                aria-valuenow={Math.min(Math.max(outsideDays, 0), nriThreshold)}
-              >
-                <div
-                  className="h-full rounded-full bg-[var(--app-primary)] transition-[width] duration-500"
-                  style={{ width: `${pct}%` }}
-                ></div>
-              </div>
-              <p className="text-xs text-muted-app mt-2">
-                {isNRIAchieved
-                  ? "Annual NRI day target met"
-                  : `${Math.max(nriThreshold - outsideDays, 0)} days to target`}
-              </p>
+                className="h-full rounded-full bg-[var(--app-primary)] transition-[width] duration-500"
+                style={{ width: `${pct}%` }}
+              />
             </div>
-          </div>
+            <p className="text-xs text-muted-app mt-3">
+              {curFYData
+                ? "Recorded days outside India toward your NRI target."
+                : "Add a voyage to start tracking this financial year."}
+            </p>
+          </article>
 
-          {/* Card 2: Total Seatime */}
-          <div className="card-surface rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-[var(--app-primary)]" />
-                </div>
-                <span className="text-xs font-medium text-muted-app leading-tight">
-                  Total sea days
-                </span>
-              </div>
-              <span className="text-xl lg:text-3xl font-extrabold font-mono tabular-nums text-app shrink-0">
-                {totalSeaDays.toLocaleString()}d
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-app font-mono tabular-nums truncate">
-              Across all logged voyages
-            </div>
-          </div>
+          <article className="card-surface lg:col-span-2 rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
+            <p className="text-xs font-semibold text-muted-app">
+              Sea days recorded
+            </p>
+            <p className="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-app mt-2">
+              {totalSeaDays.toLocaleString()}
+            </p>
+            <p className="text-xs text-muted-app mt-1">
+              Across logged voyages
+            </p>
+          </article>
 
-          {/* Card 3: Deadline Countdown */}
-          <div className="card-surface rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0 md:col-span-2 lg:col-span-1">
-            <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                  <Calendar className="w-4 h-4 text-[var(--app-primary)]" />
-                </div>
-                <span className="text-xs font-medium text-muted-app leading-tight">
-                  NRI target deadline
-                </span>
-              </div>
-              <span className="text-xl lg:text-3xl font-extrabold text-app font-mono tabular-nums shrink-0">
-                {deadlineText}
-              </span>
-            </div>
-            <div
-              className={`text-[11px] font-mono leading-tight ${isDeadlinePassed ? "text-red-600 font-semibold" : "text-muted-app"}`}
+          <article className="card-surface lg:col-span-3 rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
+            <p className="text-xs font-semibold text-muted-app">
+              Latest departure
+            </p>
+            <p className="text-xl lg:text-2xl font-bold font-mono tabular-nums text-app mt-2">
+              {deadlineText}
+            </p>
+            <p
+              className={`text-xs mt-1 ${isDeadlinePassed ? "text-red-600 font-semibold" : "text-muted-app"}`}
             >
               {deadlineSub}
-            </div>
-          </div>
-        </div>
+            </p>
+          </article>
+        </section>
 
-        {/* Active Contract & NRI Target Predictor Widget */}
-        <ActiveContractTracker fyData={Object.values(fyData)} />
-
+        {/* Quick actions */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-5 lg:mb-6">
         {/* Quick Action Rail */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-4 lg:mb-8">
           <button
@@ -453,15 +432,20 @@ export default function Dashboard({
           </button>
         </div>
 
+        {/* Active Contract & NRI Target Predictor */}
+        <ActiveContractTracker fyData={Object.values(fyData)} />
+
         {/* Layout Sections: Recent voyages & Chart */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-          {/* Recent voyages (Left / Bento) */}
-          <div className="lg:col-span-5 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between">
+        <section
+          aria-label="Voyage activity and financial-year history"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6"
+        >
+          {/* Recent voyages */}
+          <div className="lg:col-span-5 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0">
             <div className="flex justify-between items-center mb-3 lg:mb-5">
-              <h3 className="text-sm font-semibold text-app flex items-center gap-2">
-                <span className="w-1.5 h-3 lg:h-4 bg-emerald-600 rounded-sm"></span>{" "}
+              <h2 id="recent-voyages-heading" className="text-sm font-semibold text-app">
                 Recent voyages
-              </h3>
+              </h2>
               <button
                 onClick={() => onNavigate("log")}
                 className="min-h-11 px-3 text-xs font-semibold text-[var(--app-primary)] hover:underline cursor-pointer border-none bg-transparent"
@@ -526,11 +510,10 @@ export default function Dashboard({
           </div>
 
           {/* Bar Chart (Right / Bento Wide) */}
-          <div className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between">
-            <h3 className="text-sm font-semibold text-app flex items-center gap-2 mb-3 lg:mb-5">
-              <span className="w-1.5 h-3 lg:h-4 bg-emerald-600 rounded-sm"></span>{" "}
+          <section aria-labelledby="fy-summary-heading" className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0">
+            <h2 id="fy-summary-heading" className="text-sm font-semibold text-app mb-3 lg:mb-5">
               Outside-India days by financial year
-            </h3>
+            </h2>
             <div className="relative w-full h-[200px] md:h-[260px] lg:h-[300px] flex-1">
               {Object.keys(fyData).length === 0 ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-app text-center">
@@ -549,8 +532,8 @@ export default function Dashboard({
                 ></canvas>
               )}
             </div>
-          </div>
-        </div>
+          </section>
+        </section>
       </div>
     </div>
   );
