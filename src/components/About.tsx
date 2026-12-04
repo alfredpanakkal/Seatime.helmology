@@ -90,6 +90,12 @@ export default function About({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isAdminLoggedIn && activeTab === "admin") {
+      setActiveTab("info");
+    }
+  }, [isAdminLoggedIn, activeTab]);
+
   const getStorageSize = () => {
     try {
       let total = 0;
