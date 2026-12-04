@@ -161,8 +161,8 @@ export default function App() {
     {
       id: 1,
       name: "Guest Seafarer",
-      rank: "Chief Officer",
-      vessel: "MV Ocean Star",
+      rank: "Not set",
+      vessel: "Not set",
     },
   ]);
   const [activeProfileId, setActiveProfileId] = useState<number>(1);
