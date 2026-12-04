@@ -34,6 +34,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm audit fix || echo "Some advisories require a breaking Firebase downgrade; keeping the compatible updates only."
 
+      - name: Verify updated lockfile with a clean install
+        if: github.event_name == 'pull_request'
+        run: npm ci
+
       - name: Report dependency advisories
         continue-on-error: true
         run: |
