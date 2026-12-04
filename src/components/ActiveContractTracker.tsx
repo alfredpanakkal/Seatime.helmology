@@ -14,11 +14,6 @@ function toLocalDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function parseLocalDateInput(value: string): Date {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
 export default function ActiveContractTracker({ fyData }: ActiveContractTrackerProps) {
   const now = new Date();
   const todayStr = toLocalDateInputValue(now);
@@ -35,7 +30,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   const existingFYOutsideDays = curFYObj ? curFYObj.outsideDays : 0;
 
   // Calculate estimated sign-off date
-  const signOn = parseLocalDateInput(signOnDate || todayStr);
+  const signOn = parseDate(signOnDate || todayStr);
   const estimatedSignOff = new Date(signOn);
   estimatedSignOff.setMonth(estimatedSignOff.getMonth() + contractMonths);
   const estimatedSignOffStr = toLocalDateInputValue(estimatedSignOff);
