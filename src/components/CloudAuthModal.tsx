@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Download,
   X,
-  RefreshCw,
   LogOut,
   Info,
   ChevronRight,
@@ -30,7 +29,6 @@ interface CloudAuthModalProps {
   cloudAccount: CloudAccount | null;
   onConnectGoogle: (email: string, name: string) => void;
   onDisconnectGoogle: () => void;
-  onTriggerManualSync: () => void;
   onExportJSON: () => void;
   totalVoyagesCount: number;
 }
@@ -41,11 +39,9 @@ export default function CloudAuthModal({
   cloudAccount,
   onConnectGoogle,
   onDisconnectGoogle,
-  onTriggerManualSync,
   onExportJSON,
   totalVoyagesCount,
 }: CloudAuthModalProps) {
-  const [isSyncing, setIsSyncing] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -73,14 +69,6 @@ export default function CloudAuthModal({
 
   const handleQuickConnect = () => {
     handleFirebaseAuth();
-  };
-
-  const handleManualSyncClick = () => {
-    setIsSyncing(true);
-    setTimeout(() => {
-      onTriggerManualSync();
-      setIsSyncing(false);
-    }, 600);
   };
 
   return (
@@ -165,25 +153,13 @@ export default function CloudAuthModal({
               </p>
 
               {cloudAccount && (
-                <div className="mt-3 pt-2.5 border-t border-emerald-800/30 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">
-                    Signed in:{" "}
-                    <span className="text-slate-200 font-medium">
-                      {cloudAccount.lastSynced}
-                    </span>
+                <div className="mt-3 pt-2.5 border-t border-emerald-800/30 text-[11px] text-slate-400">
+                  Signed in:{" "}
+                  <span className="text-slate-200 font-medium">
+                    {cloudAccount.lastSynced}
                   </span>
-                  <button
-                    onClick={handleManualSyncClick}
-                    disabled={isSyncing}
-                    className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer border-none bg-transparent"
-                  >
-                    <RefreshCw
-                      className={`w-3 h-3 ${isSyncing ? "animate-spin" : ""}`}
-                    />
-                    <span>{isSyncing ? "Syncing..." : "Sync Now"}</span>
-                  </button>
                 </div>
-              )}
+              )}}
             </div>
           </div>
 
