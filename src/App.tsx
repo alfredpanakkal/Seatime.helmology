@@ -149,6 +149,13 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", themePreset);
   }, [themePreset]);
 
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--app-font-scale",
+      String(fontScale / 100),
+    );
+  }, [fontScale]);
+
   // Seafarer profiles & sailings state
   const [profiles, setProfiles] = useState<Profile[]>([
     {
@@ -346,7 +353,6 @@ export default function App() {
     };
 
     enforceSession();
-    document.body.style.zoom = `${fontScale}%`;
 
     // Load active state from unified storage
     const rawData = localStorage.getItem(STORAGE_KEY);
