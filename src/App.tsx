@@ -249,7 +249,7 @@ export default function App() {
   };
 
   const handleConnectGoogle = (email: string, name: string) => {
-    setCloudAccount({ email, name, lastSynced: new Date().toISOString() });
+    setCloudAccount({ email, name, connectedAt: new Date().toISOString() });
     showToast(`Google account connected: ${email}`);
   };
 
@@ -265,12 +265,12 @@ export default function App() {
     }
   };
 
-  // Google Cloud Account Sync State
+  // Firebase account state
   const [cloudAccount, setCloudAccount] = useState<{
     email: string;
     name: string;
     avatarUrl?: string;
-    lastSynced: string;
+    connectedAt: string;
   } | null>(null);
 
   useEffect(() => {
@@ -284,7 +284,7 @@ export default function App() {
       const account = {
         email: user.email,
         name: user.displayName || user.email.split("@")[0],
-        lastSynced: new Date().toISOString(),
+        connectedAt: new Date().toISOString(),
       };
       setCloudAccount(account);
     });
