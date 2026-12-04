@@ -40,86 +40,95 @@ export default function ProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
+    <div className="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/50">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-modal-title"
+        className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-app bg-surface text-app"
+      >
+        <header className="flex items-center justify-between border-b border-app bg-recessed px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
-              <User className="w-5 h-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-app bg-surface text-[var(--app-primary)]">
+              <User className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-100">Edit Profile</h2>
-              <p className="text-xs text-slate-400">Update personal details</p>
+              <h2 id="profile-modal-title" className="text-sm font-semibold text-app">
+                Edit profile
+              </h2>
+              <p className="text-xs text-muted-app">Update personal details</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-xl transition-colors cursor-pointer border-none bg-transparent"
+            aria-label="Close profile editor"
+            className="btn-secondary min-w-11 px-2"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4" />
           </button>
-        </div>
+        </header>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="space-y-5 overflow-y-auto p-5">
           <div>
-            <label className="block text-xs font-bold text-slate-400 mb-1.5 ml-1">
-              Full Name
+            <label htmlFor="profile-name" className="form-label">
+              Full name
             </label>
             <div className="relative">
-              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-app" />
               <input
+                id="profile-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-600 font-medium"
-                placeholder="E.g., Rahul Sharma"
+                className="form-control form-control-icon font-medium"
+                placeholder="Enter full name"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1.5 ml-1">
-                Current Rank
+              <label htmlFor="profile-rank" className="form-label">
+                Current rank
               </label>
               <div className="relative">
-                <Shield className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Shield className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-app" />
                 <input
+                  id="profile-rank"
                   type="text"
                   value={rank}
                   onChange={(e) => setRank(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-600 font-medium"
-                  placeholder="E.g., Chief Officer"
+                  className="form-control form-control-icon font-medium"
+                  placeholder="Enter rank"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1.5 ml-1">
-                Current Vessel
+              <label htmlFor="profile-vessel" className="form-label">
+                Current vessel
               </label>
               <div className="relative">
-                <Anchor className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Anchor className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-app" />
                 <input
+                  id="profile-vessel"
                   type="text"
                   value={vessel}
                   onChange={(e) => setVessel(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all placeholder-slate-600 font-medium"
-                  placeholder="E.g., MV Ocean Star"
+                  className="form-control form-control-icon font-medium"
+                  placeholder="Enter vessel name"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 pt-2">
-            <button
-              type="submit"
-              className="w-full py-3.5 px-4 bg-indigo-500 hover:bg-indigo-400 text-white rounded-xl font-bold transition-all shadow-lg shadow-indigo-500/20 active:scale-[0.98] border-none cursor-pointer flex justify-center items-center gap-2"
-            >
-              <Save className="w-4 h-4" />
-              <span>Save Profile</span>
+          <div className="flex flex-col gap-3 pt-1">
+            <button type="submit" className="btn-primary-cta w-full">
+              <Save className="h-4 w-4" />
+              <span>Save profile</span>
             </button>
             {profilesCount > 1 && editingProfile && (
               <button
@@ -133,14 +142,14 @@ export default function ProfileModal({
                     onDelete(editingProfile.id);
                   }
                 }}
-                className="w-full py-3.5 px-4 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl font-bold transition-all border-none cursor-pointer flex justify-center items-center gap-2"
+                className="min-h-11 w-full rounded-xl border border-rose-300 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-500/15"
               >
-                <span>Delete Profile</span>
+                Delete profile
               </button>
             )}
           </div>
         </form>
-      </div>
+      </section>
     </div>
   );
 }
