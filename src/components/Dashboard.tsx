@@ -41,9 +41,6 @@ import {
 } from "../utils/calc";
 import {
   Anchor,
-  Shield,
-  Clock,
-  Calendar,
   BarChart3,
   Smartphone,
   ArrowRight,
@@ -148,10 +145,11 @@ export default function Dashboard({
 
     const labels = fyKeys;
     const data = fyKeys.map((key) => fyData[key].outsideDays);
+    const themeStyles = getComputedStyle(document.documentElement);
     const chartAccent =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--app-primary")
-        .trim() || "#1F7A3B";
+      themeStyles.getPropertyValue("--app-primary").trim() || "#1F7A3B";
+    const chartTextColor =
+      themeStyles.getPropertyValue("--app-muted").trim() || "#667085";
     const bgColors = fyKeys.map(() => chartAccent);
 
     if (chartInstance.current) {
@@ -197,7 +195,7 @@ export default function Dashboard({
           x: {
             grid: { display: false },
             ticks: {
-              color: theme === "dark" ? "#8B95A5" : "#475569",
+              color: chartTextColor,
               font: { family: "Inter", size: 11 },
             },
           },
@@ -211,7 +209,7 @@ export default function Dashboard({
                   : "rgba(15, 23, 42, 0.08)",
             },
             ticks: {
-              color: theme === "dark" ? "#5A6578" : "#64748B",
+              color: chartTextColor,
               font: { family: "Inter", size: 11 },
             },
           },
@@ -226,7 +224,7 @@ export default function Dashboard({
             const yVal = getNriDays(curFYYear);
             const yPixel = scales.y.getPixelForValue(yVal);
             ctx.save();
-            ctx.strokeStyle = "#FAAD14";
+            ctx.strokeStyle = theme === "dark" ? "#FBBF24" : "#9A6700";
             ctx.lineWidth = 1.5;
             ctx.setLineDash([6, 4]);
             ctx.beginPath();
@@ -234,7 +232,7 @@ export default function Dashboard({
             ctx.lineTo(chartArea.right, yPixel);
             ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = theme === "dark" ? "#FAAD14" : "#B27B00";
+            ctx.fillStyle = theme === "dark" ? "#FBBF24" : "#8A5A00";
             ctx.font = "11px Inter";
             ctx.textAlign = "right";
             ctx.fillText(`${yVal}d Target`, chartArea.right, yPixel - 4);
