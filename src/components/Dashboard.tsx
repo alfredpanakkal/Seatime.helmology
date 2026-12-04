@@ -148,10 +148,11 @@ export default function Dashboard({
 
     const labels = fyKeys;
     const data = fyKeys.map((key) => fyData[key].outsideDays);
-    const bgColors = fyKeys.map((key) => {
-      const threshold = getNriDays(fyData[key].fyYear);
-      return fyData[key].outsideDays >= threshold ? "#52C41A" : "#FF4D4F";
-    });
+    const chartAccent =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--app-primary")
+        .trim() || "#1F7A3B";
+    const bgColors = fyKeys.map(() => chartAccent);
 
     if (chartInstance.current) {
       chartInstance.current.destroy();
@@ -218,7 +219,7 @@ export default function Dashboard({
       },
       plugins: [
         {
-          id: "thresholdLine184",
+          id: "nriTargetLine",
           afterDraw(chart) {
             const { ctx, chartArea, scales } = chart;
             if (!chartArea || !scales.y) return;
@@ -234,7 +235,7 @@ export default function Dashboard({
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = theme === "dark" ? "#FAAD14" : "#B27B00";
-            ctx.font = "10px Poppins";
+            ctx.font = "11px Inter";
             ctx.textAlign = "right";
             ctx.fillText(`${yVal}d Target`, chartArea.right, yPixel - 4);
             ctx.restore();
@@ -259,21 +260,21 @@ export default function Dashboard({
       <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 pb-4 md:pb-6 w-full">
         {/* Local Storage Reminder Banner */}
         {!cloudAccount && !isBannerDismissed && (
-          <div className="card-surface border border-app rounded-xl p-2.5 sm:p-3 mb-3 flex items-center justify-between gap-2 shadow-sm min-w-0">
+          <div className="card-surface rounded-2xl p-3 mb-4 flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-recessed text-app border border-app flex items-center justify-center shrink-0">
                 <Smartphone className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] sm:text-xs font-bold text-app truncate">
+                  <span className="text-xs font-semibold text-app truncate">
                     Guest Mode
                   </span>
-                  <span className="text-[9px] sm:text-[10px] bg-recessed text-muted-app px-1.5 py-0.2 rounded border border-app shrink-0">
+                  <span className="text-xs bg-recessed text-muted-app px-2 py-1 rounded-md border border-app shrink-0">
                     Local Storage
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-[11px] text-muted-app truncate mt-0.5">
+                <p className="text-xs text-muted-app truncate mt-1">
                   Voyage records stay on this device
                 </p>
               </div>
@@ -282,15 +283,16 @@ export default function Dashboard({
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={onOpenCloudModal}
-                className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] sm:text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 border-none"
+                className="min-h-11 px-3 rounded-lg bg-recessed hover:bg-surface border border-app text-app text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <span>Account</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
               <button
                 onClick={() => setIsBannerDismissed(true)}
-                className="text-muted-app hover:text-app p-0.5 rounded-lg cursor-pointer border-none bg-transparent"
-                title="Dismiss banner"
+                className="min-h-11 min-w-11 text-muted-app hover:text-app rounded-lg cursor-pointer border border-app bg-surface flex items-center justify-center"
+                type="button"
+                aria-label="Dismiss local storage notice"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -347,7 +349,7 @@ export default function Dashboard({
                   <Shield className="w-4 h-4 text-emerald-600" />
                 </div>
                 <span className="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-muted-app leading-tight">
-                  FY Progress
+                  Outside-India days
                 </span>
               </div>
               <span className="text-xl lg:text-3xl font-extrabold font-mono tabular-nums text-app shrink-0">
@@ -355,9 +357,16 @@ export default function Dashboard({
               </span>
             </div>
             <div>
-              <div className="progress-bar w-full bg-recessed border border-app h-2 lg:h-2.5 rounded-full overflow-hidden">
+              <div
+                className="progress-bar w-full bg-recessed border border-app h-2 lg:h-2.5 rounded-full overflow-hidden"
+                role="progressbar"
+                aria-label="Outside-India days toward the NRI target"
+                aria-valuemin={0}
+                aria-valuemax={nriThreshold}
+                aria-valuenow={Math.min(Math.max(outsideDays, 0), nriThreshold)}
+              >
                 <div
-                  className={`h-full rounded-full transition-all duration-1000 ${isNRIAchieved ? "bg-emerald-600" : "bg-red-500"}`}
+                  className="h-full rounded-full bg-[var(--app-primary)] transition-[width] duration-500"
                   style={{ width: `${pct}%` }}
                 ></div>
               </div>
@@ -372,7 +381,7 @@ export default function Dashboard({
                   <Clock className="w-4 h-4 text-emerald-600" />
                 </div>
                 <span className="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-muted-app leading-tight">
-                  Total Days
+                  Total sea days
                 </span>
               </div>
               <span className="text-xl lg:text-3xl font-extrabold font-mono tabular-nums text-app shrink-0">
@@ -392,7 +401,7 @@ export default function Dashboard({
                   <Calendar className="w-4 h-4 text-emerald-600" />
                 </div>
                 <span className="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-muted-app leading-tight">
-                  Last Voyage
+                  NRI target deadline
                 </span>
               </div>
               <span className="text-xl lg:text-3xl font-extrabold text-app font-mono tabular-nums shrink-0">
@@ -411,17 +420,17 @@ export default function Dashboard({
         <ActiveContractTracker fyData={Object.values(fyData)} />
 
         {/* Quick Action Rail */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-6 mb-4 lg:mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-4 lg:mb-8">
           <button
             onClick={onOpenVoyageModal}
-            className="flex items-center justify-center gap-1.5 lg:gap-2 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl lg:rounded-2xl font-bold text-xs lg:text-base bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer truncate shadow-sm border-none transition-all"
+            className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm"
           >
             <span className="text-lg lg:text-2xl leading-none">+</span> Log
             Voyage
           </button>
           <button
             onClick={() => onNavigate("nri")}
-            className="px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl lg:rounded-2xl font-semibold text-xs lg:text-base bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center truncate shadow-sm transition-all"
+            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors"
           >
             NRI Status
           </button>
