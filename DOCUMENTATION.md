@@ -89,6 +89,6 @@ This application is a comprehensive tool designed for Indian Seafarers to track 
 1. **Routing**: Do not introduce `react-router-dom`. The app uses a simple state-based routing mechanism (`currentPage` in `App.tsx`). Maintain this pattern.
 2. **Icons**: Exclusively use `lucide-react` for all iconography.
 3. **Styling**: Stick to Tailwind CSS and the shared light/dark design tokens in `src/index.css`.
-4. **Data Handling**: Any new data entities should be defined in `src/types.ts` and managed via the abstraction layers in `src/lib/db.ts` and `src/lib/sync.ts`.
+4. **Data Handling**: Voyage, profile, and document state is managed in `src/App.tsx` and persisted in browser `localStorage`. Keep changes compatible with the existing storage format unless a separately reviewed migration is planned.
 5. **Responsiveness**: Always consider Mobile (default), Tablet (`md:`), and Desktop (`lg:`) views.
 6. **Date Math**: Be extremely careful with timezones and date boundaries when modifying voyage calculations. Use UTC or normalize dates to midnight local time to prevent off-by-one day errors.
