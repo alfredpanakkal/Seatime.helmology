@@ -1035,6 +1035,7 @@ export default function App() {
                     onClick={() => {
                       setCurrentPage(item.id);
                       setIsMobileMoreOpen(false);
+                      mobileMoreButtonRef.current?.focus();
                     }}
                     aria-current={isActive ? "page" : undefined}
                     className={`w-full min-h-11 flex items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
