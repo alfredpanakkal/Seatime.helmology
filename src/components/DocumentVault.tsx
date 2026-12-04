@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { DocumentItem } from "../types";
+import { parseDate } from "../utils/calc";
 import {
   FileText,
   ShieldAlert,
@@ -49,13 +50,16 @@ export default function DocumentVault({
 
   const getExpiryStatus = (expiryDateStr: string) => {
     if (!expiryDateStr) return { status: "active", label: "Active", days: 999 };
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const exp = new Date(expiryDateStr);
-    exp.setHours(0, 0, 0, 0);
-
-    const diffTime = exp.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const expiry = parseDate(expiryDateStr);
+    const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const expiryUtc = Date.UTC(
+      expiry.getFullYear(),
+      expiry.getMonth(),
+      expiry.getDate(),
+    );
+    const diffDays = Math.round((expiryUtc - todayUtc) / 86400000);
 
     if (diffDays < 0) {
       return { status: "expired", label: "Expired", days: diffDays };
