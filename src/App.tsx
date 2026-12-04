@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect, lazy, Suspense } from "react";
+import React, { Component, useState, useEffect, useRef, lazy, Suspense } from "react";
 import {
   Anchor,
   Calendar,
@@ -136,6 +136,7 @@ export default function App() {
   // Navigation State
   const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const mobileMoreButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setIsMobileMoreOpen(false);
@@ -955,16 +956,68 @@ export default function App() {
             type="button"
             aria-label="Close additional navigation"
             className="md:hidden fixed inset-0 z-40 cursor-default bg-transparent"
-            onClick={() => setIsMobileMoreOpen(false)}
+            onClick={() => {
+              setIsMobileMoreOpen(false);
+              mobileMoreButtonRef.current?.focus();
+            }}
           />
         )}
         <nav
           aria-label="Primary navigation"
           onKeyDown={(event) => {
-            if (event.key === "Escape") setIsMobileMoreOpen(false);
+            if (event.key === "Escape" && isMobileMoreOpen) {
+              setIsMobileMoreOpen(false);
+              mobileMoreButtonRef.current?.focus();
+            }
           }}
           className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-[calc(4rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-around px-1 pb-[env(safe-area-inset-bottom)] border-t border-app bg-surface text-app"
         >
+          {mobilePrimaryItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentPage === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setCurrentPage(item.id);
+                  setIsMobileMoreOpen(false);
+                }}
+                aria-label={item.label}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
+                  isActive
+                    ? "text-[var(--app-primary)] font-bold"
+                    : "text-muted-app hover:text-app font-medium"
+                }`}
+              >
+                <Icon className="h-5 w-5" strokeWidth={2.2} />
+                <span className="text-[10px] tracking-tight truncate max-w-full px-0.5">
+                  {item.shortLabel}
+                </span>
+              </button>
+            );
+          })}
+
+          <button
+            ref={mobileMoreButtonRef}
+            type="button"
+            onClick={() => setIsMobileMoreOpen((open) => !open)}
+            aria-label="More navigation"
+            aria-expanded={isMobileMoreOpen}
+            aria-haspopup="true"
+            aria-controls={isMobileMoreOpen ? "mobile-more-menu" : undefined}
+            aria-current={isMorePageActive ? "page" : undefined}
+            className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
+              isMobileMoreOpen || isMorePageActive
+                ? "text-[var(--app-primary)] font-bold"
+                : "text-muted-app hover:text-app font-medium"
+            }`}
+          >
+            <MoreHorizontal className="h-5 w-5" strokeWidth={2.2} />
+            <span className="text-[10px] tracking-tight">More</span>
+          </button>
+
           {isMobileMoreOpen && (
             <div
               id="mobile-more-menu"
@@ -997,51 +1050,6 @@ export default function App() {
               })}
             </div>
           )}
-
-          {mobilePrimaryItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setCurrentPage(item.id);
-                  setIsMobileMoreOpen(false);
-                }}
-                aria-label={item.label}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
-                  isActive
-                    ? "text-[var(--app-primary)] font-bold"
-                    : "text-muted-app hover:text-app font-medium"
-                }`}
-              >
-                <Icon className="h-5 w-5" strokeWidth={2.2} />
-                <span className="text-[10px] tracking-tight truncate max-w-full px-0.5">
-                  {item.shortLabel}
-                </span>
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => setIsMobileMoreOpen((open) => !open)}
-            aria-label="More navigation"
-            aria-expanded={isMobileMoreOpen}
-            aria-haspopup="true"
-            aria-controls={isMobileMoreOpen ? "mobile-more-menu" : undefined}
-            aria-current={isMorePageActive ? "page" : undefined}
-            className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
-              isMobileMoreOpen || isMorePageActive
-                ? "text-[var(--app-primary)] font-bold"
-                : "text-muted-app hover:text-app font-medium"
-            }`}
-          >
-            <MoreHorizontal className="h-5 w-5" strokeWidth={2.2} />
-            <span className="text-[10px] tracking-tight">More</span>
-          </button>
         </nav>
 
         {/* Mobile Floating Action Button (FAB) */}
