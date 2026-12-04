@@ -5,21 +5,25 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* Single visual identity with light and dark modes */
-:root, [data-theme="slate-green"] {
+/* Single visual identity with contrast-safe light and dark modes. */
+:root,
+[data-theme="slate-green"] {
+  color-scheme: light;
   --app-bg: #F7F9F8;
   --app-surface: #FFFFFF;
   --app-recessed: #F3F6F4;
   --app-border: #E7ECE9;
   --app-text: #172033;
   --app-muted: #667085;
-  --app-primary: #238B45;
-  --app-primary-hover: #1E783B;
+  --app-primary: #1F7A3B;
+  --app-primary-hover: #17632F;
+  --app-primary-contrast: #FFFFFF;
   --app-light-accent: #EAF7EE;
   --overlay-bg: rgba(15, 20, 30, 0.45);
 }
 
 [data-theme="dark-night"] {
+  color-scheme: dark;
   --app-bg: #0F172A;
   --app-surface: #1E293B;
   --app-recessed: #0A0F1D;
@@ -27,17 +31,24 @@
   --app-text: #F8FAFC;
   --app-muted: #94A3B8;
   --app-primary: #22C55E;
-  --app-primary-hover: #16A34A;
+  --app-primary-hover: #4ADE80;
+  --app-primary-contrast: #0F172A;
   --app-light-accent: #14532D;
   --overlay-bg: rgba(2, 6, 23, 0.75);
 }
 
 /* The interface uses one sans-serif family throughout. */
-.font-inter { font-family: var(--font-sans); }
+.font-inter {
+  font-family: var(--font-sans);
+}
 
-html { font-size: calc(16px * var(--app-font-scale, 1)); }
+html {
+  font-size: calc(16px * var(--app-font-scale, 1));
+}
 
-html, body, #root {
+html,
+body,
+#root {
   background-color: var(--app-bg);
   color: var(--app-text);
   min-height: 100vh;
@@ -53,8 +64,9 @@ html, body, #root {
   touch-action: manipulation;
 }
 
-/* Custom UI Utility Components adhering to design-system.md */
-.app-card, .card-surface {
+/* Shared surfaces follow design-system.md. */
+.app-card,
+.card-surface {
   background-color: var(--app-surface);
   border: 1px solid var(--app-border);
   color: var(--app-text);
@@ -62,22 +74,37 @@ html, body, #root {
   border-radius: 16px;
 }
 
-.app-recessed, .card-recessed {
+.app-recessed,
+.card-recessed {
   background-color: var(--app-recessed);
   border: 1px solid var(--app-border);
   color: var(--app-text);
   border-radius: 12px;
 }
 
-.bg-surface { background-color: var(--app-surface); }
-.bg-recessed { background-color: var(--app-recessed); }
-.border-app { border-color: var(--app-border); }
-.text-app { color: var(--app-text); }
-.text-muted-app { color: var(--app-muted); }
+.bg-surface {
+  background-color: var(--app-surface);
+}
+
+.bg-recessed {
+  background-color: var(--app-recessed);
+}
+
+.border-app {
+  border-color: var(--app-border);
+}
+
+.text-app {
+  color: var(--app-text);
+}
+
+.text-muted-app {
+  color: var(--app-muted);
+}
 
 .btn-primary-cta {
   background-color: var(--app-primary);
-  color: #ffffff;
+  color: var(--app-primary-contrast);
   border-radius: 16px;
   min-height: 44px;
   font-weight: 600;
@@ -87,38 +114,69 @@ html, body, #root {
   justify-content: center;
   gap: 0.5rem;
   padding: 0 1.25rem;
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
   cursor: pointer;
   border: none;
 }
 
-.btn-primary-cta:hover {
+.btn-primary-cta:hover:not(:disabled) {
   background-color: var(--app-primary-hover);
 }
 
-.btn-primary-cta:active {
+.btn-primary-cta:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-.pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
-.table-responsive-container { width: 100%; overflow-x: auto; }
-.safe-padding { padding-bottom: env(safe-area-inset-bottom); }
+.btn-primary-cta:disabled,
+.btn-primary-cta[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
-.modal-overlay { background-color: var(--overlay-bg); }
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
 
-:where(button, a, input, select, textarea, [role="button"]) {
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.table-responsive-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.safe-padding {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.modal-overlay {
+  background-color: var(--overlay-bg);
+}
+
+:where(button, a, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])) {
   transition-property: color, background-color, border-color, box-shadow, opacity, transform;
   transition-timing-function: ease;
   transition-duration: 150ms;
 }
 
+:where(button, a, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
-
