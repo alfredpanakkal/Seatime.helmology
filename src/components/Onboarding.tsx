@@ -218,8 +218,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 onComplete({
                   name: "Guest Seafarer",
                   rank:
-                    userType === "seafarer" ? "Chief Officer" : "General NRI",
-                  vessel: userType === "seafarer" ? "MV Ocean Star" : "None",
+                    userType === "seafarer" ? "Not set" : "General NRI",
+                  vessel: userType === "seafarer" ? "Not set" : "None",
                   dob: "1992-01-01",
                   userType,
                 });
