@@ -742,18 +742,18 @@ export default function App() {
             );
           })}
 
-          {/* Cloud Sync Status Button */}
+          {/* Google Account Status Button */}
           <button
             onClick={() => setIsCloudModalOpen(true)}
             className="w-full flex items-center md:justify-center lg:justify-between px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border border-app bg-recessed hover:border-slate-300 text-app mt-2 cursor-pointer"
-            title={cloudAccount ? "Cloud Synced" : "Guest Mode"}
+            title={cloudAccount ? "Google Account" : "Device Storage"}
           >
             <div className="flex items-center gap-2.5">
               <Cloud
                 className={`w-5 h-5 shrink-0 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
               />
               <span className="hidden lg:block truncate">
-                {cloudAccount ? "Cloud Synced" : "Guest Mode"}
+                {cloudAccount ? "Google Account" : "Device Storage"}
               </span>
             </div>
             <span
