@@ -87,7 +87,7 @@ html, body, #root {
   justify-content: center;
   gap: 0.5rem;
   padding: 0 1.25rem;
-  transition: all 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   cursor: pointer;
   border: none;
 }
