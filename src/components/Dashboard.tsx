@@ -1,4 +1,4 @@
-import { useSystemTheme } from '../hooks/useSystemTheme';
+import { useAppTheme } from '../hooks/useAppTheme';
 import { useState, useEffect, useRef } from "react";
 import {
   Chart,
@@ -70,7 +70,7 @@ export default function Dashboard({
   onOpenCloudModal,
   cloudAccount,
 }: DashboardProps) {
-  const theme = useSystemTheme();
+  const theme = useAppTheme();
   const chartRef = useRef<HTMLCanvasElement | null>(null);
   const chartInstance = useRef<Chart | null>(null);
   const [isBannerDismissed, setIsBannerDismissed] = useState(false);
