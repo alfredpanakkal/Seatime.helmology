@@ -918,7 +918,6 @@ export default function App() {
                   onExportBackup={handleExportJSON}
                   onOpenCloudModal={() => setIsCloudModalOpen(true)}
                   cloudAccount={cloudAccount}
-                  onConnectGoogle={handleConnectGoogle}
                   profiles={profiles}
                   activeProfileId={activeProfileId}
                   onSwitchProfile={handleSwitchProfile}
