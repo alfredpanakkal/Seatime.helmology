@@ -478,7 +478,7 @@ export default function About({
                     </div>
                     <div className="bg-slate-950 p-3 rounded-xl border border-slate-850 col-span-2 sm:col-span-1">
                       <div className="text-[10px] text-slate-500 font-bold uppercase">
-                        Cloud Connection
+                        Google Account
                       </div>
                       <div className="text-xs font-bold text-slate-300 truncate mt-1">
                         {cloudAccount?.email || "Not connected"}
@@ -534,7 +534,7 @@ export default function About({
                 </div>
               </div>
             ) : (
-              /* RESTRICTED PLACEHOLDER WHEN NOT LOGGED IN AS ALFRED */
+              /* Shown until a Firebase administrator claim is verified */
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto my-6 shadow-xl">
                 <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                   <ShieldAlert className="w-8 h-8" />
@@ -544,9 +544,8 @@ export default function About({
                     Access Restricted
                   </h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    The Administration tab contains system telemetry, raw debug
-                    console inspectors, and rule override toggles. It is locked
-                    exclusively to{" "}
+                    The Administration tab contains local storage diagnostics and a
+                    raw data inspector. Access is restricted to{" "}
                     <code className="text-emerald-400 font-mono bg-slate-950 px-1.5 py-0.5 rounded">
                       administrators
                     </code>
