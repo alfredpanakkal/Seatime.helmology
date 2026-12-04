@@ -197,7 +197,7 @@ export default function Dashboard({
             grid: { display: false },
             ticks: {
               color: theme === "dark" ? "#8B95A5" : "#475569",
-              font: { family: "Poppins", size: 11 },
+              font: { family: "Inter", size: 11 },
             },
           },
           y: {
@@ -209,7 +209,7 @@ export default function Dashboard({
             },
             ticks: {
               color: theme === "dark" ? "#5A6578" : "#64748B",
-              font: { family: "Poppins", size: 10 },
+              font: { family: "Inter", size: 10 },
             },
           },
         },
