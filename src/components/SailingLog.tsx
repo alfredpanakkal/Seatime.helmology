@@ -61,25 +61,28 @@ export default function SailingLog({
   const curFYYear = fyFromDate(now);
 
   const valid = sailings.filter(
-    (s) => s.dep && s.arr && new Date(s.arr) >= new Date(s.dep),
+    (s) => s.dep && s.arr && parseDate(s.arr) >= parseDate(s.dep),
   );
+
+  const getDepartureTimestamp = (s: Sailing) =>
+    s.dep ? parseDate(s.dep).getTime() : 0;
 
   // Compute Stats
   const totalVoyages = sailings.length;
 
   const latestSailing = [...sailings].sort(
-    (a, b) => new Date(b.dep || 0).getTime() - new Date(a.dep || 0).getTime(),
+    (a, b) => getDepartureTimestamp(b) - getDepartureTimestamp(a),
   )[0];
   const latestVessel = latestSailing?.vessel || "—";
 
   let currentFYDays = 0;
   valid.forEach((s) => {
-    currentFYDays += clampToFY(new Date(s.dep), new Date(s.arr), curFYYear);
+    currentFYDays += clampToFY(s.dep, s.arr, curFYYear);
   });
 
   let longestDays = 0;
   valid.forEach((s) => {
-    const d = daysBetween(new Date(s.dep), new Date(s.arr));
+    const d = daysBetween(s.dep, s.arr);
     if (d > longestDays) longestDays = d;
   });
 
@@ -91,9 +94,7 @@ export default function SailingLog({
       const matchPort = portFilter === "all" || s.portType === portFilter;
       return matchSearch && matchPort;
     })
-    .sort(
-      (a, b) => new Date(b.dep || 0).getTime() - new Date(a.dep || 0).getTime(),
-    );
+    .sort((a, b) => getDepartureTimestamp(b) - getDepartureTimestamp(a));
 
   return (
     <div id="page-log" className="page active animate-fadeUp">
