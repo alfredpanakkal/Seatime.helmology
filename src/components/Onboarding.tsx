@@ -236,7 +236,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-slate-500">
             <Shield className="w-3.5 h-3.5 text-emerald-400" />
             <span>
-              100% Private & Offline &bull; Stored on your device local storage
+              Voyage records are stored locally on this device
             </span>
           </div>
         </form>
