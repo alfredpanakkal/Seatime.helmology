@@ -46,7 +46,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
               NRI Status
             </h1>
             <p className="text-sm text-muted-app">
-              Non-Resident Indian eligibility under the 184-day rule.
+              Review the applicable outside-India day threshold for each financial year.
             </p>
           </div>
           <div className="card-surface border border-app rounded-2xl p-12 text-center text-muted-app shadow-sm flex flex-col items-center justify-center">
