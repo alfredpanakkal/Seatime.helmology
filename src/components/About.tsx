@@ -9,7 +9,6 @@ import {
   ShieldAlert,
   Terminal,
   Sliders,
-  UserCheck,
   Mail,
   Info,
   ShieldCheck,
@@ -34,7 +33,6 @@ interface AboutProps {
   onExportBackup: () => void;
   onOpenCloudModal?: () => void;
   cloudAccount?: { email: string; name: string } | null;
-  onConnectGoogle?: (email: string, name: string) => void;
   profiles?: Profile[];
   activeProfileId?: number;
   onSwitchProfile?: (id: number) => void;
@@ -56,7 +54,6 @@ export default function About({
   onExportBackup,
   onOpenCloudModal,
   cloudAccount,
-  onConnectGoogle,
   profiles = [],
   activeProfileId = 1,
   onSwitchProfile,
@@ -200,11 +197,11 @@ export default function About({
         {/* TAB 1: INFO & SETTINGS */}
         {activeTab === "info" && (
           <div className="space-y-6">
-            {/* Data & Cloud Sync */}
+            {/* Data & Account */}
             <div className="card-surface rounded-2xl p-5 shadow-sm">
               <h2 className="text-base font-bold text-app mb-4 flex items-center gap-2">
                 <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>{" "}
-                Data &amp; Sync
+                Data &amp; Account
               </h2>
               <div className="flex flex-col gap-3">
                 <button
@@ -217,12 +214,12 @@ export default function About({
                     />
                     <div className="text-left">
                       <div className="text-sm font-bold text-app">
-                        Google Cloud Sync
+                        Google Account
                       </div>
                       <div className="text-[11px] text-muted-app">
                         {cloudAccount
                           ? `Connected as ${cloudAccount.email}`
-                          : "Backup & sync across devices"}
+                          : "Google sign-in (voyage data stays on this device)"}
                       </div>
                     </div>
                   </div>
