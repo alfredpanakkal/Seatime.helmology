@@ -76,20 +76,31 @@ export default function About({
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
 
   useEffect(() => {
-    return onAuthStateChanged(auth, async (user) => {
+    let isActive = true;
+
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        setIsAdminLoggedIn(false);
+        if (isActive) setIsAdminLoggedIn(false);
         return;
       }
 
       try {
         const token = await getIdTokenResult(user, true);
-        setIsAdminLoggedIn(token.claims.admin === true);
+        if (isActive && auth.currentUser?.uid === user.uid) {
+          setIsAdminLoggedIn(token.claims.admin === true);
+        }
       } catch (error) {
         console.error("Unable to verify administrator claim", error);
-        setIsAdminLoggedIn(false);
+        if (isActive && auth.currentUser?.uid === user.uid) {
+          setIsAdminLoggedIn(false);
+        }
       }
     });
+
+    return () => {
+      isActive = false;
+      unsubscribe();
+    };
   }, []);
 
   const getStorageSize = () => {
