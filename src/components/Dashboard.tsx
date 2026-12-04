@@ -212,7 +212,7 @@ export default function Dashboard({
             },
             ticks: {
               color: theme === "dark" ? "#5A6578" : "#64748B",
-              font: { family: "Inter", size: 10 },
+              font: { family: "Inter", size: 11 },
             },
           },
         },
@@ -346,7 +346,7 @@ export default function Dashboard({
             <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                  <Shield className="w-4 h-4 text-emerald-600" />
+                  <Shield className="w-4 h-4 text-[var(--app-primary)]" />
                 </div>
                 <span className="text-xs font-medium text-muted-app leading-tight">
                   Outside-India days
@@ -383,7 +383,7 @@ export default function Dashboard({
             <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Clock className="w-4 h-4 text-[var(--app-primary)]" />
                 </div>
                 <span className="text-xs font-medium text-muted-app leading-tight">
                   Total sea days
@@ -403,7 +403,7 @@ export default function Dashboard({
             <div className="flex justify-between items-center mb-3 gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-recessed border border-app text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                  <Calendar className="w-4 h-4 text-emerald-600" />
+                  <Calendar className="w-4 h-4 text-[var(--app-primary)]" />
                 </div>
                 <span className="text-xs font-medium text-muted-app leading-tight">
                   NRI target deadline
@@ -428,7 +428,7 @@ export default function Dashboard({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-4 lg:mb-8">
           <button
             onClick={onOpenVoyageModal}
-            className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm"
+            className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 font-semibold text-xs lg:text-sm"
           >
             <span className="text-lg lg:text-2xl leading-none">+</span> Log
             Voyage
@@ -490,12 +490,7 @@ export default function Dashboard({
                   const arr = s.arr ? new Date(s.arr) : null;
                   const days =
                     dep && arr && arr >= dep ? daysBetween(dep, arr) : 0;
-                  const pillClass =
-                    days >= 60
-                      ? "bg-recessed text-app border-app"
-                      : days >= 30
-                        ? "bg-recessed text-app border-app"
-                        : "bg-recessed text-app border-app";
+                  const pillClass = "bg-recessed text-app border-app";
 
                   return (
                     <div
