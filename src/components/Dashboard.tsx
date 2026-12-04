@@ -205,7 +205,9 @@ export default function Dashboard({
             max: Math.max(...data, 220),
             grid: {
               color:
-                "rgba(15, 23, 42, 0.08) dark:rgba(42, dark:54, dark:85, dark:0.3)",
+                theme === "dark"
+                  ? "rgba(148, 163, 184, 0.15)"
+                  : "rgba(15, 23, 42, 0.08)",
             },
             ticks: {
               color: theme === "dark" ? "#5A6578" : "#64748B",
