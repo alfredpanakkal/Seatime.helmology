@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FYData } from "../types";
-import { daysBetween, fyFromDate, getNriDays, fyStart, fyEnd, parseDate, formatDateStr } from "../utils/calc";
+import { daysBetween, fyFromDate, getNriDays, formatDateStr } from "../utils/calc";
+import { projectContractMilestone } from "../utils/contractProjection.js";
 import { Ship, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ActiveContractTrackerProps {
@@ -59,24 +60,18 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
     nriAchievedDateStr = "Already Achieved NRI Status!";
     contractReachesNRI = true;
   } else {
-    // Count the sign-on day as day one and keep the projection inside this FY.
-    const fyStartDate = fyStart(currentFYYear);
-    const fyEndDate = fyEnd(currentFYYear);
-    const projectionStart = signOn < fyStartDate ? fyStartDate : signOn;
+    const projection = projectContractMilestone({
+      signOnDate: signOn,
+      signOffDate: estimatedSignOff,
+      financialYearStart: new Date(currentFYYear, 3, 1),
+      financialYearEnd: new Date(currentFYYear + 1, 2, 31),
+      requiredDays: neededNRIDaysInFY,
+    });
 
-    if (projectionStart > fyEndDate) {
-      nriAchievedDateStr = "Not within this FY";
-    } else {
-      const targetDate = new Date(projectionStart);
-      targetDate.setDate(targetDate.getDate() + neededNRIDaysInFY - 1);
-
-      if (targetDate > fyEndDate) {
-        nriAchievedDateStr = "Not within this FY";
-      } else {
-        nriAchievedDateStr = formatDateStr(toLocalDateInputValue(targetDate));
-        contractReachesNRI = estimatedSignOff >= targetDate;
-      }
-    }
+    nriAchievedDateStr = projection.targetDate
+      ? formatDateStr(toLocalDateInputValue(projection.targetDate))
+      : "Not within this FY";
+    contractReachesNRI = projection.contractReachesTarget;
   }
 
   const progressPct = Math.min(100, Math.max(0, Math.round((daysServed / (totalContractDays || 1)) * 100)));
