@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FYData } from "../types";
 import { daysBetween, fyFromDate, getNriDays, parseDate, formatDateStr } from "../utils/calc";
-import { Ship, Clock, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Ship, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ActiveContractTrackerProps {
   fyData: FYData[];
