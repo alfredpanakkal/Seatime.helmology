@@ -116,37 +116,37 @@ export default function VoyageModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[200] flex max-sm:items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="modal-overlay fixed inset-0 z-[200] flex max-sm:items-end sm:items-center justify-center p-0 sm:p-4">
       {/* Backdrop overlay */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-transparent backdrop-blur-sm transition-opacity"
         onClick={onClose}
       ></div>
 
       {/* Dialog container - Bottom sheet on mobile, modal on desktop */}
-      <div className="relative w-full max-w-lg bg-slate-900 border border-slate-800 max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-3xl shadow-2xl overflow-hidden z-10 animate-fadeUp max-sm:max-h-[92vh] flex flex-col">
+      <section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="relative z-10 flex w-full max-w-lg max-sm:max-h-[92vh] flex-col overflow-hidden border border-app bg-surface text-app shadow-2xl max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-2xl animate-fadeUp">
         {/* Mobile Pull Indicator Bar */}
-        <div className="sm:hidden w-12 h-1.5 bg-slate-700/80 rounded-full mx-auto my-2.5 shrink-0"></div>
+        <div className="sm:hidden w-12 h-1.5 bg-[var(--app-border)] rounded-full mx-auto my-2.5 shrink-0"></div>
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-5 border-b border-slate-800 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-5 border-b border-app bg-recessed shrink-0">
           <h3
-            className="text-base sm:text-lg font-bold text-slate-100"
+            className="text-base sm:text-lg font-semibold text-app"
             id="modal-title"
           >
             {editingSailing ? "Edit Voyage" : "Log New Voyage"}
           </h3>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-800/80 border-none text-slate-400 hover:text-slate-100 flex items-center justify-center text-xl cursor-pointer active:scale-95"
-            aria-label="Close"
+            className="btn-secondary min-w-11 px-2"
+            aria-label="Close voyage editor"
           >
             &times;
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto max-h-[70vh] space-y-4">
+        <div className="p-5 sm:p-6 overflow-y-auto max-h-[70vh] space-y-4">
           {/* Quick-add templates */}
           <div className="flex flex-wrap gap-2">
             {[90, 180, 270, 365].map((days) => {
@@ -158,10 +158,10 @@ export default function VoyageModal({
                   key={days}
                   type="button"
                   onClick={() => applyTemplate(days)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`min-h-11 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
                     isSelected
-                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                      : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
+                      ? "bg-[var(--app-light-accent)] border-[var(--app-primary)] text-[var(--app-primary)]"
+                      : "bg-surface border-app text-muted-app hover:text-app"
                   }`}
                 >
                   {label}
@@ -175,14 +175,14 @@ export default function VoyageModal({
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
               Port Type
             </label>
-            <div className="flex bg-slate-950 border border-slate-800 rounded-xl overflow-hidden p-1">
+            <div role="group" aria-label="Port type" className="flex bg-recessed border border-app rounded-xl overflow-hidden p-1">
               <button
                 type="button"
                 onClick={() => setPortType("indian")}
                 className={`flex-1 text-xs font-bold py-2 rounded-lg border-none cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${
                   portType === "indian"
-                    ? "bg-emerald-500 text-white"
-                    : "bg-transparent text-slate-400 hover:text-slate-200"
+                    ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)]"
+                    : "bg-transparent text-muted-app hover:text-app"
                 }`}
               >
                 <Anchor className="w-3.5 h-3.5" /> Indian Port (CDC)
@@ -192,8 +192,8 @@ export default function VoyageModal({
                 onClick={() => setPortType("foreign")}
                 className={`flex-1 text-xs font-bold border-none cursor-pointer py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
                   portType === "foreign"
-                    ? "bg-emerald-500 text-white"
-                    : "bg-transparent text-slate-400 hover:text-slate-200"
+                    ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)]"
+                    : "bg-transparent text-muted-app hover:text-app"
                 }`}
               >
                 <Globe className="w-3.5 h-3.5" /> Foreign Port (Passport)
@@ -204,17 +204,18 @@ export default function VoyageModal({
           {/* Dates grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-400">
-                Sign On / Departure *
+              <label htmlFor="voyage-departure" className="form-label">
+                Sign on / departure *
               </label>
               <input
+                id="voyage-departure"
                 type="date"
                 value={dep}
                 onChange={(e) => {
                   setDep(e.target.value);
                   setDepError("");
                 }}
-                className={`bg-slate-950 border rounded-xl px-4 py-2.5 text-sm font-mono text-slate-200 outline-none focus:border-emerald-500 ${
+                className={`form-control font-mono ${
                   depError
                     ? "border-red-500 ring-1 ring-red-500/10"
                     : "border-slate-800"
@@ -228,17 +229,18 @@ export default function VoyageModal({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-400">
-                Sign Off / Arrival *
+              <label htmlFor="voyage-arrival" className="form-label">
+                Sign off / arrival *
               </label>
               <input
+                id="voyage-arrival"
                 type="date"
                 value={arr}
                 onChange={(e) => {
                   setArr(e.target.value);
                   setArrError("");
                 }}
-                className={`bg-slate-950 border rounded-xl px-4 py-2.5 text-sm font-mono text-slate-200 outline-none focus:border-emerald-500 ${
+                className={`form-control font-mono ${
                   arrError
                     ? "border-red-500 ring-1 ring-red-500/10"
                     : "border-slate-800"
@@ -255,41 +257,44 @@ export default function VoyageModal({
           {/* Vessel & Rank Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-400">
-                Vessel Name
+              <label htmlFor="voyage-vessel" className="form-label">
+                Vessel name
               </label>
               <input
+                id="voyage-vessel"
                 type="text"
                 value={vessel}
                 placeholder="e.g. MV Ocean Star"
                 onChange={(e) => setVessel(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-emerald-500"
+                className="form-control"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-400">
-                Rank on Board
+              <label htmlFor="voyage-rank" className="form-label">
+                Rank on board
               </label>
               <input
+                id="voyage-rank"
                 type="text"
                 value={rank}
                 placeholder="e.g. 3rd Officer"
                 onChange={(e) => setRank(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-emerald-500"
+                className="form-control"
               />
             </div>
           </div>
 
           {/* Salary Block */}
           <div className="flex flex-col gap-1.5 mt-2">
-            <label className="text-xs font-semibold text-slate-400 flex justify-between items-center">
+            <label htmlFor="voyage-monthly-salary" className="form-label flex justify-between items-center">
               <span>Monthly Gross Salary (USD/month)</span>
-              <span className="text-[10px] text-slate-500 font-normal">
+              <span className="text-xs text-muted-app font-normal">
                 Optional
               </span>
             </label>
             <div className="flex gap-2">
               <input
+                id="voyage-monthly-salary"
                 type="number"
                 value={monthlySalary}
                 placeholder="e.g. 4000  (Basic + Fixed OT)"
@@ -301,10 +306,10 @@ export default function VoyageModal({
                       : Math.max(0, parseFloat(e.target.value) || 0);
                   setMonthlySalary(val);
                 }}
-                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono text-slate-200 outline-none focus:border-emerald-500"
+                className="form-control flex-1 font-mono"
               />
             </div>
-            <p className="text-[10px] text-slate-500 leading-normal">
+            <p className="text-xs text-muted-app leading-normal">
               Salary + conversion rate will be used to automatically project
               earnings and calculate estimated Indian Income Tax slabs.
             </p>
@@ -312,21 +317,21 @@ export default function VoyageModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex gap-2.5 p-5 border-t border-slate-800">
+        <footer className="flex gap-2.5 p-5 border-t border-app bg-recessed">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900 cursor-pointer"
+            className="btn-secondary flex-1"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 text-white cursor-pointer"
+            className="btn-primary-cta flex-1"
           >
             Save Voyage
           </button>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
