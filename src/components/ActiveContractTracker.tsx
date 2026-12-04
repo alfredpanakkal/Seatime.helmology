@@ -206,7 +206,9 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
 
             {!contractReachesNRI && neededNRIDaysInFY > 0 && (
               <p className="text-xs text-muted-app leading-relaxed">
-                This contract is projected to end before the selected NRI target date. Review the sign-off date or contract duration.
+                {nriAchievedDateStr === "Not within this FY"
+                  ? `The remaining ${neededNRIDaysInFY} days cannot be reached within FY ${currentFYKey}.`
+                  : "The planned contract ends before the selected NRI target date. Review the sign-off date or contract duration."}
               </p>
             )}
 
