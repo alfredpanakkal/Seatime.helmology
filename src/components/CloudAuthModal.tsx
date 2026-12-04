@@ -20,7 +20,7 @@ interface CloudAccount {
   email: string;
   name: string;
   avatarUrl?: string;
-  lastSynced: string;
+  connectedAt: string;
 }
 
 interface CloudAuthModalProps {
@@ -156,7 +156,7 @@ export default function CloudAuthModal({
                 <div className="mt-3 pt-2.5 border-t border-emerald-800/30 text-[11px] text-slate-400">
                   Signed in:{" "}
                   <span className="text-slate-200 font-medium">
-                    {cloudAccount.lastSynced}
+                    {cloudAccount.connectedAt}
                   </span>
                 </div>
               )}
