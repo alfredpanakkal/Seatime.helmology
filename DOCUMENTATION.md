@@ -10,7 +10,7 @@ This application is a comprehensive tool designed for Indian Seafarers to track 
 - **Icons**: Lucide React
 - **State Management**: React Hooks (useState, useEffect, useMemo)
 - **Local Persistence**: Browser `localStorage` (via custom wrapper in `src/lib/db.ts`)
-- **Cloud Persistence**: Firebase (Firestore for data storage, Authentication for user accounts)
+- **Account Authentication**: Firebase Authentication for optional Google sign-in. Voyage records remain stored locally in the browser; cloud data sync is not currently implemented.
 - **Routing**: Custom lightweight state-based routing (`currentPage` state in `App.tsx`)
 
 ## Core Features & Capabilities
@@ -67,7 +67,7 @@ This application is a comprehensive tool designed for Indian Seafarers to track 
 
 - `src/App.tsx`: The main container component. Manages global state (theme, active profile, current page), renders the sidebar/bottom nav, and hosts the active view component.
 - `src/components/`: Contains all the distinct views and modals.
-  - Modals: `VoyageModal.tsx` (Add/Edit voyage form), `ProfileModal.tsx` (Manage profiles), `CloudAuthModal.tsx` (Firebase login/sync), `ImportModal.tsx` (JSON import).
+  - Modals: `VoyageModal.tsx` (Add/Edit voyage form), `ProfileModal.tsx` (Manage profiles), `CloudAuthModal.tsx` (Firebase account sign-in and local JSON export), `ImportModal.tsx` (JSON import).
 - `src/lib/`: Core logic and utilities.
   - `utils.ts`: Date math, financial year calculations, NRI logic.
   - `db.ts`: Local storage abstraction layer.
