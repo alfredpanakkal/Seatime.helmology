@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FYData } from "../types";
-import { daysBetween, fyFromDate, formatDateStr } from "../utils/calc";
+import { daysBetween, fyFromDate, getNriDays, parseDate, formatDateStr } from "../utils/calc";
 import { Ship, Clock, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ActiveContractTrackerProps {
@@ -28,7 +28,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   // Inputs
   const [signOnDate, setSignOnDate] = useState<string>(todayStr);
   const [contractMonths, setContractMonths] = useState<number>(4);
-  const [targetNRIDays, setTargetNRIDays] = useState<number>(184); // 184 days for NRI status
+  const [targetNRIDays, setTargetNRIDays] = useState<number>(() => getNriDays(currentFYYear));
 
   // Find existing completed days outside India in current FY
   const curFYObj = fyData.find((f) => f.fyYear === currentFYYear);
@@ -138,7 +138,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
             onChange={(e) => setTargetNRIDays(parseInt(e.target.value, 10))}
             className="w-full min-h-11 bg-surface border border-app focus:border-[var(--app-primary)] rounded-lg px-2.5 py-2 text-xs text-app outline-none"
           >
-            <option value={184}>184 Days (Standard Seafarer NRI Rule)</option>
+            <option value={getNriDays(currentFYYear)}>{getNriDays(currentFYYear)} Days (FY standard rule)</option>
             <option value={182}>182 Days (General NRI Rule)</option>
             <option value={120}>120 Days (High Income &gt; ₹15 Lakh Rule)</option>
           </select>
