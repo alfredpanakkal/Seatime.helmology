@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Sailing, FYData } from "../types";
-import { calcTax, getNriDays, getTaxConfig, fyFromDate } from "../utils/calc";
+import { calcTax, getNriDays, getTaxConfig, fyFromDate, parseDate } from "../utils/calc";
 import MultiCurrencyRemittance from "./MultiCurrencyRemittance";
 
 interface TaxCalculatorProps {
@@ -30,7 +30,7 @@ export default function TaxCalculator({
   const usdFmt = (v: number) => "$" + Math.round(v).toLocaleString("en-IN");
 
   const validVoyages = sailings.filter(
-    (s) => s.dep && s.arr && new Date(s.arr) >= new Date(s.dep),
+    (s) => s.dep && s.arr && parseDate(s.arr) >= parseDate(s.dep),
   );
   const hasVoyageEarnings = validVoyages.some(
     (s) => s.monthlySalary && s.monthlySalary > 0,
