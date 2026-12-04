@@ -241,6 +241,13 @@ export default function CloudAuthModal({
                   </svg>
                   <span>{isAuthenticating ? "Connecting..." : "Sign in with Google"}</span>
                 </button>
+              {authError && (
+                <p role="alert" className="text-xs text-red-400 mt-2">
+                  {authError}
+                </p>
+              )}
+            </div>
+          ) : (
             <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <div className="text-xs font-bold text-slate-200">
