@@ -298,20 +298,35 @@ export default function Dashboard({
           </div>
         )}
 
-        {/* Welcome Block - Compact Banner */}
-        <div className="relative overflow-hidden bg-emerald-900 border border-emerald-800 rounded-2xl lg:rounded-3xl p-4 sm:p-5 lg:p-8 mb-4 lg:mb-6 shadow-md text-white">
+        {/* Dashboard greeting */}
+        <div
+          className="relative overflow-hidden rounded-2xl p-4 sm:p-5 lg:p-8 mb-4 lg:mb-6"
+          style={{
+            backgroundColor: "var(--app-primary)",
+            color: "var(--app-primary-contrast)",
+          }}
+        >
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 lg:gap-4">
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl lg:text-3xl font-bold tracking-tight text-white flex items-center gap-2 lg:gap-3 truncate">
+              <h2
+                className="text-lg sm:text-xl lg:text-3xl font-bold tracking-tight flex items-center gap-2 lg:gap-3 truncate"
+                style={{ color: "var(--app-primary-contrast)" }}
+              >
                 Welcome back, {cloudAccount?.name || profile.name || "Seafarer"}{" "}
-                <Anchor className="w-5 h-5 lg:w-7 lg:h-7 text-emerald-300 shrink-0 inline" />
+                <Anchor className="w-5 h-5 lg:w-7 lg:h-7 shrink-0 inline" />
               </h2>
-              <p className="text-xs lg:text-base text-emerald-100 max-w-2xl leading-relaxed mt-1 lg:mt-2 measure-prose">
+              <p
+                className="text-xs lg:text-base max-w-2xl leading-relaxed mt-1 lg:mt-2 measure-prose"
+                style={{ color: "var(--app-primary-contrast)", opacity: 0.86 }}
+              >
                 Track your NRI tax status and seatime across financial years.
                 Stay on top of your {nriThreshold}-day target.
               </p>
             </div>
-            <div className="text-[11px] lg:text-sm text-emerald-200 font-mono shrink-0 sm:text-right">
+            <div
+              className="text-xs lg:text-sm font-mono shrink-0 sm:text-right"
+              style={{ color: "var(--app-primary-contrast)", opacity: 0.86 }}
+            >
               {now.toLocaleDateString("en-IN", {
                 weekday: "short",
                 year: "numeric",
@@ -319,12 +334,6 @@ export default function Dashboard({
                 day: "numeric",
               })}
             </div>
-          </div>
-
-          {/* Wave decorative animations */}
-          <div className="absolute inset-x-0 bottom-0 h-6 lg:h-12 pointer-events-none opacity-20">
-            <div className="absolute bottom-0 w-[200%] h-4 lg:h-8 bg-white/10 rounded-[40%] animate-[wave_10s_linear_infinite]"></div>
-            <div className="absolute bottom-0 w-[200%] h-4 lg:h-8 bg-white/10 rounded-[35%] animate-[wave_12s_linear_infinite_reverse]"></div>
           </div>
         </div>
 
