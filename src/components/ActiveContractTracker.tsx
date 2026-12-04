@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FYData } from "../types";
-import { daysBetween, fyFromDate, getNriDays, parseDate, formatDateStr } from "../utils/calc";
+import { daysBetween, fyFromDate, getNriDays, fyStart, fyEnd, parseDate, formatDateStr } from "../utils/calc";
 import { Ship, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ActiveContractTrackerProps {
@@ -59,14 +59,23 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
     nriAchievedDateStr = "Already Achieved NRI Status!";
     contractReachesNRI = true;
   } else {
-    // Project forward from signOn date
-    const targetDate = new Date(signOn);
-    targetDate.setDate(targetDate.getDate() + neededNRIDaysInFY);
-    nriAchievedDateStr = formatDateStr(toLocalDateInputValue(targetDate));
+    // Count the sign-on day as day one and keep the projection inside this FY.
+    const fyStartDate = fyStart(currentFYYear);
+    const fyEndDate = fyEnd(currentFYYear);
+    const projectionStart = signOn < fyStartDate ? fyStartDate : signOn;
 
-    // Check if signOff is on or after targetDate
-    if (estimatedSignOff >= targetDate) {
-      contractReachesNRI = true;
+    if (projectionStart > fyEndDate) {
+      nriAchievedDateStr = "Not within this FY";
+    } else {
+      const targetDate = new Date(projectionStart);
+      targetDate.setDate(targetDate.getDate() + neededNRIDaysInFY - 1);
+
+      if (targetDate > fyEndDate) {
+        nriAchievedDateStr = "Not within this FY";
+      } else {
+        nriAchievedDateStr = formatDateStr(toLocalDateInputValue(targetDate));
+        contractReachesNRI = estimatedSignOff >= targetDate;
+      }
     }
   }
 
