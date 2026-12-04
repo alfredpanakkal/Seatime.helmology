@@ -172,37 +172,14 @@ export default function App() {
   // Maritime Document Vault State
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
     const saved = localStorage.getItem("seafarer_vault_documents");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return [];
-      }
+    if (!saved) return [];
+
+    try {
+      return JSON.parse(saved) as DocumentItem[];
+    } catch (error) {
+      console.warn("Unable to read saved document vault data", error);
+      return [];
     }
-    return [
-      {
-        id: 1,
-        profileId: 1,
-        name: "Indian Passport",
-        docType: "passport",
-        docNumber: "Z9876543",
-        issueDate: "2021-05-10",
-        expiryDate: "2031-05-09",
-        issuingAuthority: "RPO Mumbai",
-        notes: "Primary Passport"
-      },
-      {
-        id: 2,
-        profileId: 1,
-        name: "Continuous Discharge Certificate (CDC)",
-        docType: "cdc",
-        docNumber: "MUM 142857",
-        issueDate: "2020-01-15",
-        expiryDate: "2030-01-14",
-        issuingAuthority: "MMD Mumbai",
-        notes: "Indian CDC Book"
-      }
-    ];
   });
 
   // Sync documents to localStorage whenever updated
