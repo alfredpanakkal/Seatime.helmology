@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Sailing, FYData } from "../types";
-import { getNriDays, fyStart, fyEnd, formatDateStr } from "../utils/calc";
+import { getNriDays, fyStart, fyEnd, formatDateStr, fyFromDate, fyLabel } from "../utils/calc";
 import { Shield, Anchor, Globe } from "lucide-react";
 
 interface NriStatusProps {
@@ -14,23 +14,24 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
   // State for selected FY
   const [selectedFY, setSelectedFY] = useState("");
 
-  // Setup initial selection
+  // Keep the selected FY valid when voyage records are added or removed.
   useEffect(() => {
-    if (fyKeys.length > 0 && !selectedFY) {
-      // Find current or most recent FY
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth();
-      const currentFYYear = currentMonth >= 3 ? currentYear : currentYear - 1;
-      const currentFYLabel = `${currentFYYear}-${String(currentFYYear + 1).slice(2)}`;
+    const availableFYs = Object.keys(fyData).sort();
 
-      if (fyKeys.includes(currentFYLabel)) {
-        setSelectedFY(currentFYLabel);
-      } else {
-        setSelectedFY(fyKeys[fyKeys.length - 1]);
-      }
+    if (availableFYs.length === 0) {
+      if (selectedFY) setSelectedFY("");
+      return;
     }
-  }, [fyData, fyKeys]);
+
+    if (availableFYs.includes(selectedFY)) return;
+
+    const currentFYLabel = fyLabel(fyFromDate(new Date()));
+    setSelectedFY(
+      availableFYs.includes(currentFYLabel)
+        ? currentFYLabel
+        : availableFYs[availableFYs.length - 1],
+    );
+  }, [fyData, selectedFY]);
 
   // Projection States
   const [projDays, setProjDays] = useState<number | "">("");
