@@ -194,6 +194,18 @@ body,
   cursor: not-allowed;
 }
 
+.form-control-icon {
+  padding-left: 2.5rem;
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: #E11D48;
+}
+
+.form-control[aria-invalid="true"]:focus-visible {
+  outline-color: #E11D48;
+}
+
 .btn-secondary {
   display: inline-flex;
   min-height: 44px;
