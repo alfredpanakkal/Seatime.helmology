@@ -741,6 +741,7 @@ export default function App() {
                     : "text-muted-app hover:bg-recessed hover:text-app"
                 }`}
                 title={item.label}
+                aria-label={item.label}
               >
                 <Icon
                   className={`w-5 h-5 shrink-0 ${isActive ? "text-[var(--app-primary)]" : "text-muted-app"}`}
@@ -755,6 +756,7 @@ export default function App() {
             onClick={() => setIsCloudModalOpen(true)}
             className="w-full min-h-11 flex items-center md:justify-center lg:justify-between px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border border-app bg-recessed hover:border-app text-app mt-2 cursor-pointer"
             title={cloudAccount ? "Google Account" : "Device Storage"}
+            aria-label={cloudAccount ? "Open Google account settings" : "Open device storage settings"}
           >
             <div className="flex items-center gap-2.5">
               <Cloud
@@ -780,6 +782,7 @@ export default function App() {
             onClick={() => setCurrentPage("about")}
             className="w-full min-h-11 flex items-center md:justify-center lg:justify-start gap-3 px-2 lg:px-3 py-2 border border-app bg-recessed hover:bg-surface text-app rounded-xl transition-all cursor-pointer text-left font-sans select-none"
             title={activeProfile.name || "Seafarer"}
+            aria-label={`Profile and settings for ${activeProfile.name || "Seafarer"}`}
           >
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-surface border border-app"
