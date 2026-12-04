@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* Theme Preset Tokens */
+/* Single visual identity with light and dark modes */
 :root, [data-theme="slate-green"] {
   --app-bg: #F7F9F8;
   --app-surface: #FFFFFF;
@@ -17,45 +17,6 @@
   --app-primary-hover: #1E783B;
   --app-light-accent: #EAF7EE;
   --overlay-bg: rgba(15, 20, 30, 0.45);
-}
-
-[data-theme="emerald"] {
-  --app-bg: #F2F9F5;
-  --app-surface: #FFFFFF;
-  --app-recessed: #EAF5EF;
-  --app-border: #D8ECE0;
-  --app-text: #0F291E;
-  --app-muted: #52796F;
-  --app-primary: #059669;
-  --app-primary-hover: #047857;
-  --app-light-accent: #D1FAE5;
-  --overlay-bg: rgba(10, 30, 20, 0.45);
-}
-
-[data-theme="indigo"] {
-  --app-bg: #F8F9FC;
-  --app-surface: #FFFFFF;
-  --app-recessed: #F0F2F9;
-  --app-border: #E0E4F0;
-  --app-text: #1E1B4B;
-  --app-muted: #6366F1;
-  --app-primary: #4F46E5;
-  --app-primary-hover: #4338CA;
-  --app-light-accent: #EEF2FF;
-  --overlay-bg: rgba(20, 20, 50, 0.45);
-}
-
-[data-theme="warm-sand"] {
-  --app-bg: #FAF8F5;
-  --app-surface: #FFFFFF;
-  --app-recessed: #F4EFEA;
-  --app-border: #E8E0D5;
-  --app-text: #271C19;
-  --app-muted: #786C68;
-  --app-primary: #15803D;
-  --app-primary-hover: #166534;
-  --app-light-accent: #F0FDF4;
-  --overlay-bg: rgba(30, 25, 20, 0.45);
 }
 
 [data-theme="dark-night"] {
@@ -71,12 +32,10 @@
   --overlay-bg: rgba(2, 6, 23, 0.75);
 }
 
-/* Typography Font Pairings */
-.font-jakarta { font-family: "Plus Jakarta Sans", var(--font-sans); }
-.font-inter { font-family: "Inter", system-ui, sans-serif; }
-.font-system { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.font-playfair { font-family: "Playfair Display", Georgia, serif; }
-.font-mono-jb { font-family: "JetBrains Mono", monospace; }
+/* The interface uses one sans-serif family throughout. */
+.font-inter { font-family: var(--font-sans); }
+
+html { font-size: calc(16px * var(--app-font-scale, 1)); }
 
 html, body, #root {
   background-color: var(--app-bg);
@@ -99,15 +58,15 @@ html, body, #root {
   background-color: var(--app-surface);
   border: 1px solid var(--app-border);
   color: var(--app-text);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  border-radius: 20px;
+  box-shadow: none;
+  border-radius: 16px;
 }
 
 .app-recessed, .card-recessed {
   background-color: var(--app-recessed);
   border: 1px solid var(--app-border);
   color: var(--app-text);
-  border-radius: 16px;
+  border-radius: 12px;
 }
 
 .bg-surface { background-color: var(--app-surface); }
@@ -128,7 +87,7 @@ html, body, #root {
   justify-content: center;
   gap: 0.5rem;
   padding: 0 1.25rem;
-  transition: all 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   cursor: pointer;
   border: none;
 }
@@ -148,9 +107,18 @@ html, body, #root {
 
 .modal-overlay { background-color: var(--overlay-bg); }
 
-* {
-  transition-property: color, background-color, border-color, box-shadow;
+:where(button, a, input, select, textarea, [role="button"]) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
   transition-timing-function: ease;
   transition-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 

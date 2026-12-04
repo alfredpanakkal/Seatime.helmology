@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck and production build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply non-breaking dependency security updates
+        if: github.event_name == 'pull_request'
+        run: npm audit fix || echo "Some advisories require a breaking Firebase downgrade; keeping the compatible updates only."
+
+      - name: Verify updated lockfile with a clean install
+        if: github.event_name == 'pull_request'
+        run: npm ci
+
+      - name: Report dependency advisories
+        continue-on-error: true
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const audit = require("/tmp/npm-audit.json"); for (const [name, item] of Object.entries(audit.vulnerabilities || {})) { const via = (item.via || []).map(v => typeof v === "string" ? v : `${v.title} (${v.url})`).join("; "); console.log(`${name}: ${item.severity}; direct=${item.isDirect}; range=${item.range}; via=${via}; fix=${JSON.stringify(item.fixAvailable)}`); } console.log("Totals:", JSON.stringify(audit.metadata?.vulnerabilities || {}));'
+          npm audit --omit=dev --json > /tmp/npm-audit-production.json || true
+          node -e 'const audit = require("/tmp/npm-audit-production.json"); for (const [name, item] of Object.entries(audit.vulnerabilities || {})) console.log(`${name}: ${item.severity}; direct=${item.isDirect}; range=${item.range}`); console.log("Production totals:", JSON.stringify(audit.metadata?.vulnerabilities || {}));'
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Commit compatible dependency updates
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No compatible dependency updates to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix: apply compatible dependency security updates"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"

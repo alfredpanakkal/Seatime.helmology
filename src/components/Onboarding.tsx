@@ -49,7 +49,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       name: name.trim(),
       rank: userType === "seafarer" ? rank.trim() : "General NRI",
       vessel:
-        userType === "seafarer" ? vessel.trim() || "MV Ocean Star" : "None",
+        userType === "seafarer" ? vessel.trim() || "Not set" : "None",
       dob,
       userType,
     });
@@ -218,8 +218,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 onComplete({
                   name: "Guest Seafarer",
                   rank:
-                    userType === "seafarer" ? "Chief Officer" : "General NRI",
-                  vessel: userType === "seafarer" ? "MV Ocean Star" : "None",
+                    userType === "seafarer" ? "Not set" : "General NRI",
+                  vessel: userType === "seafarer" ? "Not set" : "None",
                   dob: "1992-01-01",
                   userType,
                 });
@@ -236,7 +236,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-slate-500">
             <Shield className="w-3.5 h-3.5 text-emerald-400" />
             <span>
-              100% Private & Offline &bull; Stored on your device local storage
+              Voyage records are stored locally on this device
             </span>
           </div>
         </form>

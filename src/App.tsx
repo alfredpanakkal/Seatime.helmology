@@ -15,7 +15,8 @@ import {
 
 import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
-import { db } from "./lib/firebase";
+import { auth, db } from "./lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
   doc,
   getDoc,
@@ -121,7 +122,6 @@ const STORAGE_KEY = "seafarer_calc_data_v2";
 const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
-const FONT_FAMILY_KEY = "seafarer_font_family";
 
 export default function App() {
   // Navigation State
@@ -131,31 +131,38 @@ export default function App() {
 
   // App Settings
   const [fontScale, setFontScale] = useState<number>(() => {
-    const saved = localStorage.getItem(FONT_SCALE_KEY);
-    return saved ? parseInt(saved, 10) : 100;
+    const saved = Number(localStorage.getItem(FONT_SCALE_KEY));
+    return [90, 100, 110].includes(saved) ? saved : 100;
   });
   const [usdInrRate, setUsdInrRate] = useState<number>(() => {
     const saved = localStorage.getItem(EXCH_RATE_KEY);
     return saved ? parseFloat(saved) : 84;
   });
   const [themePreset, setThemePreset] = useState<string>(() => {
-    return localStorage.getItem(THEME_PRESET_KEY) || "slate-green";
+    return localStorage.getItem(THEME_PRESET_KEY) === "dark-night"
+      ? "dark-night"
+      : "slate-green";
   });
-  const [fontFamily, setFontFamily] = useState<string>(() => {
-    return localStorage.getItem(FONT_FAMILY_KEY) || "font-jakarta";
-  });
+  const fontFamily = "font-inter";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themePreset);
   }, [themePreset]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--app-font-scale",
+      String(fontScale / 100),
+    );
+  }, [fontScale]);
 
   // Seafarer profiles & sailings state
   const [profiles, setProfiles] = useState<Profile[]>([
     {
       id: 1,
       name: "Guest Seafarer",
-      rank: "Chief Officer",
-      vessel: "MV Ocean Star",
+      rank: "Not set",
+      vessel: "Not set",
     },
   ]);
   const [activeProfileId, setActiveProfileId] = useState<number>(1);
@@ -165,37 +172,14 @@ export default function App() {
   // Maritime Document Vault State
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
     const saved = localStorage.getItem("seafarer_vault_documents");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return [];
-      }
+    if (!saved) return [];
+
+    try {
+      return JSON.parse(saved) as DocumentItem[];
+    } catch (error) {
+      console.warn("Unable to read saved document vault data", error);
+      return [];
     }
-    return [
-      {
-        id: 1,
-        profileId: 1,
-        name: "Indian Passport",
-        docType: "passport",
-        docNumber: "Z9876543",
-        issueDate: "2021-05-10",
-        expiryDate: "2031-05-09",
-        issuingAuthority: "RPO Mumbai",
-        notes: "Primary Passport"
-      },
-      {
-        id: 2,
-        profileId: 1,
-        name: "Continuous Discharge Certificate (CDC)",
-        docType: "cdc",
-        docNumber: "MUM 142857",
-        issueDate: "2020-01-15",
-        expiryDate: "2030-01-14",
-        issuingAuthority: "MMD Mumbai",
-        notes: "Indian CDC Book"
-      }
-    ];
   });
 
   // Sync documents to localStorage whenever updated
@@ -230,8 +214,9 @@ export default function App() {
   };
 
   const handleSetFontScale = (scale: number) => {
-    setFontScale(scale);
-    localStorage.setItem(FONT_SCALE_KEY, scale.toString());
+    const safeScale = [90, 100, 110].includes(scale) ? scale : 100;
+    setFontScale(safeScale);
+    localStorage.setItem(FONT_SCALE_KEY, safeScale.toString());
   };
 
   const handleUpdateThemePreset = (theme: string) => {
@@ -240,51 +225,47 @@ export default function App() {
     showToast(`Theme updated: ${theme.replace("-", " ")}`);
   };
 
-  const handleUpdateFontFamily = (font: string) => {
-    setFontFamily(font);
-    localStorage.setItem(FONT_FAMILY_KEY, font);
-    showToast("Typography updated");
-  };
-
   const handleConnectGoogle = (email: string, name: string) => {
-    const account = { email, name, lastSynced: new Date().toISOString() };
-    setCloudAccount(account);
-    localStorage.setItem("seafarer_cloud_account", JSON.stringify(account));
-    showToast(`Cloud connected: ${email}`);
+    setCloudAccount({ email, name, connectedAt: new Date().toISOString() });
+    showToast(`Google account connected: ${email}`);
   };
 
-  const handleDisconnectGoogle = () => {
-    setCloudAccount(null);
-    localStorage.removeItem("seafarer_cloud_account");
-    showToast("Disconnected Google Account", "warning");
-  };
-
-  const handleTriggerManualSync = () => {
-    if (cloudAccount) {
-      const account = { ...cloudAccount, lastSynced: new Date().toISOString() };
-      setCloudAccount(account);
-      localStorage.setItem("seafarer_cloud_account", JSON.stringify(account));
-      showToast("Cloud sync completed");
+  const handleDisconnectGoogle = async () => {
+    try {
+      await signOut(auth);
+      setCloudAccount(null);
+      localStorage.removeItem("seafarer_cloud_account");
+      showToast("Disconnected Google Account", "warning");
+    } catch (error) {
+      console.error("Google sign-out failed", error);
+      showToast("Unable to disconnect Google account", "warning");
     }
   };
 
-  // Google Cloud Account Sync State
+  // Firebase account state
   const [cloudAccount, setCloudAccount] = useState<{
     email: string;
     name: string;
     avatarUrl?: string;
-    lastSynced: string;
-  } | null>(() => {
-    const saved = localStorage.getItem("seafarer_cloud_account");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return null;
+    connectedAt: string;
+  } | null>(null);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (user) => {
+      if (!user?.email) {
+        setCloudAccount(null);
+        localStorage.removeItem("seafarer_cloud_account");
+        return;
       }
-    }
-    return null;
-  });
+
+      const account = {
+        email: user.email,
+        name: user.displayName || user.email.split("@")[0],
+        connectedAt: new Date().toISOString(),
+      };
+      setCloudAccount(account);
+    });
+  }, []);
 
   // Profile switcher dropdown state
   // removed
@@ -350,7 +331,6 @@ export default function App() {
     };
 
     enforceSession();
-    document.body.style.zoom = `${fontScale}%`;
 
     // Load active state from unified storage
     const rawData = localStorage.getItem(STORAGE_KEY);
@@ -717,11 +697,7 @@ export default function App() {
 
         {/* Navigation Section */}
         <nav className="flex-1 px-3 lg:px-4 space-y-1.5 overflow-x-hidden">
-          {NAV_ITEMS.filter(
-            (item) =>
-              item.id !== "admin" ||
-              cloudAccount?.email?.toLowerCase() === "yoursalfred@gmail.com",
-          ).map((item) => {
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
@@ -743,18 +719,18 @@ export default function App() {
             );
           })}
 
-          {/* Cloud Sync Status Button */}
+          {/* Google Account Status Button */}
           <button
             onClick={() => setIsCloudModalOpen(true)}
             className="w-full flex items-center md:justify-center lg:justify-between px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border border-app bg-recessed hover:border-slate-300 text-app mt-2 cursor-pointer"
-            title={cloudAccount ? "Cloud Synced" : "Guest Mode"}
+            title={cloudAccount ? "Google Account" : "Device Storage"}
           >
             <div className="flex items-center gap-2.5">
               <Cloud
                 className={`w-5 h-5 shrink-0 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
               />
               <span className="hidden lg:block truncate">
-                {cloudAccount ? "Cloud Synced" : "Guest Mode"}
+                {cloudAccount ? "Google Account" : "Device Storage"}
               </span>
             </div>
             <span
@@ -835,7 +811,7 @@ export default function App() {
                 className={`w-3.5 h-3.5 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
               />
               <span className="truncate max-w-[110px]">
-                {cloudAccount ? "Cloud Synced" : "Guest Mode"}
+                {cloudAccount ? "Google Account" : "Device Storage"}
               </span>
             </button>
           </div>
@@ -909,9 +885,7 @@ export default function App() {
                 />
               )}
 
-              {currentPage === "admin" &&
-                cloudAccount?.email?.toLowerCase() ===
-                  "yoursalfred@gmail.com" && <AdminDashboard  />}
+              {currentPage === "admin" && <AdminDashboard />}
 
               {currentPage === "about" && (
                 <About
@@ -919,12 +893,9 @@ export default function App() {
                   onUpdateFontScale={handleSetFontScale}
                   themePreset={themePreset}
                   onUpdateThemePreset={handleUpdateThemePreset}
-                  fontFamily={fontFamily}
-                  onUpdateFontFamily={handleUpdateFontFamily}
                   onExportBackup={handleExportJSON}
                   onOpenCloudModal={() => setIsCloudModalOpen(true)}
                   cloudAccount={cloudAccount}
-                  onConnectGoogle={handleConnectGoogle}
                   profiles={profiles}
                   activeProfileId={activeProfileId}
                   onSwitchProfile={handleSwitchProfile}
@@ -951,11 +922,7 @@ export default function App() {
         <nav
           className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-16 z-50 flex items-center justify-around px-1 pb-safe border-t border-app bg-surface text-app shadow-lg transition-colors"
         >
-          {NAV_ITEMS.filter(
-            (item) =>
-              item.id !== "admin" ||
-              cloudAccount?.email?.toLowerCase() === "yoursalfred@gmail.com",
-          ).map((item) => {
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
@@ -1046,7 +1013,6 @@ export default function App() {
           cloudAccount={cloudAccount}
           onConnectGoogle={handleConnectGoogle}
           onDisconnectGoogle={handleDisconnectGoogle}
-          onTriggerManualSync={handleTriggerManualSync}
           onExportJSON={handleExportJSON}
           totalVoyagesCount={sailings.length}
         />

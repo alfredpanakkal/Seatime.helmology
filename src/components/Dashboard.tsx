@@ -197,7 +197,7 @@ export default function Dashboard({
             grid: { display: false },
             ticks: {
               color: theme === "dark" ? "#8B95A5" : "#475569",
-              font: { family: "Poppins", size: 11 },
+              font: { family: "Inter", size: 11 },
             },
           },
           y: {
@@ -205,11 +205,13 @@ export default function Dashboard({
             max: Math.max(...data, 220),
             grid: {
               color:
-                "rgba(15, 23, 42, 0.08) dark:rgba(42, dark:54, dark:85, dark:0.3)",
+                theme === "dark"
+                  ? "rgba(148, 163, 184, 0.15)"
+                  : "rgba(15, 23, 42, 0.08)",
             },
             ticks: {
               color: theme === "dark" ? "#5A6578" : "#64748B",
-              font: { family: "Poppins", size: 10 },
+              font: { family: "Inter", size: 10 },
             },
           },
         },
@@ -255,7 +257,7 @@ export default function Dashboard({
       className="page active animate-fadeUp w-full max-w-full overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 pb-4 md:pb-6 w-full">
-        {/* Non-Intrusive Mobile-Friendly Cloud Sync Reminder Banner */}
+        {/* Local Storage Reminder Banner */}
         {!cloudAccount && !isBannerDismissed && (
           <div className="card-surface border border-app rounded-xl p-2.5 sm:p-3 mb-3 flex items-center justify-between gap-2 shadow-sm min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -268,11 +270,11 @@ export default function Dashboard({
                     Guest Mode
                   </span>
                   <span className="text-[9px] sm:text-[10px] bg-recessed text-muted-app px-1.5 py-0.2 rounded border border-app shrink-0">
-                    100% Private
+                    Local Storage
                   </span>
                 </div>
                 <p className="text-[10px] sm:text-[11px] text-muted-app truncate mt-0.5">
-                  Saved on device &bull; Connect Google to back up
+                  Voyage records stay on this device
                 </p>
               </div>
             </div>
@@ -282,7 +284,7 @@ export default function Dashboard({
                 onClick={onOpenCloudModal}
                 className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] sm:text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 border-none"
               >
-                <span>Sync</span>
+                <span>Account</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
               <button
