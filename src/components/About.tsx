@@ -28,8 +28,6 @@ interface AboutProps {
   onUpdateFontScale: (scale: number) => void;
   themePreset?: string;
   onUpdateThemePreset?: (theme: string) => void;
-  fontFamily?: string;
-  onUpdateFontFamily?: (font: string) => void;
   onExportBackup: () => void;
   onOpenCloudModal?: () => void;
   cloudAccount?: { email: string; name: string } | null;
@@ -49,8 +47,6 @@ export default function About({
   onUpdateFontScale,
   themePreset = "slate-green",
   onUpdateThemePreset = () => {},
-  fontFamily = "font-jakarta",
-  onUpdateFontFamily = () => {},
   onExportBackup,
   onOpenCloudModal,
   cloudAccount,
@@ -265,79 +261,33 @@ export default function About({
                 Design System &amp; Appearance
               </h2>
 
-              {/* Theme Preset Choice */}
-              <div className="bg-recessed p-4 rounded-xl border border-app space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-app">
-                    Color Palette Preset
-                  </span>
-                  <span className="text-xs font-semibold text-emerald-700 capitalize">
-                    {themePreset.replace("-", " ")}
-                  </span>
+              {/* Light and dark appearance */}
+              <div className="bg-recessed p-4 rounded-xl border border-app space-y-3">
+                <div>
+                  <div className="text-xs font-semibold text-app">Appearance</div>
+                  <p className="text-xs text-muted-app mt-1">Choose the light or dark bridge display.</p>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+                <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: "slate-green", name: "Slate Green", color: "bg-[#238B45]" },
-                    { id: "emerald", name: "Emerald", color: "bg-[#059669]" },
-                    { id: "indigo", name: "Indigo", color: "bg-[#4F46E5]" },
-                    { id: "warm-sand", name: "Warm Sand", color: "bg-[#15803D]" },
-                    { id: "dark-night", name: "Dark Night", color: "bg-[#22C55E]" },
-                  ].map((t) => (
+                    { id: "slate-green", label: "Light" },
+                    { id: "dark-night", label: "Dark" },
+                  ].map((theme) => (
                     <button
-                      key={t.id}
-                      onClick={() => onUpdateThemePreset(t.id)}
-                      className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                        themePreset === t.id
-                          ? "bg-surface border-emerald-600 text-app shadow-sm"
+                      key={theme.id}
+                      type="button"
+                      aria-pressed={themePreset === theme.id}
+                      onClick={() => onUpdateThemePreset(theme.id)}
+                      className={`px-3 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
+                        themePreset === theme.id
+                          ? "bg-surface border-emerald-600 text-app"
                           : "bg-surface border-app text-muted-app hover:text-app"
                       }`}
                     >
-                      <span className={`w-3 h-3 rounded-full ${t.color} shrink-0`} />
-                      <span className="truncate">{t.name}</span>
+                      {theme.label}
                     </button>
                   ))}
                 </div>
-              </div>
-
-              {/* Typography Font Pairing Choice */}
-              <div className="bg-recessed p-4 rounded-xl border border-app space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-app">
-                    Typeface Pairing
-                  </span>
-                  <span className="text-xs font-semibold text-emerald-700">
-                    {fontFamily === "font-jakarta"
-                      ? "Plus Jakarta Sans"
-                      : fontFamily === "font-inter"
-                      ? "Inter"
-                      : fontFamily === "font-system"
-                      ? "System Sans"
-                      : fontFamily === "font-playfair"
-                      ? "Playfair Display"
-                      : "JetBrains Mono"}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
-                  {[
-                    { id: "font-jakarta", label: "Jakarta", fontClass: "font-jakarta" },
-                    { id: "font-inter", label: "Inter", fontClass: "font-inter" },
-                    { id: "font-system", label: "System UI", fontClass: "font-system" },
-                    { id: "font-playfair", label: "Playfair", fontClass: "font-playfair" },
-                    { id: "font-mono-jb", label: "JB Mono", fontClass: "font-mono-jb" },
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => onUpdateFontFamily(f.id)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer truncate ${f.fontClass} ${
-                        fontFamily === f.id
-                          ? "bg-surface border-emerald-600 text-app shadow-sm"
-                          : "bg-surface border-app text-muted-app hover:text-app"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
+                <p className="text-xs text-muted-app">Typeface: Inter</p>
               </div>
 
               {/* Text Scale */}
