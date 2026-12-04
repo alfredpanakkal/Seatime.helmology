@@ -15,7 +15,8 @@ import {
 
 import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
-import { db } from "./lib/firebase";
+import { auth, db } from "./lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
   doc,
   getDoc,
@@ -247,24 +248,19 @@ export default function App() {
   };
 
   const handleConnectGoogle = (email: string, name: string) => {
-    const account = { email, name, lastSynced: new Date().toISOString() };
-    setCloudAccount(account);
-    localStorage.setItem("seafarer_cloud_account", JSON.stringify(account));
-    showToast(`Cloud connected: ${email}`);
+    setCloudAccount({ email, name, lastSynced: new Date().toISOString() });
+    showToast(`Google account connected: ${email}`);
   };
 
-  const handleDisconnectGoogle = () => {
-    setCloudAccount(null);
-    localStorage.removeItem("seafarer_cloud_account");
-    showToast("Disconnected Google Account", "warning");
-  };
-
-  const handleTriggerManualSync = () => {
-    if (cloudAccount) {
-      const account = { ...cloudAccount, lastSynced: new Date().toISOString() };
-      setCloudAccount(account);
-      localStorage.setItem("seafarer_cloud_account", JSON.stringify(account));
-      showToast("Cloud sync completed");
+  const handleDisconnectGoogle = async () => {
+    try {
+      await signOut(auth);
+      setCloudAccount(null);
+      localStorage.removeItem("seafarer_cloud_account");
+      showToast("Disconnected Google Account", "warning");
+    } catch (error) {
+      console.error("Google sign-out failed", error);
+      showToast("Unable to disconnect Google account", "warning");
     }
   };
 
@@ -274,17 +270,24 @@ export default function App() {
     name: string;
     avatarUrl?: string;
     lastSynced: string;
-  } | null>(() => {
-    const saved = localStorage.getItem("seafarer_cloud_account");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return null;
+  } | null>(null);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (user) => {
+      if (!user?.email) {
+        setCloudAccount(null);
+        localStorage.removeItem("seafarer_cloud_account");
+        return;
       }
-    }
-    return null;
-  });
+
+      const account = {
+        email: user.email,
+        name: user.displayName || user.email.split("@")[0],
+        lastSynced: new Date().toISOString(),
+      };
+      setCloudAccount(account);
+    });
+  }, []);
 
   // Profile switcher dropdown state
   // removed
@@ -717,11 +720,7 @@ export default function App() {
 
         {/* Navigation Section */}
         <nav className="flex-1 px-3 lg:px-4 space-y-1.5 overflow-x-hidden">
-          {NAV_ITEMS.filter(
-            (item) =>
-              item.id !== "admin" ||
-              cloudAccount?.email?.toLowerCase() === "yoursalfred@gmail.com",
-          ).map((item) => {
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
@@ -909,9 +908,7 @@ export default function App() {
                 />
               )}
 
-              {currentPage === "admin" &&
-                cloudAccount?.email?.toLowerCase() ===
-                  "yoursalfred@gmail.com" && <AdminDashboard  />}
+              {currentPage === "admin" && <AdminDashboard />}
 
               {currentPage === "about" && (
                 <About
@@ -951,11 +948,7 @@ export default function App() {
         <nav
           className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-16 z-50 flex items-center justify-around px-1 pb-safe border-t border-app bg-surface text-app shadow-lg transition-colors"
         >
-          {NAV_ITEMS.filter(
-            (item) =>
-              item.id !== "admin" ||
-              cloudAccount?.email?.toLowerCase() === "yoursalfred@gmail.com",
-          ).map((item) => {
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
@@ -1046,7 +1039,6 @@ export default function App() {
           cloudAccount={cloudAccount}
           onConnectGoogle={handleConnectGoogle}
           onDisconnectGoogle={handleDisconnectGoogle}
-          onTriggerManualSync={handleTriggerManualSync}
           onExportJSON={handleExportJSON}
           totalVoyagesCount={sailings.length}
         />
