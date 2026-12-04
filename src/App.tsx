@@ -131,8 +131,8 @@ export default function App() {
 
   // App Settings
   const [fontScale, setFontScale] = useState<number>(() => {
-    const saved = localStorage.getItem(FONT_SCALE_KEY);
-    return saved ? parseInt(saved, 10) : 100;
+    const saved = Number(localStorage.getItem(FONT_SCALE_KEY));
+    return [90, 100, 110].includes(saved) ? saved : 100;
   });
   const [usdInrRate, setUsdInrRate] = useState<number>(() => {
     const saved = localStorage.getItem(EXCH_RATE_KEY);
@@ -237,8 +237,9 @@ export default function App() {
   };
 
   const handleSetFontScale = (scale: number) => {
-    setFontScale(scale);
-    localStorage.setItem(FONT_SCALE_KEY, scale.toString());
+    const safeScale = [90, 100, 110].includes(scale) ? scale : 100;
+    setFontScale(safeScale);
+    localStorage.setItem(FONT_SCALE_KEY, safeScale.toString());
   };
 
   const handleUpdateThemePreset = (theme: string) => {
