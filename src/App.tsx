@@ -323,7 +323,7 @@ export default function App() {
       generation: number,
     ) => {
       const storedSessionId = localStorage.getItem("seafarer_session_id");
-      let sessionRef;
+      let sessionRef: ReturnType<typeof doc> | undefined;
       if (storedSessionId) {
         try {
           sessionRef = doc(db, "sessions", storedSessionId);
