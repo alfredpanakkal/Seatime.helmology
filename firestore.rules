@@ -31,19 +31,36 @@ service cloud.firestore {
 
     match /sessions/{sessionId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.email == request.auth.token.email.lower());
+        || (signedIn() && resource.data.uid == request.auth.uid);
 
-      // A user may only refresh lastActive on their own existing session.
-      // Session creation, deletion and administrative status changes require
-      // a trusted administrator.
+      // Authenticated users may create only their own initial session. Server
+      // timestamps prevent clients from fabricating login/activity times.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'status', 'loginTime', 'lastActive'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'email', 'status', 'loginTime', 'lastActive'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.status == 'online'
+        && request.resource.data.loginTime == request.time
+        && request.resource.data.lastActive == request.time;
+
+      // Owners may refresh activity only. Administrators may change status
+      // (including kick-out) or delete sessions.
       allow update: if isAdmin()
         || (
           signedIn()
-          && resource.data.email == request.auth.token.email.lower()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastActive'])
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastActive'])
+          && request.resource.data.lastActive == request.time
         );
 
-      allow create, delete: if isAdmin();
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // Deny access to every collection not explicitly covered above.
