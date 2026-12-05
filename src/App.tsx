@@ -724,8 +724,8 @@ export default function App() {
     const newProf: Profile = {
       id: nextId,
       name: `Seafarer ${nextId}`,
-      rank: "Officer",
-      vessel: "Unnamed Vessel",
+      rank: "Not set",
+      vessel: "Not set",
     };
     const updated = [...profiles, newProf];
     setProfiles(updated);
