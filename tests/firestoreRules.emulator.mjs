@@ -26,7 +26,11 @@ const OTHER_EMAIL = "other@example.com";
 let testEnv;
 
 function authenticatedDb(uid, email, claims = {}) {
-  return testEnv.authenticatedContext(uid, { email, ...claims }).firestore();
+  return testEnv.authenticatedContext(uid, {
+    email,
+    email_verified: true,
+    ...claims,
+  }).firestore();
 }
 
 async function seedDocuments(entries) {
@@ -286,6 +290,99 @@ test("owners and verified administrators can delete sessions, but other users ca
   await assertFails(deleteDoc(doc(otherDb, "sessions", "owner-session")));
   await assertSucceeds(deleteDoc(doc(ownerDb, "sessions", "owner-session")));
   await assertSucceeds(deleteDoc(doc(adminDb, "sessions", "other-session")));
+});
+
+
+test("suspended accounts cannot access voyage data or maintain sessions", async () => {
+  const now = Timestamp.now();
+  await seedDocuments([
+    [
+      `users/${OWNER_EMAIL}`,
+      { status: "suspended", role: "user", admin: false },
+    ],
+    [
+      `user_voyages/${OWNER_EMAIL}`,
+      { voyages: [] },
+    ],
+    [
+      "sessions/owner-session",
+      {
+        uid: OWNER_UID,
+        email: OWNER_EMAIL,
+        status: "online",
+        loginTime: now,
+        lastActive: now,
+      },
+    ],
+  ]);
+
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+
+  // Suspended users can still read their own status, allowing the client to
+  // explain the suspension, but cannot access data or active session records.
+  await assertSucceeds(getDoc(doc(ownerDb, "users", OWNER_EMAIL)));
+  await assertFails(getDoc(doc(ownerDb, "user_voyages", OWNER_EMAIL)));
+  await assertFails(
+    setDoc(doc(ownerDb, "user_voyages", OWNER_EMAIL), { voyages: [] }),
+  );
+  await assertFails(getDoc(doc(ownerDb, "sessions", "owner-session")));
+  await assertFails(
+    setDoc(doc(ownerDb, "sessions", "new-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+});
+
+test("unverified users cannot access owner data or create sessions", async () => {
+  const unverifiedDb = authenticatedDb(OWNER_UID, OWNER_EMAIL, {
+    email_verified: false,
+  });
+
+  await assertFails(getDoc(doc(unverifiedDb, "user_voyages", OWNER_EMAIL)));
+  await assertFails(getDoc(doc(unverifiedDb, "users", OWNER_EMAIL)));
+  await assertFails(
+    setDoc(doc(unverifiedDb, "sessions", "unverified-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+});
+
+test("a suspended administrator cannot use an otherwise valid admin claim", async () => {
+  await seedDocuments([
+    [
+      "users/admin@example.com",
+      { status: "suspended", role: "admin", admin: false },
+    ],
+    [
+      "sessions/owner-session",
+      {
+        uid: OWNER_UID,
+        email: OWNER_EMAIL,
+        status: "online",
+        loginTime: Timestamp.now(),
+        lastActive: Timestamp.now(),
+      },
+    ],
+  ]);
+
+  const suspendedAdminDb = authenticatedDb("admin-uid", "admin@example.com", {
+    admin: true,
+  });
+
+  await assertFails(getDocs(collection(suspendedAdminDb, "users")));
+  await assertFails(
+    updateDoc(doc(suspendedAdminDb, "sessions", "owner-session"), {
+      status: "kicked",
+    }),
+  );
 });
 
 test("unauthenticated requests are denied for private collections", async () => {
