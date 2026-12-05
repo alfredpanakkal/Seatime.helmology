@@ -1,4 +1,4 @@
-export const SESSION_IDLE_TIMEOUT_MS: number;
+export const SESSION_HEARTBEAT_EXPIRY_MS: number;
 
 export function isSessionExpired(
   lastActiveMs: number | undefined,
