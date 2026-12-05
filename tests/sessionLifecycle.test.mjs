@@ -9,7 +9,7 @@ test("keeps a recently refreshed session active", () => {
   assert.equal(isSessionExpired(1_000, 1_001), false);
 });
 
-test("expires a session after the idle timeout", () => {
+test("expires a session after the heartbeat expiry window", () => {
   assert.equal(
     isSessionExpired(1_000, 1_000 + SESSION_HEARTBEAT_EXPIRY_MS + 1),
     true,
