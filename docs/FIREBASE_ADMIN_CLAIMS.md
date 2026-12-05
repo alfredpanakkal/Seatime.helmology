@@ -25,14 +25,30 @@ Create `grant-admin.mjs`:
 import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
-initializeApp({ credential: applicationDefault() });
+const projectId =
+  process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  throw new Error("Set GOOGLE_CLOUD_PROJECT to the target Firebase project ID.");
+}
 
-const email = process.argv[2];
+initializeApp({
+  credential: applicationDefault(),
+  projectId,
+});
+
+const email = process.argv[2]?.trim();
 if (!email) {
   throw new Error("Usage: node grant-admin.mjs <verified-email>");
 }
 
 const user = await getAuth().getUserByEmail(email);
+if (!user.emailVerified) {
+  throw new Error(`Refusing to grant admin to unverified account: ${user.email}`);
+}
+if (user.disabled) {
+  throw new Error(`Refusing to grant admin to disabled account: ${user.email}`);
+}
+
 const existingClaims = user.customClaims ?? {};
 
 await getAuth().setCustomUserClaims(user.uid, {
@@ -43,14 +59,18 @@ await getAuth().setCustomUserClaims(user.uid, {
 console.log(`Administrator claim granted to ${user.email} (${user.uid})`);
 ```
 
-Authenticate with Application Default Credentials for the correct Firebase project,
-then run:
+Set the target project explicitly, authenticate with Application Default Credentials,
+and use an identity with permission to manage Firebase Authentication users:
 
 ```bash
+export GOOGLE_CLOUD_PROJECT=YOUR_FIREBASE_PROJECT_ID
 gcloud auth application-default login
-gcloud config set project YOUR_FIREBASE_PROJECT_ID
+gcloud config set project "$GOOGLE_CLOUD_PROJECT"
 node grant-admin.mjs YOUR_VERIFIED_ADMIN_EMAIL
 ```
+
+The script refuses unverified or disabled accounts and passes the explicit project ID
+to the Admin SDK so it cannot silently target a different project.
 
 The administrator must sign out and sign back in, or force-refresh their ID token,
 before the new claim is visible to the app.
