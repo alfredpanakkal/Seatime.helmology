@@ -362,6 +362,10 @@ test("a suspended administrator cannot use an otherwise valid admin claim", asyn
       { status: "suspended", role: "admin", admin: false },
     ],
     [
+      `users/${OWNER_EMAIL}`,
+      { status: "active", role: "user", admin: false },
+    ],
+    [
       "sessions/owner-session",
       {
         uid: OWNER_UID,
