@@ -97,3 +97,16 @@ The Firestore `isAdmin()` rule requires both custom token claims:
 - `email_verified: true`
 
 The provisioning procedure must verify the Firebase Auth user's email before assigning the administrator claim. After changing claims, the administrator must refresh the Firebase ID token (or sign out and sign in again) before using administrator operations.
+
+
+## Account suspension records
+
+Firestore treats an account without a `users/{email}` profile as active. Once an
+administrator provisions that profile with `status: "suspended"`, the rules deny
+the account's voyage-data and session access while still allowing the owner to read
+their own profile status.
+
+The Admin Dashboard lists existing user profiles but does not create them. An
+administrator must provision a `users/{lowercase-email}` profile through trusted
+administrative tooling or the Firebase Console before using the in-app suspension
+control. Users cannot create or modify these profile documents themselves.
