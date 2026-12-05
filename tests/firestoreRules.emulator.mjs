@@ -112,6 +112,33 @@ test("users may read their own account status but cannot change privileged field
   await assertFails(getDocs(collection(ownerDb, "users")));
 });
 
+test("suspended users can read their status but cannot access voyages or create sessions", async () => {
+  await seedDocuments([
+    [
+      `users/${OWNER_EMAIL}`,
+      { status: "suspended", role: "user", admin: false },
+    ],
+  ]);
+
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  await assertSucceeds(getDoc(doc(ownerDb, "users", OWNER_EMAIL)));
+  await assertFails(
+    getDoc(doc(ownerDb, "user_voyages", OWNER_EMAIL)),
+  );
+  await assertFails(
+    setDoc(doc(ownerDb, "user_voyages", OWNER_EMAIL), { voyages: [] }),
+  );
+  await assertFails(
+    setDoc(doc(ownerDb, "sessions", "suspended-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+});
+
 test("only verified administrators with the boolean admin claim can administer users and sessions", async () => {
   await seedDocuments([
     [
