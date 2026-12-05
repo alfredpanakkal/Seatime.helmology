@@ -39,6 +39,15 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Firestore Emulator security tests
+        run: npm run test:rules
+
       - name: TypeScript check
         run: npm run lint
 
