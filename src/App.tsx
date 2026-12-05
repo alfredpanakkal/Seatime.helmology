@@ -436,6 +436,9 @@ export default function App() {
                 lastActive: serverTimestamp(),
               }).catch((error) => {
                 console.warn("Unable to refresh session activity", error);
+                if ((error as { code?: string }).code === "permission-denied") {
+                  endSession("Your session expired or is no longer active. Sign in again.");
+                }
               });
             }, 60000);
           }
