@@ -11,6 +11,7 @@ service cloud.firestore {
     function accountIsNotSuspended() {
       return signedIn()
         && request.auth.token.email != null
+        && request.auth.token.email_verified == true
         && (
           !exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower()))
           || get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.status != 'suspended'
@@ -26,6 +27,7 @@ service cloud.firestore {
     function ownsEmail(email) {
       return signedIn()
         && request.auth.token.email != null
+        && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == email.lower();
     }
 
@@ -67,7 +69,7 @@ service cloud.firestore {
           && resource.data.uid == request.auth.uid
           && resource.data.status == 'online'
           && resource.data.lastActive is timestamp
-          && resource.data.lastActive >= request.time - duration.value(31, 'm')
+          && resource.data.lastActive >= request.time - duration.value(30, 'm')
           && request.resource.data.status == 'online'
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['lastActive'])
