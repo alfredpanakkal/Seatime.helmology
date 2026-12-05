@@ -19,7 +19,16 @@ import { computeAllFYData } from "./utils/calc";
 import { isSessionExpired } from "./utils/sessionLifecycle.js";
 import { auth, db } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 
 // Core components loaded upfront
 import Dashboard from "./components/Dashboard";
