@@ -123,6 +123,10 @@ test("only verified administrators with the boolean admin claim can administer u
       { status: "active", role: "admin", admin: false },
     ],
     [
+      `user_voyages/${OWNER_EMAIL}`,
+      { voyages: [] },
+    ],
+    [
       "sessions/owner-session",
       {
         uid: OWNER_UID,
@@ -152,6 +156,11 @@ test("only verified administrators with the boolean admin claim can administer u
   });
 
   await assertSucceeds(getDocs(collection(adminDb, "users")));
+  await assertSucceeds(getDocs(collection(adminDb, "sessions")));
+  await assertSucceeds(getDoc(doc(adminDb, "user_voyages", OWNER_EMAIL)));
+  await assertSucceeds(
+    setDoc(doc(adminDb, "user_voyages", OWNER_EMAIL), { voyages: [{ id: "admin-update" }] }),
+  );
   await assertSucceeds(
     updateDoc(doc(adminDb, "sessions", "owner-session"), { status: "kicked" }),
   );
