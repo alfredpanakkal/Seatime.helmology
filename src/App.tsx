@@ -18,7 +18,7 @@ import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
 import { auth, db } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, updateDoc, onSnapshot } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
 // Core components loaded upfront
 import Dashboard from "./components/Dashboard";
@@ -124,6 +124,7 @@ const STORAGE_KEY = "seafarer_calc_data_v2";
 const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
+const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
 export default function App() {
   // Navigation State
@@ -288,10 +289,11 @@ export default function App() {
 
   // 1. Initial Load - Load Settings, Profiles, and Active State
   useEffect(() => {
-    // Session and suspension enforcement follows Firebase Auth, not localStorage.
     let unsubSession: (() => void) | undefined;
     let unsubUser: (() => void) | undefined;
     let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
+    let authGeneration = 0;
+    let isEndingSession = false;
 
     const clearAccountListeners = () => {
       unsubSession?.();
@@ -300,11 +302,149 @@ export default function App() {
       unsubSession = undefined;
       unsubUser = undefined;
       keepAliveInterval = undefined;
+      isEndingSession = false;
+    };
+
+    const endSession = (message: string) => {
+      if (isEndingSession) return;
+      isEndingSession = true;
+      if (keepAliveInterval) clearInterval(keepAliveInterval);
+      keepAliveInterval = undefined;
+      localStorage.removeItem("seafarer_session_id");
+      showToast(message, "warning");
+      void signOut(auth).catch((error) => {
+        console.error("Unable to end invalid session", error);
+      });
+    };
+
+    const establishSession = async (
+      uid: string,
+      email: string,
+      generation: number,
+    ) => {
+      const storedSessionId = localStorage.getItem("seafarer_session_id");
+      let sessionRef = storedSessionId
+        ? doc(db, "sessions", storedSessionId)
+        : undefined;
+
+      if (sessionRef) {
+        try {
+          const existing = await getDoc(sessionRef);
+          if (generation !== authGeneration || auth.currentUser?.uid !== uid) {
+            return;
+          }
+
+          if (existing.exists()) {
+            const session = existing.data();
+            if (session.uid !== uid || session.email !== email) {
+              localStorage.removeItem("seafarer_session_id");
+              sessionRef = undefined;
+            } else if (session.status === "kicked") {
+              endSession("Your session was ended by an administrator.");
+              return;
+            } else {
+              const lastActiveMs = session.lastActive?.toMillis?.();
+              if (
+                !Number.isFinite(lastActiveMs) ||
+                Date.now() - lastActiveMs > SESSION_IDLE_TIMEOUT_MS
+              ) {
+                endSession("Your session expired. Sign in again to continue.");
+                return;
+              }
+            }
+          } else {
+            localStorage.removeItem("seafarer_session_id");
+            sessionRef = undefined;
+          }
+        } catch (error) {
+          // A stale or foreign localStorage ID is not authority. Create a new
+          // owner-bound session; Firestore Rules validate the new document.
+          console.warn("Unable to reuse stored session; creating a new one", error);
+          localStorage.removeItem("seafarer_session_id");
+          sessionRef = undefined;
+        }
+      }
+
+      if (!sessionRef) {
+        sessionRef = doc(collection(db, "sessions"));
+        try {
+          await setDoc(sessionRef, {
+            uid,
+            email,
+            status: "online",
+            loginTime: serverTimestamp(),
+            lastActive: serverTimestamp(),
+          });
+        } catch (error) {
+          console.error("Unable to create authenticated session", error);
+          endSession("Unable to establish a secure session. Please sign in again.");
+          return;
+        }
+
+        if (generation !== authGeneration || auth.currentUser?.uid !== uid) {
+          await deleteDoc(sessionRef).catch(() => {});
+          return;
+        }
+        localStorage.setItem("seafarer_session_id", sessionRef.id);
+      }
+
+      const activeSessionRef = sessionRef;
+      unsubSession = onSnapshot(
+        activeSessionRef,
+        (snap) => {
+          if (!snap.exists()) {
+            endSession("Your session is no longer active. Sign in again.");
+            return;
+          }
+
+          const session = snap.data();
+          if (session.uid !== uid || session.email !== email) {
+            endSession("Your session could not be verified. Sign in again.");
+            return;
+          }
+
+          if (session.status === "kicked") {
+            endSession("Your session was ended by an administrator.");
+            return;
+          }
+
+          const lastActiveMs = session.lastActive?.toMillis?.();
+          if (
+            !Number.isFinite(lastActiveMs) ||
+            Date.now() - lastActiveMs > SESSION_IDLE_TIMEOUT_MS
+          ) {
+            endSession("Your session expired. Sign in again to continue.");
+            return;
+          }
+
+          if (!keepAliveInterval) {
+            keepAliveInterval = setInterval(() => {
+              updateDoc(activeSessionRef, {
+                lastActive: serverTimestamp(),
+              }).catch((error) => {
+                console.warn("Unable to refresh session activity", error);
+              });
+            }, 60000);
+          }
+        },
+        (error) => {
+          console.error("Unable to monitor authenticated session", error);
+          if ((error as { code?: string }).code === "permission-denied") {
+            endSession("Your session could not be verified. Sign in again.");
+          }
+        },
+      );
     };
 
     const unsubAuth = onAuthStateChanged(auth, (user) => {
+      authGeneration += 1;
+      const generation = authGeneration;
       clearAccountListeners();
-      if (!user?.email) return;
+
+      if (!user?.email) {
+        localStorage.removeItem("seafarer_session_id");
+        return;
+      }
 
       const email = user.email.toLowerCase();
       unsubUser = onSnapshot(
@@ -319,56 +459,15 @@ export default function App() {
         },
         (error) => {
           console.error("Unable to monitor account status", error);
-        },
-      );
-
-      const sessionId = localStorage.getItem("seafarer_session_id");
-      if (!sessionId) return;
-
-      unsubSession = onSnapshot(
-        doc(db, "sessions", sessionId),
-        (snap) => {
-          if (!snap.exists()) {
-            if (keepAliveInterval) clearInterval(keepAliveInterval);
-            keepAliveInterval = undefined;
-            return;
-          }
-
-          const session = snap.data();
-          if (
-            typeof session.email !== "string" ||
-            session.email.toLowerCase() !== email
-          ) {
-            if (keepAliveInterval) clearInterval(keepAliveInterval);
-            keepAliveInterval = undefined;
-            return;
-          }
-
-          if (session.status === "kicked") {
-            showToast(
-              "Your session was kicked by an administrator.",
-              "warning",
-            );
-            void signOut(auth).catch((error) => {
-              console.error("Unable to sign out kicked session", error);
+          if ((error as { code?: string }).code === "permission-denied") {
+            void signOut(auth).catch((signOutError) => {
+              console.error("Unable to sign out after account check failure", signOutError);
             });
-            return;
           }
-
-          if (!keepAliveInterval) {
-            keepAliveInterval = setInterval(() => {
-              updateDoc(doc(db, "sessions", sessionId), {
-                lastActive: new Date().toISOString(),
-              }).catch((error) => {
-                console.warn("Unable to refresh session activity", error);
-              });
-            }, 60000);
-          }
-        },
-        (error) => {
-          console.error("Unable to monitor session", error);
         },
       );
+
+      void establishSession(user.uid, email, generation);
     });
 
     // Load active state from unified storage
@@ -393,6 +492,7 @@ export default function App() {
     }
 
     return () => {
+      authGeneration += 1;
       unsubAuth();
       clearAccountListeners();
     };
