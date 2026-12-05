@@ -18,14 +18,7 @@ import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
 import { auth, db } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import {
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  onSnapshot,
-  serverTimestamp,
-} from "firebase/firestore";
+import { doc, updateDoc, onSnapshot } from "firebase/firestore";
 
 // Core components loaded upfront
 import Dashboard from "./components/Dashboard";
@@ -295,55 +288,85 @@ export default function App() {
 
   // 1. Initial Load - Load Settings, Profiles, and Active State
   useEffect(() => {
-    // Session tracking and Kickout / Suspension enforcement
-    let unsubSession = () => {};
-    let unsubUser = () => {};
-    let keepAliveInterval: any;
+    // Session and suspension enforcement follows Firebase Auth, not localStorage.
+    let unsubSession: (() => void) | undefined;
+    let unsubUser: (() => void) | undefined;
+    let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
 
-    const enforceSession = () => {
-      const sessionId = localStorage.getItem("seafarer_session_id");
-      const account = localStorage.getItem("seafarer_cloud_account");
-      if (sessionId && account) {
-        let parsedAcc;
-        try {
-          parsedAcc = JSON.parse(account);
-        } catch (e) {}
-
-        if (parsedAcc && parsedAcc.email) {
-          unsubSession = onSnapshot(doc(db, "sessions", sessionId), (snap) => {
-            if (snap.exists()) {
-              if (snap.data().status === "kicked") {
-                showToast(
-                  "Your session was kicked by an administrator.",
-                  "warning",
-                );
-                handleDisconnectGoogle();
-              }
-            }
-          });
-
-          unsubUser = onSnapshot(
-            doc(db, "users", parsedAcc.email.toLowerCase()),
-            (snap) => {
-              if (snap.exists()) {
-                if (snap.data().status === "suspended") {
-                  showToast("Your account is currently suspended.", "warning");
-                  handleDisconnectGoogle();
-                }
-              }
-            },
-          );
-
-          keepAliveInterval = setInterval(() => {
-            updateDoc(doc(db, "sessions", sessionId), {
-              lastActive: new Date().toISOString(),
-            }).catch(() => {});
-          }, 60000); // 1 minute keep-alive
-        }
-      }
+    const clearAccountListeners = () => {
+      unsubSession?.();
+      unsubUser?.();
+      if (keepAliveInterval) clearInterval(keepAliveInterval);
+      unsubSession = undefined;
+      unsubUser = undefined;
+      keepAliveInterval = undefined;
     };
 
-    enforceSession();
+    const unsubAuth = onAuthStateChanged(auth, (user) => {
+      clearAccountListeners();
+      if (!user?.email) return;
+
+      const email = user.email.toLowerCase();
+      unsubUser = onSnapshot(
+        doc(db, "users", email),
+        (snap) => {
+          if (snap.exists() && snap.data().status === "suspended") {
+            showToast("Your account is currently suspended.", "warning");
+            void signOut(auth).catch((error) => {
+              console.error("Unable to sign out suspended account", error);
+            });
+          }
+        },
+        (error) => {
+          console.error("Unable to monitor account status", error);
+        },
+      );
+
+      const sessionId = localStorage.getItem("seafarer_session_id");
+      if (!sessionId) return;
+
+      unsubSession = onSnapshot(
+        doc(db, "sessions", sessionId),
+        (snap) => {
+          if (!snap.exists()) {
+            if (keepAliveInterval) clearInterval(keepAliveInterval);
+            keepAliveInterval = undefined;
+            return;
+          }
+
+          const session = snap.data();
+          if (session.email?.toLowerCase() !== email) {
+            if (keepAliveInterval) clearInterval(keepAliveInterval);
+            keepAliveInterval = undefined;
+            return;
+          }
+
+          if (session.status === "kicked") {
+            showToast(
+              "Your session was kicked by an administrator.",
+              "warning",
+            );
+            void signOut(auth).catch((error) => {
+              console.error("Unable to sign out kicked session", error);
+            });
+            return;
+          }
+
+          if (!keepAliveInterval) {
+            keepAliveInterval = setInterval(() => {
+              updateDoc(doc(db, "sessions", sessionId), {
+                lastActive: new Date().toISOString(),
+              }).catch((error) => {
+                console.warn("Unable to refresh session activity", error);
+              });
+            }, 60000);
+          }
+        },
+        (error) => {
+          console.error("Unable to monitor session", error);
+        },
+      );
+    });
 
     // Load active state from unified storage
     const rawData = localStorage.getItem(STORAGE_KEY);
@@ -367,9 +390,8 @@ export default function App() {
     }
 
     return () => {
-      if (typeof unsubSession === "function") unsubSession();
-      if (typeof unsubUser === "function") unsubUser();
-      if (keepAliveInterval) clearInterval(keepAliveInterval);
+      unsubAuth();
+      clearAccountListeners();
     };
   }, []);
 
