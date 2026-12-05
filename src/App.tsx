@@ -322,6 +322,8 @@ export default function App() {
       isEndingSession = true;
       if (keepAliveInterval) clearInterval(keepAliveInterval);
       keepAliveInterval = undefined;
+      removeActivityListeners?.();
+      removeActivityListeners = undefined;
       localStorage.removeItem("seafarer_session_id");
       showToast(message, "warning");
       void signOut(auth).catch((error) => {
