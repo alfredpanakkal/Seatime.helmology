@@ -410,6 +410,22 @@ test("unverified users cannot access owner data or create sessions", async () =>
       lastActive: serverTimestamp(),
     }),
   );
+
+  const missingVerificationDb = testEnv.authenticatedContext(OWNER_UID, {
+    email: OWNER_EMAIL,
+  }).firestore();
+  await assertFails(
+    getDoc(doc(missingVerificationDb, "user_voyages", OWNER_EMAIL)),
+  );
+  await assertFails(
+    setDoc(doc(missingVerificationDb, "sessions", "missing-verification-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
 });
 
 test("a suspended administrator cannot use an otherwise valid admin claim", async () => {
