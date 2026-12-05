@@ -470,9 +470,9 @@ export default function App() {
             endSession("Your session expired. Sign in again to continue.");
             return;
           }
-          if (lastInteractionAt === undefined) {
-            lastInteractionAt = lastActiveMs;
-          }
+          // Session IDs are shared by tabs through localStorage. A heartbeat
+          // from another active tab must keep this tab's session alive too.
+          lastInteractionAt = Math.max(lastInteractionAt ?? lastActiveMs, lastActiveMs);
           if (isSessionExpired(lastInteractionAt)) {
             endSession("Your session expired after inactivity. Sign in again.");
             return;
