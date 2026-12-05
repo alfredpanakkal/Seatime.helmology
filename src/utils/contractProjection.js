@@ -24,6 +24,14 @@ export function projectContractMilestone({
     };
   }
 
+  if (signOnDate > signOffDate || financialYearStart > financialYearEnd) {
+    return {
+      targetDate: null,
+      withinFinancialYear: false,
+      contractReachesTarget: false,
+    };
+  }
+
   const projectionStart =
     signOnDate < financialYearStart
       ? new Date(financialYearStart)
