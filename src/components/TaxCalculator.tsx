@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Sailing, FYData } from "../types";
-import { calcTax, getNriDays, getTaxConfig } from "../utils/calc";
+import { calcTax, getNriDays, getTaxConfig, fyFromDate, parseDate } from "../utils/calc";
 import MultiCurrencyRemittance from "./MultiCurrencyRemittance";
 
 interface TaxCalculatorProps {
@@ -15,7 +15,7 @@ export default function TaxCalculator({
   usdInrRate,
 }: TaxCalculatorProps) {
   // Manual Calculator States
-  const [selectedFYYear, setSelectedFYYear] = useState<number>(2025);
+  const [selectedFYYear, setSelectedFYYear] = useState<number>(() => fyFromDate(new Date()));
   const [regime, setRegime] = useState<"new" | "old">("new");
   const [isNriManual, setIsNriManual] = useState<boolean>(false);
   const [currency, setCurrency] = useState<"inr" | "usd">("inr");
@@ -30,7 +30,7 @@ export default function TaxCalculator({
   const usdFmt = (v: number) => "$" + Math.round(v).toLocaleString("en-IN");
 
   const validVoyages = sailings.filter(
-    (s) => s.dep && s.arr && new Date(s.arr) >= new Date(s.dep),
+    (s) => s.dep && s.arr && parseDate(s.arr) >= parseDate(s.dep),
   );
   const hasVoyageEarnings = validVoyages.some(
     (s) => s.monthlySalary && s.monthlySalary > 0,
@@ -444,11 +444,13 @@ export default function TaxCalculator({
                 onChange={(e) => setSelectedFYYear(Number(e.target.value))}
                 className={selectCls}
               >
-                <option value={2026}>FY 2026–27</option>
-                <option value={2025}>FY 2025–26</option>
-                <option value={2024}>FY 2024–25</option>
-                <option value={2023}>FY 2023–24</option>
-                <option value={2022}>FY 2022–23</option>
+                {[...new Set([fyFromDate(new Date()), 2026, 2025, 2024, 2023, 2022])]
+                  .sort((a, b) => b - a)
+                  .map((year) => (
+                    <option key={year} value={year}>
+                      FY {year}–{String(year + 1).slice(-2)}
+                    </option>
+                  ))}
               </select>
             </div>
 

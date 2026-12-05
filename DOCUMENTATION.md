@@ -10,7 +10,7 @@ This application is a comprehensive tool designed for Indian Seafarers to track 
 - **Icons**: Lucide React
 - **State Management**: React Hooks (useState, useEffect, useMemo)
 - **Local Persistence**: Browser `localStorage` (via custom wrapper in `src/lib/db.ts`)
-- **Cloud Persistence**: Firebase (Firestore for data storage, Authentication for user accounts)
+- **Account Authentication**: Firebase Authentication for optional Google sign-in. Voyage records remain stored locally in the browser; cloud data sync is not currently implemented.
 - **Routing**: Custom lightweight state-based routing (`currentPage` state in `App.tsx`)
 
 ## Core Features & Capabilities
@@ -54,25 +54,23 @@ This application is a comprehensive tool designed for Indian Seafarers to track 
    - Easily switch between profiles from the sidebar.
    - Each profile has its own isolated set of voyages and settings.
 
-8. **Cloud Sync & Local Backup (`CloudAuthModal.tsx`, `ImportModal.tsx`, `lib/sync.ts`)**
-   - **Guest Mode**: Works completely offline using `localStorage`.
-   - **Cloud Mode**: Syncs data to Firebase Firestore under the authenticated user's account.
-   - Import/Export functionality to backup data as a JSON file or restore it to a new device.
+8. **Google Account & Local Backup (`CloudAuthModal.tsx`, `ImportModal.tsx`)**
+   - Voyage records are stored locally in the browser and the core calculator works offline.
+   - Optional Google sign-in authenticates an account; it does not currently upload or sync voyage records.
+   - Import/Export functionality supports standard, unencrypted JSON backups. Keep exported files secure.
 
 9. **Responsive Design & Theming**
    - Fully responsive layout: Sidebar navigation on Desktop/Tablet, Bottom navigation bar on Mobile.
-   - Dark/Light mode support with a custom color palette (Slate, Red, Emerald, Amber).
+   - Light/Dark appearance modes using the single Slate Green visual identity.
 
 ## Key Components & File Structure
 
 - `src/App.tsx`: The main container component. Manages global state (theme, active profile, current page), renders the sidebar/bottom nav, and hosts the active view component.
 - `src/components/`: Contains all the distinct views and modals.
-  - Modals: `VoyageModal.tsx` (Add/Edit voyage form), `ProfileModal.tsx` (Manage profiles), `CloudAuthModal.tsx` (Firebase login/sync), `ImportModal.tsx` (JSON import).
+  - Modals: `VoyageModal.tsx` (Add/Edit voyage form), `ProfileModal.tsx` (Manage profiles), `CloudAuthModal.tsx` (Firebase account sign-in and local JSON export), `ImportModal.tsx` (JSON import).
 - `src/lib/`: Core logic and utilities.
   - `utils.ts`: Date math, financial year calculations, NRI logic.
-  - `db.ts`: Local storage abstraction layer.
   - `firebase.ts`: Firebase initialization and auth/firestore wrappers.
-  - `sync.ts`: Logic to merge and sync local data with cloud data.
 - `src/types.ts`: TypeScript interfaces (`Voyage`, `SeafarerProfile`, `FyRecord`).
 
 ## Recent Development Changes & UI Adjustments
@@ -84,13 +82,13 @@ This application is a comprehensive tool designed for Indian Seafarers to track 
   - Refined the "Bento Grid" layout for stats cards to span appropriately on tablet and desktop.
   - Removed the bottom footer (Developer & GitHub links) from the Dashboard to keep it clean, centralizing these links in the `About.tsx` tab.
 - **Component Styling**: 
-  - Upgraded cards with deeper shadows, `backdrop-blur-md`, and hover scale/color transition effects.
+  - Standardized card surfaces, restrained transitions, and reduced-motion support.
   - Replaced native alerts/prompts with custom elegant modals.
 
 ## AI Instructions & Guidelines for Future Edits
 1. **Routing**: Do not introduce `react-router-dom`. The app uses a simple state-based routing mechanism (`currentPage` in `App.tsx`). Maintain this pattern.
 2. **Icons**: Exclusively use `lucide-react` for all iconography.
-3. **Styling**: Stick to Tailwind CSS. Respect the existing dark mode patterns (`theme === 'dark' ? ... : ...`).
-4. **Data Handling**: Any new data entities should be defined in `src/types.ts` and managed via the abstraction layers in `src/lib/db.ts` and `src/lib/sync.ts`.
+3. **Styling**: Stick to Tailwind CSS and the shared light/dark design tokens in `src/index.css`.
+4. **Data Handling**: Voyage, profile, and document state is managed in `src/App.tsx` and persisted in browser `localStorage`. Keep changes compatible with the existing storage format unless a separately reviewed migration is planned.
 5. **Responsiveness**: Always consider Mobile (default), Tablet (`md:`), and Desktop (`lg:`) views.
 6. **Date Math**: Be extremely careful with timezones and date boundaries when modifying voyage calculations. Use UTC or normalize dates to midnight local time to prevent off-by-one day errors.

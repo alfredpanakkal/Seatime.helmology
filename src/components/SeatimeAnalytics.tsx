@@ -31,7 +31,7 @@ import { Sailing, FYData } from "../types";
 import { daysBetween, daysToFull, parseDate } from "../utils/calc";
 import { Ship, Calendar, Anchor } from "lucide-react";
 
-import { useSystemTheme } from "../hooks/useSystemTheme";
+import { useAppTheme } from "../hooks/useAppTheme";
 
 interface SeatimeAnalyticsProps {
   sailings: Sailing[];
@@ -46,7 +46,7 @@ export default function SeatimeAnalytics({
   usdInrRate,
   onUpdateUsdInrRate,
 }: SeatimeAnalyticsProps) {
-  const theme = useSystemTheme();
+  const theme = useAppTheme();
   const vesselChartRef = useRef<HTMLCanvasElement | null>(null);
   const rankChartRef = useRef<HTMLCanvasElement | null>(null);
   const trendChartRef = useRef<HTMLCanvasElement | null>(null);
