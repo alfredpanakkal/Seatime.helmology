@@ -2,8 +2,9 @@ import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// Firebase client configuration is supplied through Vite environment variables.
-// Keep credentials out of source control; see .env.example.
+// Firebase web configuration is public client configuration. Vite exposes VITE_*
+// values in the browser bundle; never put service-account keys or other server
+// secrets here. Authorization is enforced by Firebase Auth and Firestore Rules.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
