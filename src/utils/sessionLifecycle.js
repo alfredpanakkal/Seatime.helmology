@@ -1,4 +1,4 @@
-export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+export const SESSION_HEARTBEAT_EXPIRY_MS = 30 * 60 * 1000;
 
 /**
  * A session expires when its last server-confirmed heartbeat is older than
@@ -9,6 +9,6 @@ export function isSessionExpired(lastActiveMs, nowMs = Date.now()) {
     typeof lastActiveMs !== "number" ||
     !Number.isFinite(lastActiveMs) ||
     !Number.isFinite(nowMs) ||
-    nowMs - lastActiveMs > SESSION_IDLE_TIMEOUT_MS
+    nowMs - lastActiveMs > SESSION_HEARTBEAT_EXPIRY_MS
   );
 }
