@@ -8,8 +8,9 @@ That range resolved to `@grpc/grpc-js@1.9.16`.
 
 The September 2026 gRPC advisories GHSA-m9gg-hp2v-232j and
 GHSA-f596-whhp-79r4 affect versions below 1.13.6. The latter received an
-additional fix in 1.13.7. The repository also receives two earlier malformed
-message/request advisories through the same transitive dependency.
+additional fix in 1.13.7. The two earlier malformed-request and malformed-compressed-message advisories
+(GHSA-5375-pq7m-f5r2 and GHSA-99f4-grh7-6pcq) were already fixed in
+`@grpc/grpc-js@1.9.16`; they were not part of the four remaining audit findings.
 
 ## Minimal remediation
 
@@ -40,3 +41,31 @@ transport is not a direct application import.
 
 If a future Firebase Firestore release updates its gRPC dependency range to a
 patched version, remove this override and its lockfile-only dependency pin.
+
+
+## Upstream Firebase remediation status (checked 6 December 2026)
+
+Firebase merged [firebase/firebase-js-sdk#10412](https://github.com/firebase/firebase-js-sdk/pull/10412)
+on 24 November. That change moves Firestore from `@grpc/grpc-js@~1.9.0` to
+`~1.14.7`, updates `@grpc/proto-loader` to `^0.8.0`, and adds Firestore code
+changes/tests for the changed 1.14.x channel-termination behavior. Firebase
+maintainers stated that the release was scheduled for 9 December 2026.
+
+As of 6 December, the latest published Firebase 13.4.0 / Firestore 4.20.0
+still declares `@grpc/grpc-js@~1.9.0` and requires Node `>=24.12.0`. This
+repository's CI uses Node 22. Upgrading Firebase now would therefore neither
+remove the gRPC constraint nor preserve the supported CI runtime.
+
+The current `1.13.7` override is a temporary, narrow security workaround:
+1.13.6 fixes GHSA-m9gg-hp2v-232j and 1.13.7 contains the remaining fix for
+GHSA-f596-whhp-79r4. The existing `@grpc/proto-loader@0.7.15` satisfies
+1.13.7's `^0.7.13` range, and the lockfile includes its additional
+`@js-sdsl/ordered-map@4.4.2` dependency.
+
+The override is outside Firestore 4.17.2's declared `~1.9.0` range. This
+application uses the browser Firestore entry point (WebChannel); the Node gRPC
+transport is not loaded in the browser. The clean install, audit, unit tests,
+typecheck and production build pass, but they do not constitute a test of
+Firestore's Node gRPC transport with this override. Revisit and remove the
+override when Firebase publishes the upstream Firestore fix; do not move to
+1.14.7 independently without the accompanying Firestore compatibility fix.
