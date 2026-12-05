@@ -87,3 +87,13 @@ project's actual Firestore collections and workflows. The rules intentionally de
 unlisted collections and limit `users` and `sessions` administration to trusted
 custom-claim administrators. Test with the Firebase Emulator Suite before applying
 them to a production Firebase project.
+
+
+## Firestore enforcement
+
+The Firestore `isAdmin()` rule requires both custom token claims:
+
+- `admin: true`
+- `email_verified: true`
+
+The provisioning procedure must verify the Firebase Auth user's email before assigning the administrator claim. After changing claims, the administrator must refresh the Firebase ID token (or sign out and sign in again) before using administrator operations.
