@@ -73,3 +73,40 @@ test("rejects a sign-on date after the selected FY", () => {
   assert.equal(result.withinFinancialYear, false);
   assert.equal(result.contractReachesTarget, false);
 });
+
+test("accepts a milestone on the final day of the financial year", () => {
+  const result = projectContractMilestone({
+    signOnDate: fyEnd,
+    signOffDate: fyEnd,
+    financialYearStart: fyStart,
+    financialYearEnd: fyEnd,
+    requiredDays: 1,
+  });
+
+  assert.equal(result.targetDate?.getTime(), fyEnd.getTime());
+  assert.equal(result.withinFinancialYear, true);
+  assert.equal(result.contractReachesTarget, true);
+});
+
+test("rejects invalid contract and financial-year ranges", () => {
+  const invalidContract = projectContractMilestone({
+    signOnDate: date(2026, 5, 1),
+    signOffDate: date(2026, 4, 30),
+    financialYearStart: fyStart,
+    financialYearEnd: fyEnd,
+    requiredDays: 1,
+  });
+  const invalidFinancialYear = projectContractMilestone({
+    signOnDate: date(2026, 5, 1),
+    signOffDate: date(2026, 6, 1),
+    financialYearStart: fyEnd,
+    financialYearEnd: fyStart,
+    requiredDays: 1,
+  });
+
+  for (const result of [invalidContract, invalidFinancialYear]) {
+    assert.equal(result.targetDate, null);
+    assert.equal(result.withinFinancialYear, false);
+    assert.equal(result.contractReachesTarget, false);
+  }
+});
