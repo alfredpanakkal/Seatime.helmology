@@ -323,9 +323,14 @@ export default function App() {
       generation: number,
     ) => {
       const storedSessionId = localStorage.getItem("seafarer_session_id");
-      let sessionRef = storedSessionId
-        ? doc(db, "sessions", storedSessionId)
-        : undefined;
+      let sessionRef;
+      if (storedSessionId) {
+        try {
+          sessionRef = doc(db, "sessions", storedSessionId);
+        } catch {
+          localStorage.removeItem("seafarer_session_id");
+        }
+      }
 
       if (sessionRef) {
         try {
@@ -385,7 +390,14 @@ export default function App() {
           await deleteDoc(sessionRef).catch(() => {});
           return;
         }
-        localStorage.setItem("seafarer_session_id", sessionRef.id);
+        try {
+          localStorage.setItem("seafarer_session_id", sessionRef.id);
+        } catch (error) {
+          console.error("Unable to persist session identifier", error);
+          endSession("Session storage is unavailable. Please enable browser storage and sign in again.");
+          await deleteDoc(sessionRef).catch(() => {});
+          return;
+        }
       }
 
       const activeSessionRef = sessionRef;
