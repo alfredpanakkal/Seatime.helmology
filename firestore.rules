@@ -6,10 +6,21 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Explicitly suspended accounts must be denied at the database boundary.
+    // Accounts without a users/{email} profile remain permitted.
+    function accountIsNotSuspended() {
+      return signedIn()
+        && request.auth.token.email != null
+        && (
+          !exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower()))
+          || get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.status != 'suspended'
+        );
+    }
+
     // Admin access must come from a Firebase custom claim set by a trusted
     // server environment. A user-editable Firestore profile is not authority.
     function isAdmin() {
-      return signedIn() && request.auth.token.admin == true;
+      return accountIsNotSuspended() && request.auth.token.admin == true;
     }
 
     function ownsEmail(email) {
@@ -19,7 +30,7 @@ service cloud.firestore {
     }
 
     match /user_voyages/{email} {
-      allow read, write: if ownsEmail(email) || isAdmin();
+      allow read, write: if (ownsEmail(email) && accountIsNotSuspended()) || isAdmin();
     }
 
     match /users/{email} {
@@ -31,11 +42,11 @@ service cloud.firestore {
 
     match /sessions/{sessionId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.uid == request.auth.uid);
+        || (accountIsNotSuspended() && resource.data.uid == request.auth.uid);
 
       // Authenticated users may create only their own initial session. Server
       // timestamps prevent clients from fabricating login/activity times.
-      allow create: if signedIn()
+      allow create: if accountIsNotSuspended()
         && request.resource.data.keys().hasOnly([
           'uid', 'email', 'status', 'loginTime', 'lastActive'
         ])
@@ -52,11 +63,11 @@ service cloud.firestore {
       // (including kick-out) or delete sessions.
       allow update: if isAdmin()
         || (
-          signedIn()
+          accountIsNotSuspended()
           && resource.data.uid == request.auth.uid
           && resource.data.status == 'online'
           && resource.data.lastActive is timestamp
-          && resource.data.lastActive > request.time - duration.value(30, 'm')
+          && resource.data.lastActive >= request.time - duration.value(31, 'm')
           && request.resource.data.status == 'online'
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['lastActive'])
