@@ -335,7 +335,10 @@ export default function App() {
           }
 
           const session = snap.data();
-          if (session.email?.toLowerCase() !== email) {
+          if (
+            typeof session.email !== "string" ||
+            session.email.toLowerCase() !== email
+          ) {
             if (keepAliveInterval) clearInterval(keepAliveInterval);
             keepAliveInterval = undefined;
             return;
