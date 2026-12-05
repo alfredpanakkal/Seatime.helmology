@@ -379,6 +379,11 @@ test("suspended accounts cannot access voyage data or maintain sessions", async 
   );
   await assertFails(getDoc(doc(ownerDb, "sessions", "owner-session")));
   await assertFails(
+    updateDoc(doc(ownerDb, "sessions", "owner-session"), {
+      lastActive: serverTimestamp(),
+    }),
+  );
+  await assertFails(
     setDoc(doc(ownerDb, "sessions", "new-session"), {
       uid: OWNER_UID,
       email: OWNER_EMAIL,
