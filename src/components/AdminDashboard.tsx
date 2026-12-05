@@ -23,6 +23,16 @@ interface AdminDashboardProps {
   
 }
 
+function toSessionDate(value: unknown): Date {
+  if (
+    value &&
+    typeof (value as { toDate?: () => Date }).toDate === "function"
+  ) {
+    return (value as { toDate: () => Date }).toDate();
+  }
+  return new Date(value as string | number | Date);
+}
+
 export default function AdminDashboard({  }: AdminDashboardProps) {
   const [users, setUsers] = useState<CloudUser[]>([]);
   const [sessions, setSessions] = useState<UserSession[]>([]);
@@ -151,12 +161,12 @@ export default function AdminDashboard({  }: AdminDashboardProps) {
             ) : (
               filteredSessions.map((session) => {
                 const user = users.find((u) => u.email === session.email);
+                const lastActiveDate = toSessionDate(session.lastActive);
                 const isOnline =
                   session.status === "online" &&
-                  new Date().getTime() -
-                    new Date(session.lastActive).getTime() <
-                    300000; // 5 mins
-                const loginDate = new Date(session.loginTime);
+                  Number.isFinite(lastActiveDate.getTime()) &&
+                  Date.now() - lastActiveDate.getTime() < 300000; // 5 mins
+                const loginDate = toSessionDate(session.loginTime);
 
                 return (
                   <div

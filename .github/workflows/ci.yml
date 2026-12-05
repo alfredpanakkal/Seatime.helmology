@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const audit = require("/tmp/npm-audit.json"); const counts = audit.metadata?.vulnerabilities; if (!counts) throw new Error("npm audit did not return vulnerability metadata"); for (const [name, item] of Object.entries(audit.vulnerabilities || {})) { const via = (item.via || []).map(v => typeof v === "string" ? v : `${v.title} (${v.url})`).join("; "); console.log(`${name}: ${item.severity}; direct=${item.isDirect}; range=${item.range}; via=${via}; fix=${JSON.stringify(item.fixAvailable)}`); } console.log("Totals:", JSON.stringify(counts));'
+          npm audit --omit=dev --json > /tmp/npm-audit-production.json || true
+          node -e 'const all = require("/tmp/npm-audit.json"); const production = require("/tmp/npm-audit-production.json"); const allCounts = all.metadata?.vulnerabilities; const productionCounts = production.metadata?.vulnerabilities; if (!allCounts || !productionCounts) throw new Error("npm audit did not return complete vulnerability metadata"); for (const [name, item] of Object.entries(production.vulnerabilities || {})) console.log(`${name}: ${item.severity}; direct=${item.isDirect}; range=${item.range}`); console.log("Production totals:", JSON.stringify(productionCounts)); if ((allCounts.high || 0) + (allCounts.critical || 0) + (productionCounts.high || 0) + (productionCounts.critical || 0) > 0) process.exit(1);'
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Firestore Emulator security tests
+        run: npm run test:rules
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+

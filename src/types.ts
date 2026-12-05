@@ -1,3 +1,5 @@
+import type { Timestamp } from "firebase/firestore";
+
 export interface Sailing {
   id: number;
   profileId: number; // Foreign key to Profile
@@ -73,10 +75,10 @@ export interface CloudUser {
 
 export interface UserSession {
   id: string;
+  uid: string;
   email: string;
-  ip: string;
-  userAgent: string;
-  loginTime: string;
-  lastActive: string;
+  ip?: string;
+  loginTime: Timestamp;
+  lastActive: Timestamp;
   status: "online" | "offline" | "kicked";
 }

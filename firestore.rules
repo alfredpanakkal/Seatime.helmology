@@ -1,23 +1,91 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Explicitly suspended accounts must be denied at the database boundary.
+    // Accounts without a users/{email} profile remain permitted.
+    function accountIsNotSuspended() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && (
+          !exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower()))
+          || get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.status != 'suspended'
+        );
+    }
+
+    // Admin access must come from a Firebase custom claim set by a trusted
+    // server environment. A user-editable Firestore profile is not authority.
     function isAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.role == 'admin';
+      return accountIsNotSuspended()
+        && request.auth.token.keys().hasAll(['admin'])
+        && request.auth.token.admin == true;
+    }
+
+    function ownsEmail(email) {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == email.lower();
     }
 
     match /user_voyages/{email} {
-      allow read, write: if request.auth != null && (request.auth.token.email.lower() == email.lower() || isAdmin());
+      allow read, write: if (ownsEmail(email) && accountIsNotSuspended()) || isAdmin();
     }
 
     match /users/{email} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && (request.auth.token.email.lower() == email.lower() || isAdmin());
+      // User profile documents may contain account status and role fields.
+      // Only administrators can read the collection or change those fields.
+      allow read: if ownsEmail(email) || isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /sessions/{sessionId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && (resource == null || resource.data.email == request.auth.token.email.lower() || isAdmin());
+      allow read: if isAdmin()
+        || (accountIsNotSuspended() && resource.data.uid == request.auth.uid);
+
+      // Authenticated users may create only their own initial session. Server
+      // timestamps prevent clients from fabricating login/activity times.
+      allow create: if accountIsNotSuspended()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'status', 'loginTime', 'lastActive'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'email', 'status', 'loginTime', 'lastActive'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.status == 'online'
+        && request.resource.data.loginTime == request.time
+        && request.resource.data.lastActive == request.time;
+
+      // Owners may refresh activity only. Administrators may change status
+      // (including kick-out) or delete sessions.
+      allow update: if isAdmin()
+        || (
+          accountIsNotSuspended()
+          && resource.data.uid == request.auth.uid
+          && resource.data.status == 'online'
+          && resource.data.lastActive is timestamp
+          && resource.data.lastActive >= request.time - duration.value(30, 'm')
+          && request.resource.data.status == 'online'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastActive'])
+          && request.resource.data.lastActive is timestamp
+          && request.resource.data.lastActive == request.time
+        );
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Deny access to every collection not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

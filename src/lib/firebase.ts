@@ -1,17 +1,18 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import localConfig from "../../firebase-applet-config.json";
 
-// Prioritize environment variables (e.g. VITE_FIREBASE_API_KEY) with fallback to local applet config
+// Firebase web configuration is public client configuration. Vite exposes VITE_*
+// values in the browser bundle; never put service-account keys or other server
+// secrets here. Authorization is enforced by Firebase Auth and Firestore Rules.
 const firebaseConfig = {
-  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY as string) || localConfig?.apiKey || "",
-  authDomain: (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string) || localConfig?.authDomain || "",
-  projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID as string) || localConfig?.projectId || "",
-  storageBucket: (import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string) || localConfig?.storageBucket || "",
-  messagingSenderId: (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string) || localConfig?.messagingSenderId || "",
-  appId: (import.meta.env.VITE_FIREBASE_APP_ID as string) || localConfig?.appId || "",
-  firestoreDatabaseId: (import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID as string) || localConfig?.firestoreDatabaseId || "",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "",
+  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || "",
 };
 
 const app = initializeApp(firebaseConfig);

@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect, lazy, Suspense } from "react";
+import React, { Component, useState, useEffect, useRef, lazy, Suspense } from "react";
 import {
   Anchor,
   Calendar,
@@ -11,18 +11,28 @@ import {
   BookOpen,
   Cloud,
   ChevronRight,
+  MoreHorizontal,
 } from "lucide-react";
 
 import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
-import { db } from "./lib/firebase";
+import { isSessionExpired } from "./utils/sessionLifecycle.js";
 import {
+  safeGetLocalStorageItem,
+  safeSetLocalStorageItem,
+  safeRemoveLocalStorageItem,
+} from "./utils/safeStorage.js";
+import { auth, db } from "./lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import {
+  collection,
+  deleteDoc,
   doc,
   getDoc,
-  setDoc,
-  updateDoc,
   onSnapshot,
   serverTimestamp,
+  setDoc,
+  updateDoc,
 } from "firebase/firestore";
 
 // Core components loaded upfront
@@ -59,6 +69,14 @@ const NAV_ITEMS = [
 ] as const;
 
 type PageId = (typeof NAV_ITEMS)[number]["id"];
+
+const MOBILE_PRIMARY_NAV_IDS = [
+  "dashboard",
+  "log",
+  "nri",
+  "sea",
+  "tax",
+] as const;
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -121,41 +139,51 @@ const STORAGE_KEY = "seafarer_calc_data_v2";
 const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
-const FONT_FAMILY_KEY = "seafarer_font_family";
 
 export default function App() {
   // Navigation State
-  const [currentPage, setCurrentPage] = useState<
-    "dashboard" | "log" | "nri" | "fy" | "sea" | "tax" | "about" | "admin"
-  >("dashboard");
+  const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const mobileMoreButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setIsMobileMoreOpen(false);
+  }, [currentPage]);
 
   // App Settings
   const [fontScale, setFontScale] = useState<number>(() => {
-    const saved = localStorage.getItem(FONT_SCALE_KEY);
-    return saved ? parseInt(saved, 10) : 100;
+    const saved = Number(safeGetLocalStorageItem(FONT_SCALE_KEY));
+    return [90, 100, 110].includes(saved) ? saved : 100;
   });
   const [usdInrRate, setUsdInrRate] = useState<number>(() => {
-    const saved = localStorage.getItem(EXCH_RATE_KEY);
+    const saved = safeGetLocalStorageItem(EXCH_RATE_KEY);
     return saved ? parseFloat(saved) : 84;
   });
   const [themePreset, setThemePreset] = useState<string>(() => {
-    return localStorage.getItem(THEME_PRESET_KEY) || "slate-green";
+    return safeGetLocalStorageItem(THEME_PRESET_KEY) === "dark-night"
+      ? "dark-night"
+      : "slate-green";
   });
-  const [fontFamily, setFontFamily] = useState<string>(() => {
-    return localStorage.getItem(FONT_FAMILY_KEY) || "font-jakarta";
-  });
+  const fontFamily = "font-inter";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themePreset);
   }, [themePreset]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--app-font-scale",
+      String(fontScale / 100),
+    );
+  }, [fontScale]);
 
   // Seafarer profiles & sailings state
   const [profiles, setProfiles] = useState<Profile[]>([
     {
       id: 1,
       name: "Guest Seafarer",
-      rank: "Chief Officer",
-      vessel: "MV Ocean Star",
+      rank: "Not set",
+      vessel: "Not set",
     },
   ]);
   const [activeProfileId, setActiveProfileId] = useState<number>(1);
@@ -164,38 +192,15 @@ export default function App() {
 
   // Maritime Document Vault State
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
-    const saved = localStorage.getItem("seafarer_vault_documents");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return [];
-      }
+    const saved = safeGetLocalStorageItem("seafarer_vault_documents");
+    if (!saved) return [];
+
+    try {
+      return JSON.parse(saved) as DocumentItem[];
+    } catch (error) {
+      console.warn("Unable to read saved document vault data", error);
+      return [];
     }
-    return [
-      {
-        id: 1,
-        profileId: 1,
-        name: "Indian Passport",
-        docType: "passport",
-        docNumber: "Z9876543",
-        issueDate: "2021-05-10",
-        expiryDate: "2031-05-09",
-        issuingAuthority: "RPO Mumbai",
-        notes: "Primary Passport"
-      },
-      {
-        id: 2,
-        profileId: 1,
-        name: "Continuous Discharge Certificate (CDC)",
-        docType: "cdc",
-        docNumber: "MUM 142857",
-        issueDate: "2020-01-15",
-        expiryDate: "2030-01-14",
-        issuingAuthority: "MMD Mumbai",
-        notes: "Indian CDC Book"
-      }
-    ];
   });
 
   // Sync documents to localStorage whenever updated
@@ -226,65 +231,71 @@ export default function App() {
 
   const handleUpdateUsdInrRate = (rate: number) => {
     setUsdInrRate(rate);
-    localStorage.setItem(EXCH_RATE_KEY, rate.toString());
+    if (!safeSetLocalStorageItem(EXCH_RATE_KEY, rate.toString())) {
+      showToast("Exchange rate updated for this session but could not be saved.", "warning");
+    }
   };
 
   const handleSetFontScale = (scale: number) => {
-    setFontScale(scale);
-    localStorage.setItem(FONT_SCALE_KEY, scale.toString());
+    const safeScale = [90, 100, 110].includes(scale) ? scale : 100;
+    setFontScale(safeScale);
+    if (!safeSetLocalStorageItem(FONT_SCALE_KEY, safeScale.toString())) {
+      showToast("Font size updated for this session but could not be saved.", "warning");
+    }
   };
 
   const handleUpdateThemePreset = (theme: string) => {
     setThemePreset(theme);
-    localStorage.setItem(THEME_PRESET_KEY, theme);
-    showToast(`Theme updated: ${theme.replace("-", " ")}`);
-  };
-
-  const handleUpdateFontFamily = (font: string) => {
-    setFontFamily(font);
-    localStorage.setItem(FONT_FAMILY_KEY, font);
-    showToast("Typography updated");
+    const saved = safeSetLocalStorageItem(THEME_PRESET_KEY, theme);
+    showToast(
+      saved
+        ? `Theme updated: ${theme.replace("-", " ")}`
+        : "Theme updated for this session but could not be saved.",
+      saved ? "success" : "warning",
+    );
   };
 
   const handleConnectGoogle = (email: string, name: string) => {
-    const account = { email, name, lastSynced: new Date().toISOString() };
-    setCloudAccount(account);
-    localStorage.setItem("seafarer_cloud_account", JSON.stringify(account));
-    showToast(`Cloud connected: ${email}`);
+    setCloudAccount({ email, name, connectedAt: new Date().toISOString() });
+    showToast(`Google account connected: ${email}`);
   };
 
-  const handleDisconnectGoogle = () => {
-    setCloudAccount(null);
-    localStorage.removeItem("seafarer_cloud_account");
-    showToast("Disconnected Google Account", "warning");
-  };
-
-  const handleTriggerManualSync = () => {
-    if (cloudAccount) {
-      const account = { ...cloudAccount, lastSynced: new Date().toISOString() };
-      setCloudAccount(account);
-      localStorage.setItem("seafarer_cloud_account", JSON.stringify(account));
-      showToast("Cloud sync completed");
+  const handleDisconnectGoogle = async () => {
+    try {
+      await signOut(auth);
+      setCloudAccount(null);
+      safeRemoveLocalStorageItem("seafarer_cloud_account");
+      showToast("Disconnected Google Account", "warning");
+    } catch (error) {
+      console.error("Google sign-out failed", error);
+      showToast("Unable to disconnect Google account", "warning");
     }
   };
 
-  // Google Cloud Account Sync State
+  // Firebase account state
   const [cloudAccount, setCloudAccount] = useState<{
     email: string;
     name: string;
     avatarUrl?: string;
-    lastSynced: string;
-  } | null>(() => {
-    const saved = localStorage.getItem("seafarer_cloud_account");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return null;
+    connectedAt: string;
+  } | null>(null);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (user) => {
+      if (!user?.email) {
+        setCloudAccount(null);
+        safeRemoveLocalStorageItem("seafarer_cloud_account");
+        return;
       }
-    }
-    return null;
-  });
+
+      const account = {
+        email: user.email,
+        name: user.displayName || user.email.split("@")[0],
+        connectedAt: new Date().toISOString(),
+      };
+      setCloudAccount(account);
+    });
+  }, []);
 
   // Profile switcher dropdown state
   // removed
@@ -301,59 +312,256 @@ export default function App() {
 
   // 1. Initial Load - Load Settings, Profiles, and Active State
   useEffect(() => {
-    // Session tracking and Kickout / Suspension enforcement
-    let unsubSession = () => {};
-    let unsubUser = () => {};
-    let keepAliveInterval: any;
+    let unsubSession: (() => void) | undefined;
+    let unsubUser: (() => void) | undefined;
+    let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
+    let removeActivityListeners: (() => void) | undefined;
+    let authGeneration = 0;
+    let isEndingSession = false;
 
-    const enforceSession = () => {
-      const sessionId = localStorage.getItem("seafarer_session_id");
-      const account = localStorage.getItem("seafarer_cloud_account");
-      if (sessionId && account) {
-        let parsedAcc;
-        try {
-          parsedAcc = JSON.parse(account);
-        } catch (e) {}
-
-        if (parsedAcc && parsedAcc.email) {
-          unsubSession = onSnapshot(doc(db, "sessions", sessionId), (snap) => {
-            if (snap.exists()) {
-              if (snap.data().status === "kicked") {
-                showToast(
-                  "Your session was kicked by an administrator.",
-                  "warning",
-                );
-                handleDisconnectGoogle();
-              }
-            }
-          });
-
-          unsubUser = onSnapshot(
-            doc(db, "users", parsedAcc.email.toLowerCase()),
-            (snap) => {
-              if (snap.exists()) {
-                if (snap.data().status === "suspended") {
-                  showToast("Your account is currently suspended.", "warning");
-                  handleDisconnectGoogle();
-                }
-              }
-            },
-          );
-
-          keepAliveInterval = setInterval(() => {
-            updateDoc(doc(db, "sessions", sessionId), {
-              lastActive: new Date().toISOString(),
-            }).catch(() => {});
-          }, 60000); // 1 minute keep-alive
-        }
-      }
+    const clearAccountListeners = () => {
+      unsubSession?.();
+      unsubUser?.();
+      if (keepAliveInterval) clearInterval(keepAliveInterval);
+      removeActivityListeners?.();
+      removeActivityListeners = undefined;
+      unsubSession = undefined;
+      unsubUser = undefined;
+      keepAliveInterval = undefined;
+      isEndingSession = false;
     };
 
-    enforceSession();
-    document.body.style.zoom = `${fontScale}%`;
+    const endSession = (message: string) => {
+      if (isEndingSession) return;
+      isEndingSession = true;
+      if (keepAliveInterval) clearInterval(keepAliveInterval);
+      keepAliveInterval = undefined;
+      removeActivityListeners?.();
+      removeActivityListeners = undefined;
+      safeRemoveLocalStorageItem("seafarer_session_id");
+      showToast(message, "warning");
+      void signOut(auth).catch((error) => {
+        console.error("Unable to end invalid session", error);
+      });
+    };
+
+    const establishSession = async (
+      uid: string,
+      email: string,
+      generation: number,
+    ) => {
+      let storedSessionId: string | null;
+      try {
+        storedSessionId = localStorage.getItem("seafarer_session_id");
+      } catch (error) {
+        console.error("Unable to read the stored session identifier", error);
+        endSession("Session storage is unavailable. Please enable browser storage and sign in again.");
+        return;
+      }
+      let sessionRef: ReturnType<typeof doc> | undefined;
+      if (storedSessionId) {
+        try {
+          sessionRef = doc(db, "sessions", storedSessionId);
+        } catch {
+          safeRemoveLocalStorageItem("seafarer_session_id");
+        }
+      }
+
+      if (sessionRef) {
+        try {
+          const existing = await getDoc(sessionRef);
+          if (generation !== authGeneration || auth.currentUser?.uid !== uid) {
+            return;
+          }
+
+          if (existing.exists()) {
+            const session = existing.data();
+            if (session.uid !== uid || session.email !== email) {
+              safeRemoveLocalStorageItem("seafarer_session_id");
+              sessionRef = undefined;
+            } else if (session.status === "kicked") {
+              endSession("Your session was ended by an administrator.");
+              return;
+            } else if (session.status !== "online") {
+              endSession("Your session is no longer active. Sign in again.");
+              return;
+            } else {
+              const lastActiveMs = session.lastActive?.toMillis?.();
+              if (isSessionExpired(lastActiveMs)) {
+                endSession("Your session expired. Sign in again to continue.");
+                return;
+              }
+            }
+          } else {
+            safeRemoveLocalStorageItem("seafarer_session_id");
+            sessionRef = undefined;
+          }
+        } catch (error) {
+          const code = (error as { code?: string }).code;
+          // A permission denial can indicate a deleted or foreign stored ID.
+          // Network and unexpected failures must not create duplicate sessions.
+          if (code !== "permission-denied" && code !== "not-found") {
+            console.error("Unable to verify the stored session", error);
+            endSession("Unable to verify your session. Please sign in again.");
+            return;
+          }
+          safeRemoveLocalStorageItem("seafarer_session_id");
+          sessionRef = undefined;
+        }
+      }
+
+      if (!sessionRef) {
+        sessionRef = doc(collection(db, "sessions"));
+        try {
+          await setDoc(sessionRef, {
+            uid,
+            email,
+            status: "online",
+            loginTime: serverTimestamp(),
+            lastActive: serverTimestamp(),
+          });
+        } catch (error) {
+          console.error("Unable to create authenticated session", error);
+          endSession("Unable to establish a secure session. Please sign in again.");
+          return;
+        }
+
+        if (generation !== authGeneration || auth.currentUser?.uid !== uid) {
+          await deleteDoc(sessionRef).catch(() => {});
+          return;
+        }
+        try {
+          localStorage.setItem("seafarer_session_id", sessionRef.id);
+        } catch (error) {
+          console.error("Unable to persist session identifier", error);
+          endSession("Session storage is unavailable. Please enable browser storage and sign in again.");
+          await deleteDoc(sessionRef).catch(() => {});
+          return;
+        }
+      }
+
+      const activeSessionRef = sessionRef;
+      let lastInteractionAt: number | undefined;
+      const recordActivity = () => {
+        const now = Date.now();
+        if (
+          lastInteractionAt !== undefined &&
+          isSessionExpired(lastInteractionAt, now)
+        ) {
+          endSession("Your session expired after inactivity. Sign in again.");
+          return;
+        }
+        lastInteractionAt = now;
+      };
+      const activityEvents = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
+      activityEvents.forEach((event) => {
+        window.addEventListener(event, recordActivity, { passive: true });
+      });
+      removeActivityListeners = () => {
+        activityEvents.forEach((event) => {
+          window.removeEventListener(event, recordActivity);
+        });
+      };
+
+      unsubSession = onSnapshot(
+        activeSessionRef,
+        (snap) => {
+          if (!snap.exists()) {
+            endSession("Your session is no longer active. Sign in again.");
+            return;
+          }
+
+          const session = snap.data();
+          if (session.uid !== uid || session.email !== email) {
+            endSession("Your session could not be verified. Sign in again.");
+            return;
+          }
+
+          if (session.status === "kicked") {
+            endSession("Your session was ended by an administrator.");
+            return;
+          }
+          if (session.status !== "online") {
+            endSession("Your session is no longer active. Sign in again.");
+            return;
+          }
+
+          const lastActiveMs = session.lastActive?.toMillis?.();
+          if (isSessionExpired(lastActiveMs)) {
+            endSession("Your session expired. Sign in again to continue.");
+            return;
+          }
+          // Session IDs are shared by tabs through localStorage. A heartbeat
+          // from another active tab must keep this tab's session alive too.
+          lastInteractionAt = Math.max(lastInteractionAt ?? lastActiveMs, lastActiveMs);
+          if (isSessionExpired(lastInteractionAt)) {
+            endSession("Your session expired after inactivity. Sign in again.");
+            return;
+          }
+
+          if (!keepAliveInterval) {
+            keepAliveInterval = setInterval(() => {
+              if (isSessionExpired(lastInteractionAt)) {
+                endSession("Your session expired after inactivity. Sign in again.");
+                return;
+              }
+
+              updateDoc(activeSessionRef, {
+                lastActive: serverTimestamp(),
+              }).catch((error) => {
+                console.warn("Unable to refresh session activity", error);
+                if ((error as { code?: string }).code === "permission-denied") {
+                  endSession("Your session expired or is no longer active. Sign in again.");
+                }
+              });
+            }, 60000);
+          }
+        },
+        (error) => {
+          console.error("Unable to monitor authenticated session", error);
+          if ((error as { code?: string }).code === "permission-denied") {
+            endSession("Your session could not be verified. Sign in again.");
+          }
+        },
+      );
+    };
+
+    const unsubAuth = onAuthStateChanged(auth, (user) => {
+      authGeneration += 1;
+      const generation = authGeneration;
+      clearAccountListeners();
+
+      if (!user?.email) {
+        safeRemoveLocalStorageItem("seafarer_session_id");
+        return;
+      }
+
+      const email = user.email.toLowerCase();
+      unsubUser = onSnapshot(
+        doc(db, "users", email),
+        (snap) => {
+          if (snap.exists() && snap.data().status === "suspended") {
+            showToast("Your account is currently suspended.", "warning");
+            void signOut(auth).catch((error) => {
+              console.error("Unable to sign out suspended account", error);
+            });
+          }
+        },
+        (error) => {
+          console.error("Unable to monitor account status", error);
+          if ((error as { code?: string }).code === "permission-denied") {
+            void signOut(auth).catch((signOutError) => {
+              console.error("Unable to sign out after account check failure", signOutError);
+            });
+          }
+        },
+      );
+
+      void establishSession(user.uid, email, generation);
+    });
 
     // Load active state from unified storage
-    const rawData = localStorage.getItem(STORAGE_KEY);
+    const rawData = safeGetLocalStorageItem(STORAGE_KEY);
     if (rawData) {
       try {
         const parsed = JSON.parse(rawData);
@@ -374,9 +582,9 @@ export default function App() {
     }
 
     return () => {
-      if (typeof unsubSession === "function") unsubSession();
-      if (typeof unsubUser === "function") unsubUser();
-      if (keepAliveInterval) clearInterval(keepAliveInterval);
+      authGeneration += 1;
+      unsubAuth();
+      clearAccountListeners();
     };
   }, []);
 
@@ -486,9 +694,14 @@ export default function App() {
     });
     setProfiles(updated);
     syncToStorage(updated, activeProfileId, sailings, sailingIdCounter);
-    localStorage.setItem("seafarer_onboarded", "true");
+    const saved = safeSetLocalStorageItem("seafarer_onboarded", "true");
     setIsOnboardingOpen(false);
-    showToast("Profile configured successfully! Welcome aboard.");
+    showToast(
+      saved
+        ? "Profile configured successfully! Welcome aboard."
+        : "Profile configured for this session, but browser storage is unavailable.",
+      saved ? "success" : "warning",
+    );
   };
 
   const handleSwitchProfile = (id: number) => {
@@ -511,8 +724,8 @@ export default function App() {
     const newProf: Profile = {
       id: nextId,
       name: `Seafarer ${nextId}`,
-      rank: "Officer",
-      vessel: "Unnamed Vessel",
+      rank: "Not set",
+      vessel: "Not set",
     };
     const updated = [...profiles, newProf];
     setProfiles(updated);
@@ -601,8 +814,13 @@ export default function App() {
             setSailingIdCounter(activeProf.sailingIdCounter || 0);
           }
         }
-        localStorage.setItem(STORAGE_KEY, jsonStr);
-        showToast("Backup restored successfully");
+        const saved = safeSetLocalStorageItem(STORAGE_KEY, jsonStr);
+        showToast(
+          saved
+            ? "Backup restored successfully"
+            : "Backup restored in memory, but browser storage is unavailable.",
+          saved ? "success" : "warning",
+        );
       } else if (parsed.sailings && Array.isArray(parsed.sailings)) {
         // Fallback for flat-file JSON restore
         setSailings(parsed.sailings);
@@ -626,10 +844,24 @@ export default function App() {
   const activeProfile =
     profiles.find((p) => p.id === activeProfileId) || profiles[0];
   const computedFYData = computeAllFYData(sailings);
+  const mobilePrimaryItems = NAV_ITEMS.filter((item) =>
+    MOBILE_PRIMARY_NAV_IDS.includes(
+      item.id as (typeof MOBILE_PRIMARY_NAV_IDS)[number],
+    ),
+  );
+  const mobileMoreItems = NAV_ITEMS.filter(
+    (item) =>
+      !MOBILE_PRIMARY_NAV_IDS.includes(
+        item.id as (typeof MOBILE_PRIMARY_NAV_IDS)[number],
+      ),
+  );
+  const isMorePageActive = mobileMoreItems.some(
+    (item) => item.id === currentPage,
+  );
 
   // Backup file export
   const handleExportJSON = () => {
-    const rawData = localStorage.getItem(STORAGE_KEY);
+    const rawData = safeGetLocalStorageItem(STORAGE_KEY);
     const dataStr =
       rawData ||
       JSON.stringify(
@@ -717,45 +949,47 @@ export default function App() {
         </div>
 
         {/* Navigation Section */}
-        <nav className="flex-1 px-3 lg:px-4 space-y-1.5 overflow-x-hidden">
-          {NAV_ITEMS.filter(
-            (item) =>
-              item.id !== "admin" ||
-              cloudAccount?.email?.toLowerCase() === "yoursalfred@gmail.com",
-          ).map((item) => {
+        <nav
+          aria-label="Main navigation"
+          className="flex-1 px-3 lg:px-4 space-y-1.5 overflow-x-hidden"
+        >
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => setCurrentPage(item.id as any)}
-                className={`w-full flex items-center md:justify-center lg:justify-start gap-3 px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border-none text-left cursor-pointer ${
+                onClick={() => setCurrentPage(item.id)}
+                aria-current={isActive ? "page" : undefined}
+                className={`w-full min-h-11 flex items-center md:justify-center lg:justify-start gap-3 px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border-none text-left cursor-pointer ${
                   isActive
-                    ? "bg-emerald-50 text-emerald-800 lg:border-l-4 lg:border-l-emerald-600 lg:pl-3.5 font-bold"
+                    ? "bg-recessed text-app lg:border-l-4 lg:border-l-[var(--app-primary)] lg:pl-3.5 font-bold"
                     : "text-muted-app hover:bg-recessed hover:text-app"
                 }`}
                 title={item.label}
+                aria-label={item.label}
               >
                 <Icon
-                  className={`w-5 h-5 shrink-0 ${isActive ? "text-emerald-700" : "text-muted-app"}`}
+                  className={`w-5 h-5 shrink-0 ${isActive ? "text-[var(--app-primary)]" : "text-muted-app"}`}
                 />
                 <span className="hidden lg:block truncate">{item.label}</span>
               </button>
             );
           })}
 
-          {/* Cloud Sync Status Button */}
+          {/* Google Account Status Button */}
           <button
             onClick={() => setIsCloudModalOpen(true)}
-            className="w-full flex items-center md:justify-center lg:justify-between px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border border-app bg-recessed hover:border-slate-300 text-app mt-2 cursor-pointer"
-            title={cloudAccount ? "Cloud Synced" : "Guest Mode"}
+            className="w-full min-h-11 flex items-center md:justify-center lg:justify-between px-3 lg:px-4 py-2.5 rounded-xl font-medium text-xs tracking-wide transition-all border border-app bg-recessed hover:border-app text-app mt-2 cursor-pointer"
+            title={cloudAccount ? "Google Account" : "Device Storage"}
+            aria-label={cloudAccount ? "Open Google account settings" : "Open device storage settings"}
           >
             <div className="flex items-center gap-2.5">
               <Cloud
                 className={`w-5 h-5 shrink-0 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
               />
               <span className="hidden lg:block truncate">
-                {cloudAccount ? "Cloud Synced" : "Guest Mode"}
+                {cloudAccount ? "Google Account" : "Device Storage"}
               </span>
             </div>
             <span
@@ -772,8 +1006,9 @@ export default function App() {
         >
           <button
             onClick={() => setCurrentPage("about")}
-            className="w-full flex items-center md:justify-center lg:justify-start gap-3 px-2 lg:px-3 py-2 border border-app bg-recessed hover:bg-surface text-app rounded-xl transition-all cursor-pointer text-left font-sans select-none"
+            className="w-full min-h-11 flex items-center md:justify-center lg:justify-start gap-3 px-2 lg:px-3 py-2 border border-app bg-recessed hover:bg-surface text-app rounded-xl transition-all cursor-pointer text-left font-sans select-none"
             title={activeProfile.name || "Seafarer"}
+            aria-label={`Profile and settings for ${activeProfile.name || "Seafarer"}`}
           >
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-surface border border-app"
@@ -802,10 +1037,10 @@ export default function App() {
       {/* ═══════════════════════════════════════════
            MAIN SECTION VIEWPORT
            ═══════════════════════════════════════════ */}
-      <main className="flex-grow md:pl-20 lg:pl-64 min-h-screen relative flex flex-col justify-start pb-20 md:pb-8 w-full max-w-full overflow-x-hidden transition-all duration-300">
+      <main className="flex-grow md:pl-20 lg:pl-64 min-h-screen relative flex flex-col justify-start pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8 w-full max-w-full overflow-x-hidden transition-all duration-300">
         {/* Mobile Sticky Top Navigation Header */}
         <header
-          className="md:hidden sticky top-0 z-40 backdrop-blur-md px-4 py-2.5 flex items-center justify-between shadow-sm transition-colors border-b border-app bg-surface/95 text-app"
+          className="md:hidden sticky top-0 z-40 min-h-14 backdrop-blur-md px-4 py-2.5 flex items-center justify-between transition-colors border-b border-app bg-surface/95 text-app"
         >
           <div className="flex items-center gap-2.5">
             <svg className="h-6 w-auto shrink-0 block text-app" viewBox="0 0 1008.0 711.3" fill="currentColor" aria-hidden="true" focusable="false"><path d="M390.5 5.0L390.5 9.5L380.5 10.7C324.7 17.6 292.3 45.3 280.9 96.0C277.6 111.0 276.9 135.1 277.2 228.5L277.5 317.5L365.7 317.8L453.9 318.0L454.2 347.8C454.4 364.1 454.4 381.2 454.2 385.7L453.8 394.0L365.5 394.0L277.2 394.0L277.1 476.7C277.0 525.5 277.4 565.9 278.0 575.0C280.8 615.4 292.8 647.9 312.7 669.1C329.2 686.6 355.9 698.7 382.9 700.9L390.5 701.5L390.8 706.2L391.1 711.0L198.8 711.2C93.0 711.4 5.0 711.3 3.3 711.1C0.1 710.8 0.0 710.6 0.0 706.5C0.0 701.9 0.9 701.0 6.1 701.0C11.1 701.0 28.1 696.9 35.5 694.0C43.6 690.8 53.3 685.4 60.0 680.5C80.4 665.5 93.4 636.9 99.2 594.0C101.1 579.8 101.1 119.9 99.2 105.6C93.0 60.0 69.2 29.0 30.3 16.0C23.1 13.6 5.5 10.0 0.8 10.0C0.3 10.0 0.0 7.7 0.0 5.0L0.0 0.0L195.3 0.2L390.5 0.5L390.5 5.0ZM1008.0 4.8L1008.0 9.7L998.2 11.3C966.6 16.5 939.9 31.9 925.0 53.5C915.8 66.8 909.0 87.6 907.0 108.4C905.7 122.5 905.7 561.0 907.0 579.3C908.9 604.9 914.0 625.1 923.5 644.0C929.4 655.9 934.2 662.6 942.8 671.3C957.7 686.5 981.4 698.3 1001.9 700.6L1008.0 701.3L1008.0 706.1L1008.0 710.9L997.3 711.2C991.3 711.4 903.3 711.4 801.7 711.2L616.9 711.0L617.2 706.2L617.5 701.5L625.5 700.8C650.6 698.5 676.1 686.9 692.6 670.4C704.3 658.6 713.6 642.4 719.9 623.0C727.9 598.0 728.2 594.5 728.9 502.6L729.5 422.7L758.0 404.9C773.7 395.0 797.6 380.2 811.2 371.8C824.8 363.4 835.9 356.3 836.0 356.0C836.0 355.7 827.6 350.4 817.3 344.1C797.2 331.9 788.5 326.5 752.3 304.0L729.2 289.5L728.7 201.5C728.3 104.5 728.2 103.0 721.8 83.0C708.6 41.6 675.5 16.3 627.6 10.9L617.0 9.7L617.0 5.5C617.0 3.2 617.3 1.0 617.7 0.7C618.0 0.3 706.0 0.0 813.2 0.0L1008.0 0.0L1008.0 4.8ZM476.2 202.9C478.0 203.9 486.7 208.7 495.5 213.5C525.2 229.8 608.3 276.0 676.5 314.0C693.6 323.5 717.6 336.8 729.8 343.6C749.4 354.3 751.9 356.0 750.2 356.9C749.1 357.5 747.5 357.8 746.8 357.7C746.1 357.5 745.9 357.5 746.3 357.8C747.4 358.4 745.3 359.7 733.0 366.5C727.2 369.7 714.0 377.1 703.5 383.0C693.1 388.9 669.9 402.0 652.0 412.1C634.1 422.1 599.7 441.6 575.5 455.3C551.3 469.0 522.5 485.3 511.5 491.5C500.5 497.7 485.7 506.1 478.5 510.2C471.4 514.4 465.4 517.6 465.2 517.5C464.9 517.2 470.7 503.1 505.7 419.5C511.5 405.7 519.7 385.9 524.0 375.4L531.8 356.3L524.0 335.9C516.1 314.9 477.8 215.6 474.1 206.2C473.0 203.4 472.2 201.0 472.5 201.0C472.7 201.0 474.4 201.8 476.2 202.9Z"/></svg>
@@ -822,9 +1057,10 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsCloudModalOpen(true)}
-              className={`btn-neu px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
+              aria-label={cloudAccount ? "Open Google account settings" : "Open device storage settings"}
+              className={`btn-neu min-h-11 px-3 py-2 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
                 cloudAccount
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                  ? "bg-recessed border-app text-app"
                   : "bg-recessed border-app text-app hover:bg-surface"
               }`}
             >
@@ -832,7 +1068,7 @@ export default function App() {
                 className={`w-3.5 h-3.5 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
               />
               <span className="truncate max-w-[110px]">
-                {cloudAccount ? "Cloud Synced" : "Guest Mode"}
+                {cloudAccount ? "Google Account" : "Device Storage"}
               </span>
             </button>
           </div>
@@ -906,9 +1142,7 @@ export default function App() {
                 />
               )}
 
-              {currentPage === "admin" &&
-                cloudAccount?.email?.toLowerCase() ===
-                  "yoursalfred@gmail.com" && <AdminDashboard  />}
+              {currentPage === "admin" && <AdminDashboard />}
 
               {currentPage === "about" && (
                 <About
@@ -916,12 +1150,9 @@ export default function App() {
                   onUpdateFontScale={handleSetFontScale}
                   themePreset={themePreset}
                   onUpdateThemePreset={handleUpdateThemePreset}
-                  fontFamily={fontFamily}
-                  onUpdateFontFamily={handleUpdateFontFamily}
                   onExportBackup={handleExportJSON}
                   onOpenCloudModal={() => setIsCloudModalOpen(true)}
                   cloudAccount={cloudAccount}
-                  onConnectGoogle={handleConnectGoogle}
                   profiles={profiles}
                   activeProfileId={activeProfileId}
                   onSwitchProfile={handleSwitchProfile}
@@ -945,36 +1176,105 @@ export default function App() {
         {/* ═══════════════════════════════════════════
              BOTTOM NAVIGATION BAR (Mobile Ports)
              ═══════════════════════════════════════════ */}
+        {isMobileMoreOpen && (
+          <button
+            type="button"
+            aria-label="Close additional navigation"
+            className="md:hidden fixed inset-0 z-40 cursor-default bg-transparent"
+            onClick={() => {
+              setIsMobileMoreOpen(false);
+              mobileMoreButtonRef.current?.focus();
+            }}
+          />
+        )}
         <nav
-          className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-16 z-50 flex items-center justify-around px-1 pb-safe border-t border-app bg-surface text-app shadow-lg transition-colors"
+          aria-label="Primary navigation"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && isMobileMoreOpen) {
+              setIsMobileMoreOpen(false);
+              mobileMoreButtonRef.current?.focus();
+            }
+          }}
+          className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-[calc(4rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-around px-1 pb-[env(safe-area-inset-bottom)] border-t border-app bg-surface text-app"
         >
-          {NAV_ITEMS.filter(
-            (item) =>
-              item.id !== "admin" ||
-              cloudAccount?.email?.toLowerCase() === "yoursalfred@gmail.com",
-          ).map((item) => {
+          {mobilePrimaryItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => setCurrentPage(item.id as any)}
-                className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full border-none bg-transparent cursor-pointer transition-all ${
+                type="button"
+                onClick={() => {
+                  setCurrentPage(item.id);
+                  setIsMobileMoreOpen(false);
+                }}
+                aria-label={item.label}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
                   isActive
-                    ? "text-emerald-600 font-bold"
+                    ? "text-[var(--app-primary)] font-bold"
                     : "text-muted-app hover:text-app font-medium"
                 }`}
               >
-                <Icon
-                  className={`w-4.5 h-4.5 min-[375px]:w-5 min-[375px]:h-5 ${isActive ? "stroke-emerald-600" : "stroke-current text-muted-app"}`}
-                  strokeWidth={2.2}
-                />
-                <span className="text-[9px] min-[375px]:text-[10px] tracking-tight truncate max-w-full px-0.5">
+                <Icon className="h-5 w-5" strokeWidth={2.2} />
+                <span className="text-[10px] tracking-tight truncate max-w-full px-0.5">
                   {item.shortLabel}
                 </span>
               </button>
             );
           })}
+
+          <button
+            ref={mobileMoreButtonRef}
+            type="button"
+            onClick={() => setIsMobileMoreOpen((open) => !open)}
+            aria-label="More navigation"
+            aria-expanded={isMobileMoreOpen}
+            aria-controls={isMobileMoreOpen ? "mobile-more-menu" : undefined}
+            aria-current={isMorePageActive ? "page" : undefined}
+            className={`flex min-w-0 min-h-11 flex-1 flex-col items-center justify-center gap-0.5 h-full border-none bg-transparent cursor-pointer transition-colors ${
+              isMobileMoreOpen || isMorePageActive
+                ? "text-[var(--app-primary)] font-bold"
+                : "text-muted-app hover:text-app font-medium"
+            }`}
+          >
+            <MoreHorizontal className="h-5 w-5" strokeWidth={2.2} />
+            <span className="text-[10px] tracking-tight">More</span>
+          </button>
+
+          {isMobileMoreOpen && (
+            <div
+              id="mobile-more-menu"
+              role="group"
+              aria-label="Additional navigation"
+              className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-app bg-surface p-2 shadow-xl"
+            >
+              {mobileMoreItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(item.id);
+                      setIsMobileMoreOpen(false);
+                      mobileMoreButtonRef.current?.focus();
+                    }}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`w-full min-h-11 flex items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                      isActive
+                        ? "bg-recessed text-[var(--app-primary)] font-semibold"
+                        : "text-app hover:bg-recessed"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         {/* Mobile Floating Action Button (FAB) */}
@@ -984,7 +1284,8 @@ export default function App() {
               setEditingSailingId(null);
               setIsVoyageModalOpen(true);
             }}
-            className="md:hidden fixed bottom-20 right-4 w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center font-bold text-2xl btn-neu-fab active:scale-90 transition-all z-40 border-none cursor-pointer"
+            aria-label="Log a voyage"
+            className="md:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 w-12 h-12 rounded-full bg-[var(--app-primary)] text-[var(--app-primary-contrast)] flex items-center justify-center font-bold text-2xl btn-neu-fab active:scale-90 transition-all z-40 border-none cursor-pointer"
             title="Log Voyage"
           >
             +
@@ -1043,7 +1344,6 @@ export default function App() {
           cloudAccount={cloudAccount}
           onConnectGoogle={handleConnectGoogle}
           onDisconnectGoogle={handleDisconnectGoogle}
-          onTriggerManualSync={handleTriggerManualSync}
           onExportJSON={handleExportJSON}
           totalVoyagesCount={sailings.length}
         />
