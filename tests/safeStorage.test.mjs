@@ -59,6 +59,34 @@ test("safe storage helpers fail closed when browser storage is blocked", () => {
   }
 });
 
+test("safe storage helpers catch storage operation failures", () => {
+  const originalWarn = console.warn;
+  console.warn = () => {};
+
+  try {
+    withLocalStorage(
+      {
+        getItem() {
+          throw new Error("Storage read denied");
+        },
+        setItem() {
+          throw new Error("Storage quota exceeded");
+        },
+        removeItem() {
+          throw new Error("Storage removal denied");
+        },
+      },
+      () => {
+        assert.equal(safeGetLocalStorageItem("saved"), null);
+        assert.equal(safeSetLocalStorageItem("saved", "value"), false);
+        assert.equal(safeRemoveLocalStorageItem("saved"), false);
+      },
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
 test("safe storage helpers catch a throwing localStorage getter", () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   const originalWarn = console.warn;
