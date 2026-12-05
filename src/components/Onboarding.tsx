@@ -220,7 +220,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   rank:
                     userType === "seafarer" ? "Not set" : "General NRI",
                   vessel: userType === "seafarer" ? "Not set" : "None",
-                  dob: "1992-01-01",
+                  dob: "",
                   userType,
                 });
               }}
