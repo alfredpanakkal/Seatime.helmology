@@ -135,6 +135,14 @@ const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
 
+function safeRemoveLocalStorageItem(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    console.warn(`Unable to remove local storage item "${key}"`, error);
+  }
+}
+
 export default function App() {
   // Navigation State
   const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
@@ -250,7 +258,7 @@ export default function App() {
     try {
       await signOut(auth);
       setCloudAccount(null);
-      localStorage.removeItem("seafarer_cloud_account");
+      safeRemoveLocalStorageItem("seafarer_cloud_account");
       showToast("Disconnected Google Account", "warning");
     } catch (error) {
       console.error("Google sign-out failed", error);
@@ -270,7 +278,7 @@ export default function App() {
     return onAuthStateChanged(auth, (user) => {
       if (!user?.email) {
         setCloudAccount(null);
-        localStorage.removeItem("seafarer_cloud_account");
+        safeRemoveLocalStorageItem("seafarer_cloud_account");
         return;
       }
 
@@ -324,7 +332,7 @@ export default function App() {
       keepAliveInterval = undefined;
       removeActivityListeners?.();
       removeActivityListeners = undefined;
-      localStorage.removeItem("seafarer_session_id");
+      safeRemoveLocalStorageItem("seafarer_session_id");
       showToast(message, "warning");
       void signOut(auth).catch((error) => {
         console.error("Unable to end invalid session", error);
@@ -336,13 +344,20 @@ export default function App() {
       email: string,
       generation: number,
     ) => {
-      const storedSessionId = localStorage.getItem("seafarer_session_id");
+      let storedSessionId: string | null;
+      try {
+        storedSessionId = localStorage.getItem("seafarer_session_id");
+      } catch (error) {
+        console.error("Unable to read the stored session identifier", error);
+        endSession("Session storage is unavailable. Please enable browser storage and sign in again.");
+        return;
+      }
       let sessionRef: ReturnType<typeof doc> | undefined;
       if (storedSessionId) {
         try {
           sessionRef = doc(db, "sessions", storedSessionId);
         } catch {
-          localStorage.removeItem("seafarer_session_id");
+          safeRemoveLocalStorageItem("seafarer_session_id");
         }
       }
 
@@ -356,7 +371,7 @@ export default function App() {
           if (existing.exists()) {
             const session = existing.data();
             if (session.uid !== uid || session.email !== email) {
-              localStorage.removeItem("seafarer_session_id");
+              safeRemoveLocalStorageItem("seafarer_session_id");
               sessionRef = undefined;
             } else if (session.status === "kicked") {
               endSession("Your session was ended by an administrator.");
@@ -372,7 +387,7 @@ export default function App() {
               }
             }
           } else {
-            localStorage.removeItem("seafarer_session_id");
+            safeRemoveLocalStorageItem("seafarer_session_id");
             sessionRef = undefined;
           }
         } catch (error) {
@@ -384,7 +399,7 @@ export default function App() {
             endSession("Unable to verify your session. Please sign in again.");
             return;
           }
-          localStorage.removeItem("seafarer_session_id");
+          safeRemoveLocalStorageItem("seafarer_session_id");
           sessionRef = undefined;
         }
       }
@@ -511,7 +526,7 @@ export default function App() {
       clearAccountListeners();
 
       if (!user?.email) {
-        localStorage.removeItem("seafarer_session_id");
+        safeRemoveLocalStorageItem("seafarer_session_id");
         return;
       }
 
