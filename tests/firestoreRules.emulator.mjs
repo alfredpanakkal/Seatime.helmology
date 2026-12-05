@@ -101,6 +101,10 @@ test("only verified administrators with the boolean admin claim can administer u
       { status: "active", role: "user", admin: false },
     ],
     [
+      `users/${OTHER_EMAIL}`,
+      { status: "active", role: "admin", admin: false },
+    ],
+    [
       "sessions/owner-session",
       {
         uid: OWNER_UID,
