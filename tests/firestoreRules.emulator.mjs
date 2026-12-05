@@ -71,6 +71,17 @@ test("users can read and write only their own voyage records", async () => {
   );
 });
 
+test("regular owner access remains valid when the admin custom claim is absent", async () => {
+  const db = testEnv.authenticatedContext(OWNER_UID, {
+    email: OWNER_EMAIL,
+    email_verified: true,
+  }).firestore();
+  const voyageRef = doc(db, "user_voyages", OWNER_EMAIL);
+
+  await assertSucceeds(setDoc(voyageRef, { voyages: [] }));
+  await assertSucceeds(getDoc(voyageRef));
+});
+
 test("users may read their own account status but cannot change privileged fields", async () => {
   await seedDocuments([
     [
@@ -93,6 +104,9 @@ test("users may read their own account status but cannot change privileged field
   );
   await assertFails(
     updateDoc(doc(ownerDb, "users", OWNER_EMAIL), { admin: true }),
+  );
+  await assertFails(
+    setDoc(doc(ownerDb, "users", "new-user@example.com"), { status: "active" }),
   );
   await assertFails(deleteDoc(doc(ownerDb, "users", OWNER_EMAIL)));
   await assertFails(getDocs(collection(ownerDb, "users")));
@@ -188,6 +202,9 @@ test("session creation requires the authenticated owner and server timestamps", 
     updateDoc(sessionRef, { lastActive: serverTimestamp() }),
   );
   await assertFails(updateDoc(sessionRef, { status: "kicked" }));
+  await assertFails(
+    getDoc(doc(otherDb, "sessions", "owner-session")),
+  );
   await assertFails(
     setDoc(doc(otherDb, "sessions", "forged-owner-session"), {
       uid: OWNER_UID,
