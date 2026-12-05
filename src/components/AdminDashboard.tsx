@@ -153,10 +153,8 @@ export default function AdminDashboard({  }: AdminDashboardProps) {
                 const user = users.find((u) => u.email === session.email);
                 const isOnline =
                   session.status === "online" &&
-                  new Date().getTime() -
-                    new Date(session.lastActive).getTime() <
-                    300000; // 5 mins
-                const loginDate = new Date(session.loginTime);
+                  new Date().getTime() - session.lastActive.toMillis() < 300000; // 5 mins
+                const loginDate = session.loginTime.toDate();
 
                 return (
                   <div
