@@ -139,6 +139,15 @@ test("only verified administrators with the boolean admin claim can administer u
 
   await assertSucceeds(getDocs(collection(adminDb, "users")));
   await assertSucceeds(
+    updateDoc(doc(adminDb, "sessions", "owner-session"), { status: "kicked" }),
+  );
+  const kickedSession = await assertSucceeds(
+    getDoc(doc(authenticatedDb(OWNER_UID, OWNER_EMAIL), "sessions", "owner-session")),
+  );
+  if (kickedSession.data()?.status !== "kicked") {
+    throw new Error("Owner did not observe the administrator kick-out status");
+  }
+  await assertSucceeds(
     updateDoc(doc(adminDb, "users", OWNER_EMAIL), { status: "suspended" }),
   );
   await assertSucceeds(
@@ -150,15 +159,6 @@ test("only verified administrators with the boolean admin claim can administer u
   await assertSucceeds(
     deleteDoc(doc(adminDb, "users", "new-user@example.com")),
   );
-  await assertSucceeds(
-    updateDoc(doc(adminDb, "sessions", "owner-session"), { status: "kicked" }),
-  );
-  const kickedSession = await assertSucceeds(
-    getDoc(doc(authenticatedDb(OWNER_UID, OWNER_EMAIL), "sessions", "owner-session")),
-  );
-  if (kickedSession.data()?.status !== "kicked") {
-    throw new Error("Owner did not observe the administrator kick-out status");
-  }
   await assertFails(getDocs(collection(unverifiedAdminDb, "users")));
   await assertFails(getDocs(collection(stringClaimDb, "users")));
   await assertFails(getDocs(collection(forgedProfileDb, "users")));
