@@ -21,7 +21,9 @@ service cloud.firestore {
     // Admin access must come from a Firebase custom claim set by a trusted
     // server environment. A user-editable Firestore profile is not authority.
     function isAdmin() {
-      return accountIsNotSuspended() && request.auth.token.admin == true;
+      return accountIsNotSuspended()
+        && request.auth.token.keys().hasAll(['admin'])
+        && request.auth.token.admin == true;
     }
 
     function ownsEmail(email) {
