@@ -418,7 +418,7 @@ export default function App() {
       }
 
       const activeSessionRef = sessionRef;
-      let lastInteractionAt = Date.now();
+      let lastInteractionAt: number | undefined;
       const recordActivity = () => {
         lastInteractionAt = Date.now();
       };
@@ -458,6 +458,13 @@ export default function App() {
           const lastActiveMs = session.lastActive?.toMillis?.();
           if (isSessionExpired(lastActiveMs)) {
             endSession("Your session expired. Sign in again to continue.");
+            return;
+          }
+          if (lastInteractionAt === undefined) {
+            lastInteractionAt = lastActiveMs;
+          }
+          if (isSessionExpired(lastInteractionAt)) {
+            endSession("Your session expired after inactivity. Sign in again.");
             return;
           }
 
