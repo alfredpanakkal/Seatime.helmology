@@ -204,6 +204,11 @@ test("session creation requires the authenticated owner and server timestamps", 
   await assertFails(
     updateDoc(sessionRef, { lastActive: Timestamp.fromMillis(0) }),
   );
+  await assertFails(updateDoc(sessionRef, { uid: OTHER_UID }));
+  await assertFails(updateDoc(sessionRef, { email: OTHER_EMAIL }));
+  await assertFails(
+    updateDoc(sessionRef, { loginTime: Timestamp.fromMillis(0) }),
+  );
   await assertFails(updateDoc(sessionRef, { status: "kicked" }));
   await assertFails(
     setDoc(doc(ownerDb, "sessions", "client-timestamp-session"), {
@@ -221,6 +226,15 @@ test("session creation requires the authenticated owner and server timestamps", 
     setDoc(doc(otherDb, "sessions", "forged-owner-session"), {
       uid: OWNER_UID,
       email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(ownerDb, "sessions", "forged-email-session"), {
+      uid: OWNER_UID,
+      email: OTHER_EMAIL,
       status: "online",
       loginTime: serverTimestamp(),
       lastActive: serverTimestamp(),
