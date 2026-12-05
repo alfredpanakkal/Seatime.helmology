@@ -1,0 +1,293 @@
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+} from "firebase/firestore";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const PROJECT_ID = "demo-seatime-rules";
+const OWNER_UID = "owner-uid";
+const OWNER_EMAIL = "owner@example.com";
+const OTHER_UID = "other-uid";
+const OTHER_EMAIL = "other@example.com";
+
+let testEnv;
+
+function authenticatedDb(uid, email, claims = {}) {
+  return testEnv.authenticatedContext(uid, { email, ...claims }).firestore();
+}
+
+async function seedDocuments(entries) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    for (const [path, data] of entries) {
+      await setDoc(doc(db, path), data);
+    }
+  });
+}
+
+test.before(async () => {
+  const rules = await readFile(new URL("../firestore.rules", import.meta.url), "utf8");
+  testEnv = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: { rules },
+  });
+});
+
+test.after(async () => {
+  await testEnv?.cleanup();
+});
+
+test.beforeEach(async () => {
+  await testEnv.clearFirestore();
+});
+
+test("users can read and write only their own voyage records", async () => {
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  const otherDb = authenticatedDb(OTHER_UID, OTHER_EMAIL);
+  const ownerVoyages = doc(ownerDb, "user_voyages", OWNER_EMAIL);
+
+  await assertSucceeds(setDoc(ownerVoyages, { voyages: [] }));
+  await assertSucceeds(getDoc(ownerVoyages));
+  await assertFails(getDoc(doc(otherDb, "user_voyages", OWNER_EMAIL)));
+  await assertFails(
+    setDoc(doc(otherDb, "user_voyages", OWNER_EMAIL), { voyages: [] }),
+  );
+});
+
+test("users may read their own account status but cannot change privileged fields", async () => {
+  await seedDocuments([
+    [
+      `users/${OWNER_EMAIL}`,
+      { status: "active", role: "user", admin: false },
+    ],
+  ]);
+
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  const otherDb = authenticatedDb(OTHER_UID, OTHER_EMAIL);
+
+  await assertSucceeds(getDoc(doc(ownerDb, "users", OWNER_EMAIL)));
+  await assertFails(getDoc(doc(otherDb, "users", OWNER_EMAIL)));
+  await assertFails(
+    updateDoc(doc(ownerDb, "users", OWNER_EMAIL), { status: "suspended" }),
+  );
+  await assertFails(
+    updateDoc(doc(ownerDb, "users", OWNER_EMAIL), { admin: true }),
+  );
+  await assertFails(
+    getDocs(collection(ownerDb, "users")),
+  );
+});
+
+test("only verified administrators with the boolean admin claim can administer users and sessions", async () => {
+  await seedDocuments([
+    [
+      `users/${OWNER_EMAIL}`,
+      { status: "active", role: "user", admin: false },
+    ],
+    [
+      "sessions/owner-session",
+      {
+        uid: OWNER_UID,
+        email: OWNER_EMAIL,
+        status: "online",
+        loginTime: Timestamp.now(),
+        lastActive: Timestamp.now(),
+      },
+    ],
+  ]);
+
+  const adminDb = authenticatedDb("admin-uid", "admin@example.com", {
+    admin: true,
+    email_verified: true,
+  });
+  const unverifiedAdminDb = authenticatedDb(
+    "unverified-admin",
+    "unverified@example.com",
+    { admin: true, email_verified: false },
+  );
+  const stringClaimDb = authenticatedDb("string-claim", "string@example.com", {
+    admin: "true",
+    email_verified: true,
+  });
+  const forgedProfileDb = authenticatedDb(OTHER_UID, OTHER_EMAIL, {
+    email_verified: true,
+  });
+
+  await assertSucceeds(getDocs(collection(adminDb, "users")));
+  await assertSucceeds(
+    updateDoc(doc(adminDb, "users", OWNER_EMAIL), { status: "suspended" }),
+  );
+  await assertSucceeds(
+    updateDoc(doc(adminDb, "sessions", "owner-session"), { status: "kicked" }),
+  );
+  await assertFails(getDocs(collection(unverifiedAdminDb, "users")));
+  await assertFails(getDocs(collection(stringClaimDb, "users")));
+  await assertFails(getDocs(collection(forgedProfileDb, "users")));
+  await assertFails(
+    updateDoc(doc(forgedProfileDb, "users", OTHER_EMAIL), {
+      status: "suspended",
+    }),
+  );
+});
+
+test("session creation requires the authenticated owner and server timestamps", async () => {
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  const otherDb = authenticatedDb(OTHER_UID, OTHER_EMAIL);
+  const sessionRef = doc(ownerDb, "sessions", "owner-session");
+
+  await assertSucceeds(
+    setDoc(sessionRef, {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+  await assertSucceeds(getDoc(sessionRef));
+  await assertSucceeds(
+    updateDoc(sessionRef, { lastActive: serverTimestamp() }),
+  );
+  await assertFails(updateDoc(sessionRef, { status: "kicked" }));
+  await assertFails(
+    setDoc(doc(otherDb, "sessions", "forged-owner-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(ownerDb, "sessions", "forged-status-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "kicked",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(ownerDb, "sessions", "extra-field-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+      admin: true,
+    }),
+  );
+});
+
+test("expired and kicked sessions cannot refresh their heartbeat", async () => {
+  const staleTime = Timestamp.fromMillis(Date.now() - 31 * 60 * 1000);
+  await seedDocuments([
+    [
+      "sessions/stale-session",
+      {
+        uid: OWNER_UID,
+        email: OWNER_EMAIL,
+        status: "online",
+        loginTime: staleTime,
+        lastActive: staleTime,
+      },
+    ],
+    [
+      "sessions/kicked-session",
+      {
+        uid: OWNER_UID,
+        email: OWNER_EMAIL,
+        status: "kicked",
+        loginTime: Timestamp.now(),
+        lastActive: Timestamp.now(),
+      },
+    ],
+  ]);
+
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  await assertFails(
+    updateDoc(doc(ownerDb, "sessions", "stale-session"), {
+      lastActive: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    updateDoc(doc(ownerDb, "sessions", "kicked-session"), {
+      lastActive: serverTimestamp(),
+    }),
+  );
+});
+
+test("owners and verified administrators can delete sessions, but other users cannot", async () => {
+  await seedDocuments([
+    [
+      "sessions/owner-session",
+      {
+        uid: OWNER_UID,
+        email: OWNER_EMAIL,
+        status: "online",
+        loginTime: Timestamp.now(),
+        lastActive: Timestamp.now(),
+      },
+    ],
+    [
+      "sessions/other-session",
+      {
+        uid: OTHER_UID,
+        email: OTHER_EMAIL,
+        status: "online",
+        loginTime: Timestamp.now(),
+        lastActive: Timestamp.now(),
+      },
+    ],
+  ]);
+
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  const otherDb = authenticatedDb(OTHER_UID, OTHER_EMAIL);
+  const adminDb = authenticatedDb("admin-uid", "admin@example.com", {
+    admin: true,
+    email_verified: true,
+  });
+
+  await assertFails(deleteDoc(doc(otherDb, "sessions", "owner-session")));
+  await assertSucceeds(deleteDoc(doc(ownerDb, "sessions", "owner-session")));
+  await assertSucceeds(deleteDoc(doc(adminDb, "sessions", "other-session")));
+});
+
+test("unauthenticated requests are denied for private collections", async () => {
+  const unauthenticatedDb = testEnv.unauthenticatedContext().firestore();
+
+  await assertFails(
+    getDoc(doc(unauthenticatedDb, "user_voyages", OWNER_EMAIL)),
+  );
+  await assertFails(getDoc(doc(unauthenticatedDb, "users", OWNER_EMAIL)));
+  await assertFails(
+    getDoc(doc(unauthenticatedDb, "sessions", "owner-session")),
+  );
+  await assertFails(
+    setDoc(doc(unauthenticatedDb, "user_voyages", OWNER_EMAIL), {
+      voyages: [],
+    }),
+  );
+  await assertFails(
+    setDoc(doc(unauthenticatedDb, "sessions", "anonymous-session"), {
+      uid: OWNER_UID,
+      email: OWNER_EMAIL,
+      status: "online",
+      loginTime: serverTimestamp(),
+      lastActive: serverTimestamp(),
+    }),
+  );
+});
