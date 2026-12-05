@@ -73,6 +73,10 @@ test("users may read their own account status but cannot change privileged field
       `users/${OWNER_EMAIL}`,
       { status: "active", role: "user", admin: false },
     ],
+    [
+      `users/${OTHER_EMAIL}`,
+      { status: "active", role: "admin", admin: false },
+    ],
   ]);
 
   const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
@@ -86,9 +90,8 @@ test("users may read their own account status but cannot change privileged field
   await assertFails(
     updateDoc(doc(ownerDb, "users", OWNER_EMAIL), { admin: true }),
   );
-  await assertFails(
-    getDocs(collection(ownerDb, "users")),
-  );
+  await assertFails(deleteDoc(doc(ownerDb, "users", OWNER_EMAIL)));
+  await assertFails(getDocs(collection(ownerDb, "users")));
 });
 
 test("only verified administrators with the boolean admin claim can administer users and sessions", async () => {
@@ -131,8 +134,23 @@ test("only verified administrators with the boolean admin claim can administer u
     updateDoc(doc(adminDb, "users", OWNER_EMAIL), { status: "suspended" }),
   );
   await assertSucceeds(
+    setDoc(doc(adminDb, "users", "new-user@example.com"), {
+      status: "active",
+      role: "user",
+    }),
+  );
+  await assertSucceeds(
+    deleteDoc(doc(adminDb, "users", "new-user@example.com")),
+  );
+  await assertSucceeds(
     updateDoc(doc(adminDb, "sessions", "owner-session"), { status: "kicked" }),
   );
+  const kickedSession = await assertSucceeds(
+    getDoc(doc(authenticatedDb(OWNER_UID, OWNER_EMAIL), "sessions", "owner-session")),
+  );
+  if (kickedSession.data()?.status !== "kicked") {
+    throw new Error("Owner did not observe the administrator kick-out status");
+  }
   await assertFails(getDocs(collection(unverifiedAdminDb, "users")));
   await assertFails(getDocs(collection(stringClaimDb, "users")));
   await assertFails(getDocs(collection(forgedProfileDb, "users")));
