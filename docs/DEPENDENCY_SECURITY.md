@@ -7,8 +7,12 @@ The lockfile originally resolved `firebase@12.19.0` to
 That range resolved to `@grpc/grpc-js@1.9.16`.
 
 The September 2026 gRPC advisories GHSA-m9gg-hp2v-232j and
-GHSA-f596-whhp-79r4 affect versions below 1.13.6. The latter received an
-additional fix in 1.13.7. The two earlier malformed-request and malformed-compressed-message advisories
+GHSA-f596-whhp-79r4 affect `@grpc/grpc-js` versions below 1.13.6 and
+versions 1.14.0 through 1.14.4. GHSA-m9gg-hp2v-232j is fixed in 1.13.6 and
+1.14.5; GHSA-f596-whhp-79r4 received its complete 1.13.x fix in 1.13.7
+(and its 1.14.x fix in 1.14.6).
+
+The two earlier malformed-request and malformed-compressed-message advisories
 (GHSA-5375-pq7m-f5r2 and GHSA-99f4-grh7-6pcq) were already fixed in
 `@grpc/grpc-js@1.9.16`; they were not part of the four remaining audit findings.
 
