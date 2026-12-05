@@ -17,6 +17,11 @@ import {
 import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
 import { isSessionExpired } from "./utils/sessionLifecycle.js";
+import {
+  safeGetLocalStorageItem,
+  safeSetLocalStorageItem,
+  safeRemoveLocalStorageItem,
+} from "./utils/safeStorage.js";
 import { auth, db } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
@@ -135,14 +140,6 @@ const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
 
-function safeRemoveLocalStorageItem(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch (error) {
-    console.warn(`Unable to remove local storage item "${key}"`, error);
-  }
-}
-
 export default function App() {
   // Navigation State
   const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
@@ -155,15 +152,15 @@ export default function App() {
 
   // App Settings
   const [fontScale, setFontScale] = useState<number>(() => {
-    const saved = Number(localStorage.getItem(FONT_SCALE_KEY));
+    const saved = Number(safeGetLocalStorageItem(FONT_SCALE_KEY));
     return [90, 100, 110].includes(saved) ? saved : 100;
   });
   const [usdInrRate, setUsdInrRate] = useState<number>(() => {
-    const saved = localStorage.getItem(EXCH_RATE_KEY);
+    const saved = safeGetLocalStorageItem(EXCH_RATE_KEY);
     return saved ? parseFloat(saved) : 84;
   });
   const [themePreset, setThemePreset] = useState<string>(() => {
-    return localStorage.getItem(THEME_PRESET_KEY) === "dark-night"
+    return safeGetLocalStorageItem(THEME_PRESET_KEY) === "dark-night"
       ? "dark-night"
       : "slate-green";
   });
@@ -195,7 +192,7 @@ export default function App() {
 
   // Maritime Document Vault State
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
-    const saved = localStorage.getItem("seafarer_vault_documents");
+    const saved = safeGetLocalStorageItem("seafarer_vault_documents");
     if (!saved) return [];
 
     try {
@@ -234,19 +231,28 @@ export default function App() {
 
   const handleUpdateUsdInrRate = (rate: number) => {
     setUsdInrRate(rate);
-    localStorage.setItem(EXCH_RATE_KEY, rate.toString());
+    if (!safeSetLocalStorageItem(EXCH_RATE_KEY, rate.toString())) {
+      showToast("Exchange rate updated for this session but could not be saved.", "warning");
+    }
   };
 
   const handleSetFontScale = (scale: number) => {
     const safeScale = [90, 100, 110].includes(scale) ? scale : 100;
     setFontScale(safeScale);
-    localStorage.setItem(FONT_SCALE_KEY, safeScale.toString());
+    if (!safeSetLocalStorageItem(FONT_SCALE_KEY, safeScale.toString())) {
+      showToast("Font size updated for this session but could not be saved.", "warning");
+    }
   };
 
   const handleUpdateThemePreset = (theme: string) => {
     setThemePreset(theme);
-    localStorage.setItem(THEME_PRESET_KEY, theme);
-    showToast(`Theme updated: ${theme.replace("-", " ")}`);
+    const saved = safeSetLocalStorageItem(THEME_PRESET_KEY, theme);
+    showToast(
+      saved
+        ? `Theme updated: ${theme.replace("-", " ")}`
+        : "Theme updated for this session but could not be saved.",
+      saved ? "success" : "warning",
+    );
   };
 
   const handleConnectGoogle = (email: string, name: string) => {
@@ -555,7 +561,7 @@ export default function App() {
     });
 
     // Load active state from unified storage
-    const rawData = localStorage.getItem(STORAGE_KEY);
+    const rawData = safeGetLocalStorageItem(STORAGE_KEY);
     if (rawData) {
       try {
         const parsed = JSON.parse(rawData);
@@ -688,9 +694,14 @@ export default function App() {
     });
     setProfiles(updated);
     syncToStorage(updated, activeProfileId, sailings, sailingIdCounter);
-    localStorage.setItem("seafarer_onboarded", "true");
+    const saved = safeSetLocalStorageItem("seafarer_onboarded", "true");
     setIsOnboardingOpen(false);
-    showToast("Profile configured successfully! Welcome aboard.");
+    showToast(
+      saved
+        ? "Profile configured successfully! Welcome aboard."
+        : "Profile configured for this session, but browser storage is unavailable.",
+      saved ? "success" : "warning",
+    );
   };
 
   const handleSwitchProfile = (id: number) => {
@@ -803,8 +814,13 @@ export default function App() {
             setSailingIdCounter(activeProf.sailingIdCounter || 0);
           }
         }
-        localStorage.setItem(STORAGE_KEY, jsonStr);
-        showToast("Backup restored successfully");
+        const saved = safeSetLocalStorageItem(STORAGE_KEY, jsonStr);
+        showToast(
+          saved
+            ? "Backup restored successfully"
+            : "Backup restored in memory, but browser storage is unavailable.",
+          saved ? "success" : "warning",
+        );
       } else if (parsed.sailings && Array.isArray(parsed.sailings)) {
         // Fallback for flat-file JSON restore
         setSailings(parsed.sailings);
@@ -845,7 +861,7 @@ export default function App() {
 
   // Backup file export
   const handleExportJSON = () => {
-    const rawData = localStorage.getItem(STORAGE_KEY);
+    const rawData = safeGetLocalStorageItem(STORAGE_KEY);
     const dataStr =
       rawData ||
       JSON.stringify(
