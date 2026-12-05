@@ -16,6 +16,7 @@ import {
 
 import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
+import { isSessionExpired } from "./utils/sessionLifecycle.js";
 import { auth, db } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
@@ -124,7 +125,6 @@ const STORAGE_KEY = "seafarer_calc_data_v2";
 const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
-const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
 export default function App() {
   // Navigation State
@@ -342,12 +342,12 @@ export default function App() {
             } else if (session.status === "kicked") {
               endSession("Your session was ended by an administrator.");
               return;
+            } else if (session.status !== "online") {
+              endSession("Your session is no longer active. Sign in again.");
+              return;
             } else {
               const lastActiveMs = session.lastActive?.toMillis?.();
-              if (
-                !Number.isFinite(lastActiveMs) ||
-                Date.now() - lastActiveMs > SESSION_IDLE_TIMEOUT_MS
-              ) {
+              if (isSessionExpired(lastActiveMs)) {
                 endSession("Your session expired. Sign in again to continue.");
                 return;
               }
@@ -407,12 +407,13 @@ export default function App() {
             endSession("Your session was ended by an administrator.");
             return;
           }
+          if (session.status !== "online") {
+            endSession("Your session is no longer active. Sign in again.");
+            return;
+          }
 
           const lastActiveMs = session.lastActive?.toMillis?.();
-          if (
-            !Number.isFinite(lastActiveMs) ||
-            Date.now() - lastActiveMs > SESSION_IDLE_TIMEOUT_MS
-          ) {
+          if (isSessionExpired(lastActiveMs)) {
             endSession("Your session expired. Sign in again to continue.");
             return;
           }
