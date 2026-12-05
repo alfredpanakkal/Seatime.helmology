@@ -301,6 +301,7 @@ export default function App() {
     let unsubSession: (() => void) | undefined;
     let unsubUser: (() => void) | undefined;
     let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
+    let removeActivityListeners: (() => void) | undefined;
     let authGeneration = 0;
     let isEndingSession = false;
 
@@ -308,6 +309,8 @@ export default function App() {
       unsubSession?.();
       unsubUser?.();
       if (keepAliveInterval) clearInterval(keepAliveInterval);
+      removeActivityListeners?.();
+      removeActivityListeners = undefined;
       unsubSession = undefined;
       unsubUser = undefined;
       keepAliveInterval = undefined;
@@ -371,9 +374,14 @@ export default function App() {
             sessionRef = undefined;
           }
         } catch (error) {
-          // A stale or foreign localStorage ID is not authority. Create a new
-          // owner-bound session; Firestore Rules validate the new document.
-          console.warn("Unable to reuse stored session; creating a new one", error);
+          const code = (error as { code?: string }).code;
+          // A permission denial can indicate a deleted or foreign stored ID.
+          // Network and unexpected failures must not create duplicate sessions.
+          if (code !== "permission-denied" && code !== "not-found") {
+            console.error("Unable to verify the stored session", error);
+            endSession("Unable to verify your session. Please sign in again.");
+            return;
+          }
           localStorage.removeItem("seafarer_session_id");
           sessionRef = undefined;
         }
@@ -410,6 +418,20 @@ export default function App() {
       }
 
       const activeSessionRef = sessionRef;
+      let lastInteractionAt = Date.now();
+      const recordActivity = () => {
+        lastInteractionAt = Date.now();
+      };
+      const activityEvents = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
+      activityEvents.forEach((event) => {
+        window.addEventListener(event, recordActivity, { passive: true });
+      });
+      removeActivityListeners = () => {
+        activityEvents.forEach((event) => {
+          window.removeEventListener(event, recordActivity);
+        });
+      };
+
       unsubSession = onSnapshot(
         activeSessionRef,
         (snap) => {
@@ -441,6 +463,11 @@ export default function App() {
 
           if (!keepAliveInterval) {
             keepAliveInterval = setInterval(() => {
+              if (isSessionExpired(lastInteractionAt)) {
+                endSession("Your session expired after inactivity. Sign in again.");
+                return;
+              }
+
               updateDoc(activeSessionRef, {
                 lastActive: serverTimestamp(),
               }).catch((error) => {
