@@ -420,7 +420,15 @@ export default function App() {
       const activeSessionRef = sessionRef;
       let lastInteractionAt: number | undefined;
       const recordActivity = () => {
-        lastInteractionAt = Date.now();
+        const now = Date.now();
+        if (
+          lastInteractionAt !== undefined &&
+          isSessionExpired(lastInteractionAt, now)
+        ) {
+          endSession("Your session expired after inactivity. Sign in again.");
+          return;
+        }
+        lastInteractionAt = now;
       };
       const activityEvents = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
       activityEvents.forEach((event) => {
