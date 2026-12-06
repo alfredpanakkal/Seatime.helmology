@@ -475,28 +475,6 @@ export default function SailingLog({
             </div>
           </div>
         </div>
-
-        {/* Chai4Me Support Block */}
-        <div className="text-center mt-12 pt-6 border-t border-app">
-          <p className="text-[11px] font-semibold text-muted-app tracking-wider uppercase mb-3">
-            Enjoying the app? Support the developer
-          </p>
-          <a
-            href="https://chai4.me/alfred"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex flex-col items-center justify-center bg-surface hover:bg-recessed border border-app hover:border-amber-500/50 rounded-2xl px-6 py-2.5 transition-all group active:scale-95 shadow-sm"
-          >
-            <img
-              src="https://chai4.me/icons/wordmark.png"
-              alt="Chai4Me"
-              className="h-6 object-contain mb-1 chai4me-logo group-hover:scale-105 transition-transform"
-            />
-            <span className="text-xs font-semibold text-amber-700">
-              @alfred
-            </span>
-          </a>
-        </div>
         {/* Sea Time Transcript Modal */}
         <SeaTimeTranscriptModal
           isOpen={isTranscriptOpen}
