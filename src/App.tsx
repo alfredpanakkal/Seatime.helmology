@@ -9,6 +9,7 @@ import {
   Info,
   User,
   BookOpen,
+  Cloud,
   ChevronRight,
   MoreHorizontal,
 } from "lucide-react";
