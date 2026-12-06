@@ -16,7 +16,9 @@ import {
   Edit2,
   User,
   Plus,
-  CreditCard
+  CreditCard,
+  Globe,
+  ExternalLink
 } from "lucide-react";
 import { Profile, DocumentItem } from "../types";
 import DocumentVault from "./DocumentVault";
@@ -61,6 +63,7 @@ export default function About({
   const [activeTab, setActiveTab] = useState<"info" | "documents" | "profiles" | "admin">("info");
   const [showDebugState, setShowDebugState] = useState(false);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [showPrivacyChoices, setShowPrivacyChoices] = useState(false);
 
   useEffect(() => {
     let isActive = true;
@@ -345,6 +348,93 @@ export default function About({
                   className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 text-center select-none flex items-center justify-center gap-1.5 transition-all shadow-sm"
                 >
                   <Mail className="w-3.5 h-3.5" /> Send Feedback
+                </a>
+              </div>
+            </div>
+
+            {/* Helmology ecosystem, privacy choices, and ownership */}
+            <div className="card-surface rounded-2xl p-5 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-recessed border border-app flex items-center justify-center shrink-0">
+                    <Globe className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-app">
+                      Explore the Helmology ecosystem
+                    </h4>
+                    <p className="text-xs text-muted-app mt-1 leading-relaxed">
+                      Discover more useful web applications built by Helmology.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://helmology.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 flex items-center justify-center gap-2 transition-colors"
+                >
+                  Explore more apps
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <div className="border-t border-app pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowPrivacyChoices((visible) => !visible)}
+                  aria-expanded={showPrivacyChoices}
+                  aria-controls="privacy-choices-panel"
+                  className="w-full min-h-11 flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 text-sm font-semibold text-app">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    Your Privacy Choices
+                  </span>
+                  <ChevronRight className={`w-4 h-4 text-muted-app transition-transform ${showPrivacyChoices ? "rotate-90" : ""}`} />
+                </button>
+
+                {showPrivacyChoices && (
+                  <div
+                    id="privacy-choices-panel"
+                    className="mt-3 rounded-xl border border-app bg-recessed p-4 space-y-3"
+                  >
+                    <p className="text-xs text-muted-app leading-relaxed">
+                      Your profiles, voyages, salary and tax inputs, and document records are stored in this browser. This app does not upload those records to Firebase.
+                    </p>
+                    <p className="text-xs text-muted-app leading-relaxed">
+                      Google sign-in is optional and is used only to authenticate your account. You can use Seatime without signing in.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPrivacyChoices(false);
+                        onOpenCloudModal?.();
+                      }}
+                      disabled={!onOpenCloudModal}
+                      className="w-full sm:w-auto px-3 py-2 rounded-lg border border-app bg-surface text-app text-xs font-semibold hover:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      Manage Google sign-in
+                    </button>
+                    <p className="text-[10px] text-muted-app leading-relaxed">
+                      This app does not currently offer separate advertising or analytics consent controls.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-app pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-[11px] text-muted-app">
+                  © {new Date().getFullYear()} Helmology. All rights reserved.
+                </p>
+                <a
+                  href="https://helmology.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
+                >
+                  helmology.com
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
             </div>
