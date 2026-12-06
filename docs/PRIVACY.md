@@ -33,7 +33,7 @@ Browser localStorage is persistent browser-profile storage, not an encrypted vau
 
 ## Offline use
 
-The service worker caches the application shell and same-origin static assets after a successful online visit. Once the app and its assets have been cached, local calculations and imported records can work without a network connection. First-time loading and updates still require a connection. Firebase sign-in requires a network connection.
+The service worker caches the application shell and same-origin static assets after a successful online visit. Previously downloaded app code and local calculations/imports can work without a network connection. However, some screens are lazy-loaded; a screen's code must have been downloaded at least once before that screen is guaranteed to work offline. First-time loading and updates require a connection. Firebase sign-in requires a network connection. This is offline-capable after caching, not a guarantee of a complete first-launch offline installation.
 
 ## Privacy-by-design commitments
 
