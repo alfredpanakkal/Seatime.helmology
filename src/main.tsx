@@ -97,7 +97,7 @@ function StartupFailure({
           readOnly
           value={errorDetails}
           rows={12}
-          className="w-full rounded-lg border border border-app bg-surface p-3 font-mono text-xs leading-5 text-app"
+          className="w-full rounded-lg border border-app bg-surface p-3 font-mono text-xs leading-5 text-app"
         />
         <button
           type="button"
@@ -113,7 +113,7 @@ function StartupFailure({
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="min-h-11 rounded-xl border border border-app px-4 py-3 text-sm font-semibold text-app"
+        className="min-h-11 rounded-xl border border-app px-4 py-3 text-sm font-semibold text-app"
       >
         Reload application
       </button>
