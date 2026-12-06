@@ -108,9 +108,9 @@ export default function TaxCalculator({
   const manualTaxDue = isNriManual ? 0 : manualTaxResult.total;
   const manualNetTakeHome = currentGrossINR - manualTaxDue;
   const selectCls =
-    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-app cursor-pointer shadow-sm";
+    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-[var(--app-focus)] cursor-pointer shadow-sm";
   const inputCls =
-    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-mono tabular-nums text-app placeholder:text-muted-app outline-none focus:border-app shadow-sm";
+    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-mono tabular-nums text-app placeholder:text-muted-app outline-none focus:border-[var(--app-focus)] shadow-sm";
   const labelCls = "text-xs font-semibold text-app";
   const rowCls = "flex justify-between py-1 border-b border-app";
   const valLabelCls = "text-muted-app";
