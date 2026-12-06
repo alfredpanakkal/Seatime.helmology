@@ -168,7 +168,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
               <select
                 value={selectedFY}
                 onChange={(e) => setSelectedFY(e.target.value)}
-                className="flex-1 bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-app cursor-pointer shadow-sm"
+                className="flex-1 bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-[var(--app-focus)] cursor-pointer shadow-sm"
               >
                 {fyKeys.map((fy) => (
                   <option key={fy} value={fy}>
@@ -398,7 +398,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                       : Math.max(0, parseInt(e.target.value) || 0);
                   setProjDays(val);
                 }}
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm font-mono text-app outline-none focus:border-app shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm font-mono text-app outline-none focus:border-[var(--app-focus)] shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -410,7 +410,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                 onChange={(e) =>
                   setProjPort(e.target.value as "indian" | "foreign")
                 }
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app cursor-pointer shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-[var(--app-focus)] cursor-pointer shadow-sm"
               >
                 <option value="indian">Indian Port (CDC)</option>
                 <option value="foreign">Foreign Port (Passport)</option>
