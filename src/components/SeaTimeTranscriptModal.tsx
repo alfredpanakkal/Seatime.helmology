@@ -65,15 +65,15 @@ export default function SeaTimeTranscriptModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/80 backdrop-blur-md overflow-y-auto animate-fadeIn">
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-recessed backdrop-blur-md overflow-y-auto animate-fadeIn">
+      <div className="bg-surface border border-app w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh]">
         {/* Modal Controls Bar (Hidden during print) */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div className="p-4 bg-recessed border-b border-app flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-emerald-400" />
+            <Award className="w-5 h-5 text-[var(--app-link)]" />
             <div>
-              <h2 className="text-base font-bold text-slate-100">Official Sea Time Statement Transcript</h2>
-              <p className="text-xs text-slate-400">Generate formatted sea service transcript for DG Shipping, MCA, or Company review</p>
+              <h2 className="text-base font-bold text-app">Official Sea Time Statement Transcript</h2>
+              <p className="text-xs text-muted-app">Generate formatted sea service transcript for DG Shipping, MCA, or Company review</p>
             </div>
           </div>
 
@@ -81,7 +81,7 @@ export default function SeaTimeTranscriptModal({
             <select
               value={selectedFY}
               onChange={(e) => setSelectedFY(e.target.value)}
-              className="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-1.5 outline-none focus:border-emerald-500"
+              className="bg-surface border border-app text-xs text-app rounded-xl px-3 py-1.5 outline-none focus:border-[var(--app-focus)]"
             >
               <option value="all">All Voyages History</option>
               {availableFYs.map((fy) => (
@@ -93,7 +93,7 @@ export default function SeaTimeTranscriptModal({
 
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--app-light-accent)]0 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Print / Save PDF
@@ -101,7 +101,7 @@ export default function SeaTimeTranscriptModal({
 
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-200 rounded-lg hover:bg-slate-800 transition-all cursor-pointer"
+              className="p-1.5 text-muted-app hover:text-app rounded-lg hover:bg-recessed transition-all cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -109,44 +109,44 @@ export default function SeaTimeTranscriptModal({
         </div>
 
         {/* Printable Transcript Certificate Container */}
-        <div className="p-6 md:p-10 overflow-y-auto bg-slate-950 text-slate-100 print:bg-white print:text-black print:p-8">
+        <div className="p-6 md:p-10 overflow-y-auto bg-recessed text-app print:bg-white print:text-black print:p-8">
           {/* Document Header */}
           <div className="border-b-2 border-emerald-500 pb-6 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 print:border-black">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Anchor className="w-7 h-7 text-emerald-400 print:text-black" />
+                <Anchor className="w-7 h-7 text-[var(--app-link)] print:text-black" />
                 <span className="text-xl font-extrabold uppercase tracking-tight text-white print:text-black">
                   SEAFARER SEA TIME TRANSCRIPT
                 </span>
               </div>
-              <p className="text-xs text-slate-400 print:text-slate-600 font-medium">
+              <p className="text-xs text-muted-app print:text-muted-app font-medium">
                 Continuous Discharge Certificate (CDC) & Passport Verified Service Record
               </p>
             </div>
 
-            <div className="text-right text-xs text-slate-400 print:text-slate-700 font-mono">
+            <div className="text-right text-xs text-muted-app print:text-slate-700 font-mono">
               <div>Issued Date: {new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</div>
               <div>Scope: {selectedFY === "all" ? "Complete Sailing Career" : `Financial Year ${selectedFY}`}</div>
             </div>
           </div>
 
           {/* Seafarer Personal Particulars Box */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs print:bg-slate-100 print:border-slate-300 print:text-black">
+          <div className="bg-surface border border-app rounded-xl p-4 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs print:bg-slate-100 print:border-app print:text-black">
             <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 print:text-slate-600 block">Seafarer Name</span>
-              <span className="font-bold text-sm text-slate-100 print:text-black">{profile.name || "—"}</span>
+              <span className="text-[10px] uppercase font-bold text-muted-app print:text-muted-app block">Seafarer Name</span>
+              <span className="font-bold text-sm text-app print:text-black">{profile.name || "—"}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 print:text-slate-600 block">Rank / Capacity</span>
-              <span className="font-bold text-sm text-emerald-400 print:text-black">{profile.rank || "—"}</span>
+              <span className="text-[10px] uppercase font-bold text-muted-app print:text-muted-app block">Rank / Capacity</span>
+              <span className="font-bold text-sm text-[var(--app-link)] print:text-black">{profile.rank || "—"}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 print:text-slate-600 block">Primary Vessel</span>
-              <span className="font-semibold text-slate-200 print:text-black">{profile.vessel || "—"}</span>
+              <span className="text-[10px] uppercase font-bold text-muted-app print:text-muted-app block">Primary Vessel</span>
+              <span className="font-semibold text-app print:text-black">{profile.vessel || "—"}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 print:text-slate-600 block">Total Qualifying Sea Days</span>
-              <span className="font-black text-sm text-emerald-400 print:text-emerald-700">{totalSeaDays} Days</span>
+              <span className="text-[10px] uppercase font-bold text-muted-app print:text-muted-app block">Total Qualifying Sea Days</span>
+              <span className="font-black text-sm text-[var(--app-link)] print:text-[var(--app-link)]">{totalSeaDays} Days</span>
             </div>
           </div>
 
@@ -154,7 +154,7 @@ export default function SeaTimeTranscriptModal({
           <div className="mb-6 overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="bg-slate-900 text-slate-300 border-b border-slate-800 print:bg-slate-200 print:text-black print:border-slate-400">
+                <tr className="bg-surface text-app border-b border-app print:bg-slate-200 print:text-black print:border-app">
                   <th className="p-2.5 font-bold">#</th>
                   <th className="p-2.5 font-bold">Vessel Name</th>
                   <th className="p-2.5 font-bold">Rank</th>
@@ -168,48 +168,48 @@ export default function SeaTimeTranscriptModal({
                 {filteredSailings.map((s, idx) => {
                   const days = s.dep && s.arr ? (selectedFY === "all" ? daysBetween(new Date(s.dep), new Date(s.arr)) : clampToFY(new Date(s.dep), new Date(s.arr), parseInt(selectedFY.split("-")[0], 10))) : 0;
                   return (
-                    <tr key={s.id} className="hover:bg-slate-900/40 print:hover:bg-transparent">
-                      <td className="p-2.5 text-slate-500 font-mono print:text-slate-700">{idx + 1}</td>
-                      <td className="p-2.5 font-bold text-slate-100 print:text-black">{s.vessel || "—"}</td>
-                      <td className="p-2.5 text-slate-300 print:text-black">{s.rank || "—"}</td>
-                      <td className="p-2.5 text-slate-300 print:text-black">{s.dep ? formatDateStr(s.dep) : "—"}</td>
-                      <td className="p-2.5 text-slate-300 print:text-black">{s.arr ? formatDateStr(s.arr) : "—"}</td>
+                    <tr key={s.id} className="hover:bg-surface print:hover:bg-transparent">
+                      <td className="p-2.5 text-muted-app font-mono print:text-slate-700">{idx + 1}</td>
+                      <td className="p-2.5 font-bold text-app print:text-black">{s.vessel || "—"}</td>
+                      <td className="p-2.5 text-app print:text-black">{s.rank || "—"}</td>
+                      <td className="p-2.5 text-app print:text-black">{s.dep ? formatDateStr(s.dep) : "—"}</td>
+                      <td className="p-2.5 text-app print:text-black">{s.arr ? formatDateStr(s.arr) : "—"}</td>
                       <td className="p-2.5">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${s.portType === "indian" ? "bg-amber-500/10 text-amber-400 print:bg-transparent print:text-black" : "bg-emerald-500/10 text-emerald-400 print:bg-transparent print:text-black"}`}>
+                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${s.portType === "indian" ? "bg-amber-500/10 text-amber-400 print:bg-transparent print:text-black" : "bg-[var(--app-light-accent)] text-[var(--app-link)] print:bg-transparent print:text-black"}`}>
                           {s.portType === "indian" ? "Indian CDC" : "Foreign Passport"}
                         </span>
                       </td>
-                      <td className="p-2.5 font-bold text-right text-slate-100 print:text-black">{days} Days</td>
+                      <td className="p-2.5 font-bold text-right text-app print:text-black">{days} Days</td>
                     </tr>
                   );
                 })}
               </tbody>
               <tfoot>
-                <tr className="bg-slate-900/90 font-bold border-t-2 border-slate-700 print:bg-slate-100 print:border-black print:text-black">
-                  <td colSpan={6} className="p-3 text-right uppercase text-slate-300 print:text-black">
+                <tr className="bg-surface font-bold border-t-2 border-app print:bg-slate-100 print:border-black print:text-black">
+                  <td colSpan={6} className="p-3 text-right uppercase text-app print:text-black">
                     Total Service Days ({selectedFY === "all" ? "Career" : `FY ${selectedFY}`}):
                   </td>
-                  <td className="p-3 text-right text-sm text-emerald-400 print:text-black">{totalSeaDays} Days</td>
+                  <td className="p-3 text-right text-sm text-[var(--app-link)] print:text-black">{totalSeaDays} Days</td>
                 </tr>
               </tfoot>
             </table>
           </div>
 
           {/* Verification & Remarks */}
-          <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 print:bg-transparent print:border-slate-300 print:text-slate-800">
-            <span className="font-bold text-slate-300 print:text-black block mb-1">Certification & Declarations:</span>
+          <div className="bg-surface border border-app rounded-xl p-4 text-xs text-muted-app print:bg-transparent print:border-app print:text-slate-800">
+            <span className="font-bold text-app print:text-black block mb-1">Certification & Declarations:</span>
             <p className="leading-relaxed">{remarks}</p>
           </div>
 
           {/* Signature Line for Print */}
-          <div className="hidden print:flex justify-between items-end pt-12 mt-8 text-xs font-bold text-black border-t border-slate-300">
+          <div className="hidden print:flex justify-between items-end pt-12 mt-8 text-xs font-bold text-black border-t border-app">
             <div>
               <p>Seafarer Signature: _______________________</p>
-              <p className="text-[10px] text-slate-600 font-normal mt-1">Name: {profile.name}</p>
+              <p className="text-[10px] text-muted-app font-normal mt-1">Name: {profile.name}</p>
             </div>
             <div className="text-right">
               <p>Generated via Seafarer NRI &amp; Seatime Calculator</p>
-              <p className="text-[10px] text-slate-600 font-normal mt-1">Date: {new Date().toLocaleDateString()}</p>
+              <p className="text-[10px] text-muted-app font-normal mt-1">Date: {new Date().toLocaleDateString()}</p>
             </div>
           </div>
         </div>
