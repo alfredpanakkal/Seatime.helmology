@@ -198,7 +198,6 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem("seafarer_vault_documents", JSON.stringify(documents));
-      safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     } catch (e) {
       console.warn("Error saving documents to localStorage", e);
     }
@@ -210,14 +209,17 @@ export default function App() {
       id: Date.now(),
       profileId: activeProfileId,
     };
+    safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     setDocuments((prev) => [item, ...prev]);
   };
 
   const handleDeleteDocument = (id: number) => {
+    safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     setDocuments((prev) => prev.filter((d) => d.id !== id));
   };
 
   const handleUpdateDocument = (updatedDoc: DocumentItem) => {
+    safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     setDocuments((prev) => prev.map((d) => (d.id === updatedDoc.id ? updatedDoc : d)));
   };
 
@@ -602,6 +604,7 @@ export default function App() {
           lastUpdated: parsed.lastUpdated || new Date().toISOString(),
         };
         const saved = safeSetLocalStorageItem(STORAGE_KEY, JSON.stringify(coreData));
+        if (saved) safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, coreData.lastUpdated);
         showToast(
           saved
             ? "Backup restored on this device"
