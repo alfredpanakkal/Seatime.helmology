@@ -130,7 +130,7 @@ export default function CloudAuthModal({
           <div
             className={`p-4 rounded-2xl border flex items-start gap-3.5 transition-all ${
               cloudAccount
-                ? "bg-emerald-950/20 border-app text-[var(--app-link)]"
+                ? "bg-[var(--app-light-accent)] border-app text-[var(--app-link)]"
                 : "bg-recessed border-app text-app"
             }`}
           >
@@ -241,7 +241,7 @@ export default function CloudAuthModal({
             <div className="bg-recessed border border-app rounded-2xl p-4 space-y-3">
               <h4 className="font-bold text-xs text-app flex items-center justify-between">
                 <span>Connect Google Account</span>
-                <span className="text-[10px] text-[var(--app-link)] bg-emerald-950/60 px-2 py-0.5 rounded-full border border-app/50">
+                <span className="text-[10px] text-[var(--app-link)] bg-[var(--app-light-accent)] px-2 py-0.5 rounded-full border border-app/50">
                   Optional
                 </span>
               </h4>
@@ -249,7 +249,7 @@ export default function CloudAuthModal({
               <button
                   onClick={onImportBackup}
                   type="button"
-                  className="w-full bg-emerald-950/50 hover:bg-emerald-900/60 text-[var(--app-link)] border border-app/70 font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer text-xs"
+                  className="w-full bg-[var(--app-light-accent)] hover:bg-recessed text-[var(--app-link)] border border-app/70 font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer text-xs"
                 >
                   <Database className="w-4 h-4" />
                   Import an existing JSON backup (offline)
