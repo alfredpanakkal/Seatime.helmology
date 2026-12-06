@@ -263,7 +263,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                 </div>
                 <div className="progress-bar w-full bg-recessed h-1.5 lg:h-2 rounded-full overflow-hidden mt-2 border border-app">
                   <div
-                    className={`h-full rounded-full ${isNRI ? "bg-emerald-600" : "bg-rose-500"}`}
+                    className={`h-full rounded-full ${isNRI ? "bg-[var(--app-primary)]" : "bg-rose-500"}`}
                     style={{ width: `${pct}%` }}
                   ></div>
                 </div>
@@ -290,7 +290,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         {/* Sailing List for this FY */}
         <div className="card-surface border border-app rounded-2xl p-4 sm:p-5 mb-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span>{" "}
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span>{" "}
             Sailings in FY {selectedFY}
           </h3>
           <div className="table-responsive-container">
@@ -372,7 +372,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         {/* NRI Projection Calculator */}
         <div className="card-surface border border-app rounded-3xl p-6 mb-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> NRI
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> NRI
             Projection Calculator
           </h3>
           <p className="text-xs text-muted-app mb-4 leading-relaxed">
