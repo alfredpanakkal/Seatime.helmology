@@ -37,7 +37,7 @@ The application switches themes using the `data-theme` attribute on the root ele
 | `--app-primary-contrast` | `#10212B` | Accessible text on blue actions |
 | `--app-light-accent` | `#E8F3EC` | Soft sage surface |
 | `--app-secondary` | `#A9D3BB` | Sage secondary accent |
-| `--app-link` | `#1DA1F2` | Links |
+| `--app-link` | `#0879B9` | Text links with AA contrast |\n| `--app-focus` | `#147DBA` | Keyboard focus and control boundary |
 | `--overlay-bg` | `rgba(18, 25, 22, 0.48)` | Modal backdrop |
 
 ### Dark theme — maritime adaptation
@@ -55,7 +55,7 @@ The application switches themes using the `data-theme` attribute on the root ele
 | `--app-primary-contrast` | `#10212B` | Text on blue actions |
 | `--app-light-accent` | `#263B30` | Soft sage surface |
 | `--app-secondary` | `#A9D3BB` | Sage secondary accent |
-| `--app-link` | `#78C9F3` | Links |
+| `--app-link` | `#78C9F3` | Links |\n| `--app-focus` | `#78C9F3` | Keyboard focus and control boundary |
 | `--overlay-bg` | `rgba(3, 8, 6, 0.78)` | Modal backdrop |
 
 The blue and sage values are shared brand cues. The dark surfaces are an adaptation, not a claim that Helm.Ports currently exposes a complete dark theme. Use `--app-primary-contrast` for text placed on primary-action backgrounds; do not hardcode white text.
@@ -149,7 +149,7 @@ These radii follow the compact, restrained treatment observed in Helm.Ports; pre
 
 - Aim for WCAG 2.2 AA contrast: 4.5:1 for normal text and 3:1 for large text and meaningful UI boundaries.
 - Use `--app-primary-contrast` for text placed on primary-action backgrounds.
-- Preserve a visible 2px keyboard focus outline with a 2px offset.
+- Preserve a visible 2px keyboard focus outline with a 2px offset using `--app-focus`; keep text links on `--app-link` rather than the lighter decorative accent.
 - Provide at least 44px touch targets for primary navigation and common actions.
 - Do not communicate status through color alone.
 - Respect `prefers-reduced-motion`.
