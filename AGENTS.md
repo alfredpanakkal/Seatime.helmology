@@ -4,7 +4,7 @@ Read this file before changing code. These instructions apply to all agents and 
 
 ## Product facts
 
-- HELM.SEAFARER is a local-first NRI and seatime calculator for Indian seafarers.
+- HELM.SEATIME is a local-first NRI and seatime calculator for Indian seafarers.
 - Voyage, profile, and document records are stored in browser storage on the current device.
 - Firebase Authentication is optional. Signed-in users can manually back up and restore persisted profiles, voyages, document records and saved settings through Firestore; local storage remains primary and there is no automatic sync.
 - Tax outputs are estimates, not professional tax or legal advice.
