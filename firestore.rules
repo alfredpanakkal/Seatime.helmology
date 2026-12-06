@@ -63,11 +63,13 @@ service cloud.firestore {
           'profiles', 'activeProfileId', 'documents', 'settings', 'lastUpdated'
         ])
         && request.resource.data.data.profiles is list
+        && request.resource.data.data.profiles.size() > 0
         && request.resource.data.data.activeProfileId is int
         && request.resource.data.data.documents is list
         && request.resource.data.data.settings is map
         && request.resource.data.data.settings.fontScale in [90, 100, 110]
         && request.resource.data.data.settings.usdInrRate is number
+        && request.resource.data.data.settings.usdInrRate > 0
         && request.resource.data.data.settings.themePreset in ['dark-night', 'slate-green']
         && request.resource.data.data.lastUpdated is string
         && request.resource.data.localUpdatedAt is string
