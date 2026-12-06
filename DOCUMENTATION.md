@@ -4,7 +4,7 @@
 
 HELM.SEAFARER is a React single-page application for Indian seafarers. It combines sailing-day records, NRI financial-year tracking, career seatime summaries, and Indian income-tax estimates.
 
-The application is local-first: voyage, profile, and document records are stored in browser storage on the current device. Google sign-in is optional authentication only; it does not currently provide voyage cloud backup or cross-device synchronization.
+The application is local-first: voyage, profile, salary, tax-input, and document records are stored in browser localStorage on the current device. These records are not uploaded to Firebase by the current application code. Google sign-in is optional authentication; Firebase Authentication receives account identity, while Firestore stores authenticated session metadata (UID, email, status, login time, last-active time) and may be queried for account status. No voyage cloud backup or cross-device synchronization is implemented.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ The application is local-first: voyage, profile, and document records are stored
 - **Charts:** Chart.js
 - **Authentication:** Optional Firebase Authentication with Google sign-in
 - **Firestore:** Used for authenticated session and account-status checks; not voyage synchronization
-- **Persistence:** Browser localStorage with guarded storage helpers
+- **Persistence:** Browser localStorage with guarded storage helpers; user voyage/profile/tax records remain local
 - **Navigation:** Lightweight state-based navigation in `src/App.tsx`; no React Router
 
 ## Runtime and startup

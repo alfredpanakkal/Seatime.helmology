@@ -82,7 +82,10 @@ Run `npm run test:rules` when changing Firestore rules.
 
 ## Data and privacy
 
-- Voyage, profile, and document data is stored in browser storage on the current device.
+- Voyage, profile, salary, tax-input, and document data is stored in browser localStorage on the current device. The app does not currently upload these records to Firebase.
+- Firebase Authentication receives Google account identity information when a user signs in. The app also writes an authenticated session document to Firestore containing the Firebase UID, email, status, login timestamp, and last-activity timestamp. This is authentication/session data, not voyage data.
+- Browser localStorage is not an encrypted vault. Anyone who can use the same unlocked browser profile or access the device may be able to read the data. Browser cleanup, device loss, profile deletion, or storage failure can permanently remove local records.
+- JSON exports contain the user's records in readable form and are not encrypted by the app. Store exported files securely and do not email or share them casually.
 - Clearing browser storage can remove local records. Export JSON backups regularly and keep them secure.
 - Google sign-in authenticates an account but does not currently upload voyage records or provide cloud sync.
 - Firebase web configuration is public client configuration. Firestore Rules and Firebase Authentication enforce access; hiding a browser API key is not a security boundary.

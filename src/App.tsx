@@ -1357,6 +1357,7 @@ export default function App() {
           onConnectGoogle={handleConnectGoogle}
           onDisconnectGoogle={handleDisconnectGoogle}
           onExportJSON={handleExportJSON}
+          onImportBackup={() => setIsImportModalOpen(true)}
           totalVoyagesCount={sailings.length}
         />
       )}
