@@ -2,7 +2,7 @@
 
 <img src="public/logo.svg" alt="Helm Seafarer" width="420"/>
 
-# HELM.SEAFARER
+# Seatime.Helmology
 
 **NRI & Seatime Tracker for Indian seafarers**
 
