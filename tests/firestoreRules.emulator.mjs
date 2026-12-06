@@ -462,6 +462,72 @@ test("a suspended administrator cannot use an otherwise valid admin claim", asyn
   );
 });
 
+test("users can access only their own UID-scoped cloud backup", async () => {
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  const otherDb = authenticatedDb(OTHER_UID, OTHER_EMAIL);
+  const backup = {
+    version: 1,
+    data: {
+      profiles: [{ id: 1, name: "Owner" }],
+      activeProfileId: 1,
+      documents: [],
+      settings: { fontScale: 100, usdInrRate: 84, themePreset: "slate-green" },
+      lastUpdated: new Date().toISOString(),
+    },
+    localUpdatedAt: new Date().toISOString(),
+    lastBackupAt: serverTimestamp(),
+  };
+
+  await assertSucceeds(setDoc(doc(ownerDb, "user_backups", OWNER_UID), backup));
+  await assertSucceeds(getDoc(doc(ownerDb, "user_backups", OWNER_UID)));
+  await assertFails(getDoc(doc(otherDb, "user_backups", OWNER_UID)));
+  await assertFails(setDoc(doc(otherDb, "user_backups", OWNER_UID), backup));
+  await assertFails(setDoc(doc(ownerDb, "user_backups", OTHER_UID), backup));
+});
+
+test("phone-auth users can back up their own data without an email claim", async () => {
+  const phoneDb = testEnv.authenticatedContext("phone-owner-uid", {
+    phone_number: "+819012345678",
+  }).firestore();
+  const backup = {
+    version: 1,
+    data: {
+      profiles: [{ id: 1, name: "Phone owner" }],
+      activeProfileId: 1,
+      documents: [],
+      settings: { fontScale: 100, usdInrRate: 84, themePreset: "slate-green" },
+      lastUpdated: new Date().toISOString(),
+    },
+    localUpdatedAt: new Date().toISOString(),
+    lastBackupAt: serverTimestamp(),
+  };
+
+  await assertSucceeds(setDoc(doc(phoneDb, "user_backups", "phone-owner-uid"), backup));
+  await assertSucceeds(getDoc(doc(phoneDb, "user_backups", "phone-owner-uid")));
+});
+
+test("suspended accounts cannot access their UID-scoped cloud backup", async () => {
+  await seedDocuments([
+    ["users/" + OWNER_EMAIL, { status: "suspended", role: "user", admin: false }],
+  ]);
+  const ownerDb = authenticatedDb(OWNER_UID, OWNER_EMAIL);
+  const backup = {
+    version: 1,
+    data: {
+      profiles: [{ id: 1, name: "Owner" }],
+      activeProfileId: 1,
+      documents: [],
+      settings: { fontScale: 100, usdInrRate: 84, themePreset: "slate-green" },
+      lastUpdated: new Date().toISOString(),
+    },
+    localUpdatedAt: new Date().toISOString(),
+    lastBackupAt: serverTimestamp(),
+  };
+
+  await assertFails(getDoc(doc(ownerDb, "user_backups", OWNER_UID)));
+  await assertFails(setDoc(doc(ownerDb, "user_backups", OWNER_UID), backup));
+});
+
 test("unauthenticated requests are denied for private collections", async () => {
   const unauthenticatedDb = testEnv.unauthenticatedContext().firestore();
 
@@ -469,6 +535,7 @@ test("unauthenticated requests are denied for private collections", async () => 
     getDoc(doc(unauthenticatedDb, "user_voyages", OWNER_EMAIL)),
   );
   await assertFails(getDoc(doc(unauthenticatedDb, "users", OWNER_EMAIL)));
+  await assertFails(getDoc(doc(unauthenticatedDb, "user_backups", OWNER_UID)));
   await assertFails(
     getDoc(doc(unauthenticatedDb, "sessions", "owner-session")),
   );
@@ -477,6 +544,9 @@ test("unauthenticated requests are denied for private collections", async () => 
       voyages: [],
     }),
   );
+  await assertFails(setDoc(doc(unauthenticatedDb, "user_backups", OWNER_UID), {
+    version: 1,
+  }));
   await assertFails(
     setDoc(doc(unauthenticatedDb, "sessions", "anonymous-session"), {
       uid: OWNER_UID,

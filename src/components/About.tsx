@@ -320,7 +320,7 @@ export default function About({
                 ))}
               </div>
               <p className="mt-3 leading-relaxed text-muted-app text-xs">
-                Voyage records and calculations are stored in this browser. Google sign-in does not currently back up or sync voyage data. Exported JSON files are not encrypted; store them securely.
+                Voyage records, documents and saved settings remain stored in this browser. Signed-in users can create a manual Firestore backup; there is no automatic sync. Exported JSON files are not encrypted; store them securely.
               </p>
             </div>
 

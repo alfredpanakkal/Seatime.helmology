@@ -39,6 +39,10 @@ interface CloudAuthModalProps {
   onExportJSON: () => void;
   onImportBackup: () => void;
   onContinueOffline: () => void;
+  onBackupToCloud: () => void;
+  onRestoreFromCloud: () => void;
+  isCloudSaveBusy: boolean;
+  lastBackupAt: string | null;
   totalVoyagesCount: number;
 }
 
@@ -76,6 +80,10 @@ export default function CloudAuthModal({
   onExportJSON,
   onImportBackup,
   onContinueOffline,
+  onBackupToCloud,
+  onRestoreFromCloud,
+  isCloudSaveBusy,
+  lastBackupAt,
   totalVoyagesCount,
 }: CloudAuthModalProps) {
   const [screen, setScreen] = useState<Screen>("choice");
@@ -211,7 +219,7 @@ export default function CloudAuthModal({
                 {screen === "choice" ? "Welcome to Helm.seatime" : screen === "offline" ? "Offline mode" : screen === "online" ? "Online sign-in" : screen === "email" ? "Email & password" : "Phone verification"}
               </h2>
               <p className="text-[11px] text-muted-app">
-                {screen === "choice" ? "Choose how you want to use the app" : "Your voyage and tax records stay on this device"}
+                {screen === "choice" ? "Choose how you want to use the app" : "Your records stay local unless you choose a manual cloud backup"}
               </p>
             </div>
           </div>
@@ -280,7 +288,7 @@ export default function CloudAuthModal({
           {screen === "online" && (
             <>
               <p className="text-xs leading-relaxed text-muted-app">
-                Firebase is used only to authenticate your identity. Signing in does not sync or upload your app records.
+                Firebase authenticates your account and stores optional manual backups. Your local data remains primary; nothing syncs automatically.
               </p>
               <div className={panelClass + " space-y-2"}>
                 <div className="grid grid-cols-[1fr_auto] gap-3 border-b border-app pb-2 text-[10px] font-bold uppercase tracking-wider text-muted-app">
@@ -301,11 +309,28 @@ export default function CloudAuthModal({
                 ))}
               </div>
               {cloudAccount && (
-                <div className={panelClass}>
-                  <p className="text-xs font-semibold">{cloudAccount.name}</p>
-                  <p className="text-xs text-muted-app">{cloudAccount.email}</p>
-                  <button onClick={onDisconnectGoogle} className="mt-3 text-xs font-semibold text-[var(--app-link)]">Sign out</button>
-                </div>
+                <>
+                  <div className={panelClass}>
+                    <p className="text-xs font-semibold">Signed in as {cloudAccount.name}</p>
+                    <p className="text-xs text-muted-app">{cloudAccount.email}</p>
+                    <button onClick={onDisconnectGoogle} className="mt-3 text-xs font-semibold text-[var(--app-link)]">Sign out</button>
+                  </div>
+                  <div className={panelClass + " space-y-3"}>
+                    <div>
+                      <p className="text-xs font-semibold">Cloud backup</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-app">Manual backup only. Local storage remains the primary copy.</p>
+                      {lastBackupAt && <p className="mt-2 text-[11px] text-muted-app">Last successful backup: {new Date(lastBackupAt).toLocaleString()}</p>}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button onClick={onBackupToCloud} disabled={isCloudSaveBusy} className={primaryButtonClass}>
+                        {isCloudSaveBusy ? "Please wait…" : "Backup now"}
+                      </button>
+                      <button onClick={onRestoreFromCloud} disabled={isCloudSaveBusy} className={buttonClass}>
+                        {isCloudSaveBusy ? "Please wait…" : "Restore from cloud"}
+                      </button>
+                    </div>
+                  </div>
+                </>
               )}
             </>
           )}

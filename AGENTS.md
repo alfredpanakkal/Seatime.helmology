@@ -6,7 +6,7 @@ Read this file before changing code. These instructions apply to all agents and 
 
 - HELM.SEAFARER is a local-first NRI and seatime calculator for Indian seafarers.
 - Voyage, profile, and document records are stored in browser storage on the current device.
-- Google sign-in is optional authentication. It does not currently provide voyage cloud backup or cross-device sync.
+- Firebase Authentication is optional. Signed-in users can manually back up and restore persisted profiles, voyages, document records and saved settings through Firestore; local storage remains primary and there is no automatic sync.
 - Tax outputs are estimates, not professional tax or legal advice.
 
 ## Required workflow
