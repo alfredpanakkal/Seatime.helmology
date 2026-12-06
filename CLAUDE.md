@@ -10,7 +10,7 @@ Engineering requirements:
 - Preserve localStorage keys and serialized data shapes.
 - Keep guest/local calculator functionality independent of optional Firebase sign-in.
 - Never expose service-account credentials in browser code or `VITE_*` variables.
-- Google authentication is distinct from voyage cloud sync; sync is not currently implemented.
+- Firebase Authentication is distinct from data storage. Only explicit manual Firestore backup/restore is implemented; local storage remains primary and automatic sync is excluded.
 - Do not change production settings, deploy, or merge unless explicitly asked.
 
 Verification:
