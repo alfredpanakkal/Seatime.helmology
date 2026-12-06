@@ -90,6 +90,13 @@ export default function CloudAuthModal({
   const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
+    if (screen !== "phone") {
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
+    }
+  }, [screen]);
+
+  useEffect(() => {
     if (!isOpen) {
       recaptchaRef.current?.clear();
       recaptchaRef.current = null;
