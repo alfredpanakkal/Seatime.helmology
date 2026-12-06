@@ -5,36 +5,48 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* Single visual identity with contrast-safe light and dark modes. */
+/*
+ * Helm.Ports visual foundation adapted for Seatime.
+ * Light mode follows the Ports palette; dark mode preserves its blue/sage
+ * identity with maritime-appropriate contrast.
+ */
 :root,
 [data-theme="slate-green"] {
   color-scheme: light;
-  --app-bg: #F7F9F8;
+  --app-bg: #FAFAF7;
   --app-surface: #FFFFFF;
-  --app-recessed: #F3F6F4;
-  --app-border: #E7ECE9;
-  --app-text: #172033;
-  --app-muted: #667085;
-  --app-primary: #1F7A3B;
-  --app-primary-hover: #17632F;
-  --app-primary-contrast: #FFFFFF;
-  --app-light-accent: #EAF7EE;
-  --overlay-bg: rgba(15, 20, 30, 0.45);
+  --app-recessed: #F3F5F1;
+  --app-border: #E1E1DE;
+  --app-text: #1D211E;
+  --app-muted: #5D665F;
+  --app-primary: #1DA1F2;
+  --app-primary-hover: #1688CC;
+  --app-primary-contrast: #10212B;
+  --app-light-accent: #E8F3EC;
+  --app-secondary: #A9D3BB;
+  --app-link: #1DA1F2;
+  --overlay-bg: rgba(18, 25, 22, 0.48);
+  --app-card-radius: 12px;
+  --app-control-radius: 10px;
 }
 
 [data-theme="dark-night"] {
   color-scheme: dark;
-  --app-bg: #0F172A;
-  --app-surface: #1E293B;
-  --app-recessed: #0A0F1D;
-  --app-border: #334155;
-  --app-text: #F8FAFC;
-  --app-muted: #94A3B8;
-  --app-primary: #22C55E;
-  --app-primary-hover: #4ADE80;
-  --app-primary-contrast: #0F172A;
-  --app-light-accent: #14532D;
-  --overlay-bg: rgba(2, 6, 23, 0.75);
+  --app-bg: #101715;
+  --app-surface: #18211D;
+  --app-recessed: #202B25;
+  --app-border: #34433B;
+  --app-text: #F2F5F3;
+  --app-muted: #A5B2AA;
+  --app-primary: #55B8EE;
+  --app-primary-hover: #78C9F3;
+  --app-primary-contrast: #10212B;
+  --app-light-accent: #263B30;
+  --app-secondary: #A9D3BB;
+  --app-link: #78C9F3;
+  --overlay-bg: rgba(3, 8, 6, 0.78);
+  --app-card-radius: 12px;
+  --app-control-radius: 10px;
 }
 
 /* The interface uses one sans-serif family throughout. */
@@ -71,7 +83,7 @@ body,
   border: 1px solid var(--app-border);
   color: var(--app-text);
   box-shadow: none;
-  border-radius: 16px;
+  border-radius: var(--app-card-radius);
 }
 
 .app-recessed,
@@ -79,7 +91,7 @@ body,
   background-color: var(--app-recessed);
   border: 1px solid var(--app-border);
   color: var(--app-text);
-  border-radius: 12px;
+  border-radius: var(--app-control-radius);
 }
 
 .bg-surface {
@@ -105,7 +117,7 @@ body,
 .btn-primary-cta {
   background-color: var(--app-primary);
   color: var(--app-primary-contrast);
-  border-radius: 16px;
+  border-radius: var(--app-control-radius);
   min-height: 44px;
   font-weight: 600;
   font-size: 0.875rem;
@@ -173,7 +185,7 @@ body,
   min-height: 44px;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-control-radius);
   background: var(--app-surface);
   color: var(--app-text);
   font-size: 0.875rem;
@@ -214,7 +226,7 @@ body,
   gap: 0.5rem;
   padding: 0.625rem 1rem;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-control-radius);
   background: var(--app-surface);
   color: var(--app-text);
   font-size: 0.875rem;
