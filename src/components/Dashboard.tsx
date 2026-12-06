@@ -205,8 +205,8 @@ export default function Dashboard({
             grid: {
               color:
                 theme === "dark"
-                  ? "rgba(148, 163, 184, 0.15)"
-                  : "rgba(15, 23, 42, 0.08)",
+                  ? themeStyles.getPropertyValue("--app-border").trim()
+                  : themeStyles.getPropertyValue("--app-border").trim(),
             },
             ticks: {
               color: chartTextColor,
