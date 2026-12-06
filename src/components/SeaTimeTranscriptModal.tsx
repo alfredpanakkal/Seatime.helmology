@@ -65,7 +65,7 @@ export default function SeaTimeTranscriptModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-recessed backdrop-blur-md overflow-y-auto animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-[var(--overlay-bg)] backdrop-blur-md overflow-y-auto animate-fadeIn">
       <div className="bg-surface border border-app w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92vh]">
         {/* Modal Controls Bar (Hidden during print) */}
         <div className="p-4 bg-recessed border-b border-app flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -93,7 +93,7 @@ export default function SeaTimeTranscriptModal({
 
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--app-light-accent)]0 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--app-light-accent)] hover:bg-[var(--app-primary)] text-app font-bold text-xs rounded-xl shadow-md  transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Print / Save PDF
@@ -111,7 +111,7 @@ export default function SeaTimeTranscriptModal({
         {/* Printable Transcript Certificate Container */}
         <div className="p-6 md:p-10 overflow-y-auto bg-recessed text-app print:bg-white print:text-black print:p-8">
           {/* Document Header */}
-          <div className="border-b-2 border-emerald-500 pb-6 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 print:border-black">
+          <div className="border-b-2 border-[var(--app-primary)] pb-6 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 print:border-black">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Anchor className="w-7 h-7 text-[var(--app-link)] print:text-black" />
