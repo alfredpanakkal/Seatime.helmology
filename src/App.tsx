@@ -259,7 +259,8 @@ export default function App() {
       await signOut(auth);
       setCloudAccount(null);
       safeRemoveLocalStorageItem("seafarer_cloud_account");
-      showToast("Disconnected Google Account", "warning");
+      safeSetLocalStorageItem(ACCESS_MODE_KEY, "offline");
+      showToast("Signed out successfully", "warning");
     } catch (error) {
       console.error("Google sign-out failed", error);
       showToast("Unable to disconnect Google account", "warning");
