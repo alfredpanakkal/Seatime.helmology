@@ -598,11 +598,15 @@ export default function App() {
             : "Backup restored in memory, but browser storage is unavailable.",
           saved ? "success" : "warning",
         );
+        safeSetLocalStorageItem(ACCESS_MODE_KEY, "offline");
+        setIsImportModalOpen(false);
       } else if (parsed.sailings && Array.isArray(parsed.sailings)) {
         setSailings(parsed.sailings);
         setSailingIdCounter(parsed.sailingIdCounter || 0);
         syncToStorage(profiles, activeProfileId, parsed.sailings, parsed.sailingIdCounter || 0);
         showToast("Backup restored successfully");
+        safeSetLocalStorageItem(ACCESS_MODE_KEY, "offline");
+        setIsImportModalOpen(false);
       } else {
         alert("Format error: Backup does not match valid JSON specifications.");
       }
