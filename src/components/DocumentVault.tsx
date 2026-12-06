@@ -204,14 +204,14 @@ export default function DocumentVault({
             placeholder="Search document name, number, authority..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-surface border border-app focus:border-app rounded-xl pl-9 pr-4 py-2 text-xs text-app outline-none transition-all placeholder:text-muted-app shadow-sm"
+            className="w-full bg-surface border border-app focus:border-[var(--app-focus)] rounded-xl pl-9 pr-4 py-2 text-xs text-app outline-none transition-all placeholder:text-muted-app shadow-sm"
           />
         </div>
 
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="bg-surface border border-app text-app text-xs rounded-xl px-3 py-2 outline-none focus:border-app transition-all shadow-sm"
+          className="bg-surface border border-app text-app text-xs rounded-xl px-3 py-2 outline-none focus:border-[var(--app-focus)] transition-all shadow-sm"
         >
           <option value="all">All Document Types</option>
           <option value="passport">Passport</option>
@@ -348,7 +348,7 @@ export default function DocumentVault({
                   placeholder="e.g. Indian Passport, Indian CDC, US C1/D Visa"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                  className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                 />
               </div>
 
@@ -360,7 +360,7 @@ export default function DocumentVault({
                   <select
                     value={docType}
                     onChange={(e) => setDocType(e.target.value as DocumentItem["docType"])}
-                    className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   >
                     <option value="passport">Passport</option>
                     <option value="cdc">CDC (Seaman's Book)</option>
@@ -380,7 +380,7 @@ export default function DocumentVault({
                     placeholder="e.g. Z1234567 / MUM18273"
                     value={docNumber}
                     onChange={(e) => setDocNumber(e.target.value)}
-                    className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   />
                 </div>
               </div>
@@ -394,7 +394,7 @@ export default function DocumentVault({
                     type="date"
                     value={issueDate}
                     onChange={(e) => setIssueDate(e.target.value)}
-                    className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   />
                 </div>
 
@@ -407,7 +407,7 @@ export default function DocumentVault({
                     required
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}
-                    className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   />
                 </div>
               </div>
@@ -421,7 +421,7 @@ export default function DocumentVault({
                   placeholder="e.g. MMD Mumbai / Embassy of USA / MCA UK"
                   value={issuingAuthority}
                   onChange={(e) => setIssuingAuthority(e.target.value)}
-                  className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                  className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                 />
               </div>
 
@@ -434,7 +434,7 @@ export default function DocumentVault({
                   placeholder="Additional details, renewal office, or reference notes..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-recessed border border-app focus:border-app rounded-xl px-3 py-2 text-xs text-app outline-none resize-none shadow-sm"
+                  className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none resize-none shadow-sm"
                 />
               </div>
 
