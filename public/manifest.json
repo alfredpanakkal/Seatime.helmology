@@ -1,6 +1,6 @@
 {
-  "name": "Seafarer NRI & Seatime Calculator",
-  "short_name": "Seafarer Calc",
+  "name": "Helm.seatime",
+  "short_name": "Helm.seatime",
   "description": "Track your NRI tax status, sailing log, seatime analytics, and tax estimates.",
   "start_url": "/",
   "display": "standalone",
