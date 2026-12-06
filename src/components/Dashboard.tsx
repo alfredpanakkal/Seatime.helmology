@@ -147,9 +147,9 @@ export default function Dashboard({
     const data = fyKeys.map((key) => fyData[key].outsideDays);
     const themeStyles = getComputedStyle(document.documentElement);
     const chartAccent =
-      themeStyles.getPropertyValue("--app-primary").trim() || "#1F7A3B";
+      themeStyles.getPropertyValue("--app-primary").trim() || "#1DA1F2";
     const chartTextColor =
-      themeStyles.getPropertyValue("--app-muted").trim() || "#667085";
+      themeStyles.getPropertyValue("--app-muted").trim() || "#5D665F";
     const bgColors = fyKeys.map(() => chartAccent);
 
     if (chartInstance.current) {
@@ -205,8 +205,8 @@ export default function Dashboard({
             grid: {
               color:
                 theme === "dark"
-                  ? "rgba(148, 163, 184, 0.15)"
-                  : "rgba(15, 23, 42, 0.08)",
+                  ? themeStyles.getPropertyValue("--app-border").trim()
+                  : themeStyles.getPropertyValue("--app-border").trim(),
             },
             ticks: {
               color: chartTextColor,

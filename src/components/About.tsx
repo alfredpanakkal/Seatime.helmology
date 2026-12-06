@@ -134,7 +134,7 @@ export default function About({
               About &amp; Settings
             </h1>
             <p className="text-sm text-muted-app flex items-center gap-1.5 flex-wrap">
-              Built with <Anchor className="w-4 h-4 text-emerald-600 inline" />{" "}
+              Built with <Anchor className="w-4 h-4 text-[var(--app-link)] inline" />{" "}
               for seafarers &bull; System Controls
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function About({
               onClick={() => setActiveTab("info")}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "info"
-                  ? "bg-emerald-700 text-white shadow-sm"
+                  ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                   : "text-muted-app hover:text-app"
               }`}
             >
@@ -155,7 +155,7 @@ export default function About({
               onClick={() => setActiveTab("documents")}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "documents"
-                  ? "bg-emerald-700 text-white shadow-sm"
+                  ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                   : "text-muted-app hover:text-app"
               }`}
             >
@@ -166,7 +166,7 @@ export default function About({
               onClick={() => setActiveTab("profiles")}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "profiles"
-                  ? "bg-emerald-700 text-white shadow-sm"
+                  ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                   : "text-muted-app hover:text-app"
               }`}
             >
@@ -178,7 +178,7 @@ export default function About({
                 onClick={() => setActiveTab("admin")}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === "admin"
-                    ? "bg-emerald-700 text-white shadow-sm"
+                    ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                     : "text-muted-app hover:text-app"
                 }`}
               >
@@ -195,17 +195,17 @@ export default function About({
             {/* Data & Account */}
             <div className="card-surface rounded-2xl p-5 shadow-sm">
               <h2 className="text-base font-bold text-app mb-4 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>{" "}
+                <span className="w-1.5 h-4 bg-[var(--app-primary)] rounded-sm"></span>{" "}
                 Data &amp; Account
               </h2>
               <div className="flex flex-col gap-3">
                 <button
                   onClick={onOpenCloudModal}
-                  className="w-full flex items-center justify-between px-4 py-3 bg-recessed border border-app hover:border-emerald-500 rounded-xl transition-all cursor-pointer"
+                  className="w-full flex items-center justify-between px-4 py-3 bg-recessed border border-app hover:border-[var(--app-focus)] rounded-xl transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     <Cloud
-                      className={`w-5 h-5 ${cloudAccount ? "text-emerald-700" : "text-muted-app"}`}
+                      className={`w-5 h-5 ${cloudAccount ? "text-[var(--app-link)]" : "text-muted-app"}`}
                     />
                     <div className="text-left">
                       <div className="text-sm font-bold text-app">
@@ -219,7 +219,7 @@ export default function About({
                     </div>
                   </div>
                   <div
-                    className={`px-2 py-1 rounded-md text-[10px] font-bold ${cloudAccount ? "bg-emerald-100 text-emerald-800 border border-emerald-200" : "bg-surface text-muted-app border border-app"}`}
+                    className={`px-2 py-1 rounded-md text-[10px] font-bold ${cloudAccount ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app" : "bg-surface text-muted-app border border-app"}`}
                   >
                     {cloudAccount ? "Connected" : "Connect"}
                   </div>
@@ -227,7 +227,7 @@ export default function About({
 
                 <button
                   onClick={onExportBackup}
-                  className="w-full flex items-center gap-3 px-4 py-3 bg-recessed border border-app hover:border-emerald-500 rounded-xl transition-all cursor-pointer"
+                  className="w-full flex items-center gap-3 px-4 py-3 bg-recessed border border-app hover:border-[var(--app-focus)] rounded-xl transition-all cursor-pointer"
                 >
                   <Download className="w-5 h-5 text-muted-app" />
                   <div className="text-left">
@@ -245,7 +245,7 @@ export default function About({
             {/* Appearance & Design System Settings */}
             <div className="card-surface rounded-2xl p-5 shadow-sm space-y-4">
               <h2 className="text-base font-bold text-app flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>{" "}
+                <span className="w-1.5 h-4 bg-[var(--app-primary)] rounded-sm"></span>{" "}
                 Design System &amp; Appearance
               </h2>
 
@@ -267,7 +267,7 @@ export default function About({
                       onClick={() => onUpdateThemePreset(theme.id)}
                       className={`px-3 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
                         themePreset === theme.id
-                          ? "bg-surface border-emerald-600 text-app"
+                          ? "bg-surface border-app text-app"
                           : "bg-surface border-app text-muted-app hover:text-app"
                       }`}
                     >
@@ -286,19 +286,19 @@ export default function About({
                 <div className="flex items-center gap-1 bg-surface p-1 rounded-lg border border-app">
                   <button
                     onClick={() => onUpdateFontScale(90)}
-                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale <= 90 ? "bg-emerald-700 text-white shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
+                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale <= 90 ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
                   >
                     Small
                   </button>
                   <button
                     onClick={() => onUpdateFontScale(100)}
-                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale > 90 && fontScale < 110 ? "bg-emerald-700 text-white shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
+                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale > 90 && fontScale < 110 ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
                   >
                     Normal
                   </button>
                   <button
                     onClick={() => onUpdateFontScale(110)}
-                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale >= 110 ? "bg-emerald-700 text-white shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
+                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale >= 110 ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
                   >
                     Large
                   </button>
@@ -309,7 +309,7 @@ export default function About({
             {/* Architecture & Privacy */}
             <div className="card-surface rounded-2xl p-5 shadow-sm text-xs">
               <h3 className="text-xs font-bold tracking-widest text-app uppercase flex items-center gap-2 mb-3">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />{" "}
+                <ShieldCheck className="w-4 h-4 text-[var(--app-link)]" />{" "}
                 Architecture &amp; Privacy First
               </h3>
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -345,7 +345,7 @@ export default function About({
                 </button>
                 <a
                   href="mailto:alphaprime7@protonmail.com"
-                  className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 text-center select-none flex items-center justify-center gap-1.5 transition-all shadow-sm"
+                  className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--app-primary)] text-[var(--app-primary-contrast)] hover:bg-[var(--app-primary-hover)] text-center select-none flex items-center justify-center gap-1.5 transition-all shadow-sm"
                 >
                   <Mail className="w-3.5 h-3.5" /> Send Feedback
                 </a>
@@ -357,7 +357,7 @@ export default function About({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-recessed border border-app flex items-center justify-center shrink-0">
-                    <Globe className="w-5 h-5 text-emerald-600" />
+                    <Globe className="w-5 h-5 text-[var(--app-link)]" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-app">
@@ -372,7 +372,7 @@ export default function About({
                   href="https://helmology.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 flex items-center justify-center gap-2 transition-colors"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--app-primary)] text-[var(--app-primary-contrast)] hover:bg-[var(--app-primary-hover)] flex items-center justify-center gap-2 transition-colors"
                 >
                   Explore more apps
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -388,7 +388,7 @@ export default function About({
                   className="w-full min-h-11 flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold text-app">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <ShieldCheck className="w-4 h-4 text-[var(--app-link)]" />
                     Your Privacy Choices
                   </span>
                   <ChevronRight className={`w-4 h-4 text-muted-app transition-transform ${showPrivacyChoices ? "rotate-90" : ""}`} />
@@ -412,7 +412,7 @@ export default function About({
                         onOpenCloudModal?.();
                       }}
                       disabled={!onOpenCloudModal}
-                      className="w-full sm:w-auto px-3 py-2 rounded-lg border border-app bg-surface text-app text-xs font-semibold hover:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="w-full sm:w-auto px-3 py-2 rounded-lg border border-app bg-surface text-app text-xs font-semibold hover:border-[var(--app-focus)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       Manage Google sign-in
                     </button>
@@ -431,7 +431,7 @@ export default function About({
                   href="https://helmology.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
+                  className="text-[11px] font-semibold text-[var(--app-link)] hover:text-[var(--app-link)] inline-flex items-center gap-1"
                 >
                   helmology.com
                   <ExternalLink className="w-3 h-3" />
@@ -458,12 +458,12 @@ export default function About({
             <div className="card-surface rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-base font-bold text-app flex items-center gap-2">
-                  <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>
+                  <span className="w-1.5 h-4 bg-[var(--app-primary)] rounded-sm"></span>
                   Manage Profiles
                 </h2>
                 <button
                   onClick={onAddProfile}
-                  className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition-colors cursor-pointer shadow-sm"
+                  className="flex items-center gap-1.5 bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-[var(--app-primary-contrast)] text-xs font-bold py-1.5 px-3 rounded-lg transition-colors cursor-pointer shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
                   Add Profile
@@ -476,7 +476,7 @@ export default function About({
                     key={p.id}
                     className={`flex items-center justify-between p-4 rounded-xl border ${
                       p.id === activeProfileId
-                        ? "bg-emerald-50 border-emerald-300"
+                        ? "bg-[var(--app-light-accent)] border-app"
                         : "bg-recessed border-app"
                     }`}
                   >
@@ -484,7 +484,7 @@ export default function About({
                       <div
                         className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
                           p.id === activeProfileId
-                            ? "bg-emerald-700 text-white shadow-sm"
+                            ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                             : "bg-surface text-muted-app border border-app"
                         }`}
                       >
@@ -494,7 +494,7 @@ export default function About({
                         <div className="text-sm font-bold text-app flex items-center gap-2">
                           {p.name}
                           {p.id === activeProfileId && (
-                            <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                            <span className="text-[10px] bg-[var(--app-light-accent)] text-[var(--app-link)] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
                               Active
                             </span>
                           )}
@@ -517,7 +517,7 @@ export default function About({
                       {onEditProfile && (
                         <button
                           onClick={() => onEditProfile(p.id)}
-                          className="p-2 bg-surface border border-app hover:bg-recessed text-app hover:text-emerald-700 rounded-lg transition-colors cursor-pointer"
+                          className="p-2 bg-surface border border-app hover:bg-recessed text-app hover:text-[var(--app-link)] rounded-lg transition-colors cursor-pointer"
                           title="Edit Profile"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -537,19 +537,19 @@ export default function About({
             {isAdminLoggedIn ? (
               <div className="space-y-6">
                 {/* Admin Status Header */}
-                <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 flex items-center justify-between">
+                <div className="bg-[var(--app-light-accent)] border border-app rounded-2xl p-5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--app-light-accent)] text-[var(--app-link)] flex items-center justify-center font-bold">
                       <Terminal className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-emerald-300 flex items-center gap-2">
+                      <div className="text-sm font-bold text-[var(--app-link)] flex items-center gap-2">
                         <span>Admin Session Active</span>
-                        <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app px-2 py-0.5 rounded-full font-mono">
                           {cloudAccount?.email || "Verified administrator"}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-muted-app">
                         System diagnostics and inspection unlocked
                       </div>
                     </div>
@@ -557,26 +557,26 @@ export default function About({
                 </div>
 
                 {/* Diagnostics & Overrides */}
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-                  <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                    <Database className="w-4 h-4 text-emerald-400" /> System
+                <div className="bg-surface border border-app rounded-2xl p-5 shadow-lg space-y-4">
+                  <h3 className="text-sm font-bold text-app flex items-center gap-2">
+                    <Database className="w-4 h-4 text-[var(--app-link)]" /> System
                     Storage Diagnostics
                   </h3>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-850">
-                      <div className="text-[10px] text-slate-500 font-bold uppercase">
+                    <div className="bg-recessed p-3 rounded-xl border border-app">
+                      <div className="text-[10px] text-muted-app font-bold uppercase">
                         Storage Footprint
                       </div>
-                      <div className="text-base font-bold text-slate-200 font-mono mt-0.5">
+                      <div className="text-base font-bold text-app font-mono mt-0.5">
                         {getStorageSize()}
                       </div>
                     </div>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-850 col-span-2 sm:col-span-1">
-                      <div className="text-[10px] text-slate-500 font-bold uppercase">
+                    <div className="bg-recessed p-3 rounded-xl border border-app col-span-2 sm:col-span-1">
+                      <div className="text-[10px] text-muted-app font-bold uppercase">
                         Google Account
                       </div>
-                      <div className="text-xs font-bold text-slate-300 truncate mt-1">
+                      <div className="text-xs font-bold text-app truncate mt-1">
                         {cloudAccount?.email || "Not connected"}
                       </div>
                     </div>
@@ -586,19 +586,19 @@ export default function About({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <button
                       onClick={() => setShowDebugState(!showDebugState)}
-                      className="p-3.5 bg-slate-950 hover:bg-slate-850 border border-slate-850 hover:border-slate-700 rounded-xl text-left transition-all cursor-pointer flex items-center justify-between"
+                      className="p-3.5 bg-recessed hover:bg-recessed border border-app hover:border-app rounded-xl text-left transition-all cursor-pointer flex items-center justify-between"
                     >
                       <div>
-                        <div className="text-xs font-bold text-slate-200 flex items-center gap-2">
+                        <div className="text-xs font-bold text-app flex items-center gap-2">
                           <Terminal className="w-3.5 h-3.5 text-amber-400" />{" "}
                           Toggle JSON Inspector
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-muted-app mt-0.5">
                           Inspect raw localStorage payload in JSON format
                         </p>
                       </div>
                       <ChevronRight
-                        className={`w-4 h-4 text-slate-500 transition-transform ${showDebugState ? "rotate-90" : ""}`}
+                        className={`w-4 h-4 text-muted-app transition-transform ${showDebugState ? "rotate-90" : ""}`}
                       />
                     </button>
 
@@ -607,8 +607,8 @@ export default function About({
 
                   {/* Debug Console Display */}
                   {showDebugState && (
-                    <div className="mt-4 p-4 bg-slate-950 rounded-xl border border-slate-850">
-                      <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-850">
+                    <div className="mt-4 p-4 bg-recessed rounded-xl border border-app">
+                      <div className="flex items-center justify-between mb-2 pb-2 border-b border-app">
                         <span className="text-[11px] font-mono text-amber-400 font-bold flex items-center gap-1.5">
                           <Terminal className="w-3.5 h-3.5" /> localStorage Key:
                           seafarer_calc_data_v2
@@ -617,12 +617,12 @@ export default function About({
                           onClick={() =>
                             navigator.clipboard.writeText(getRawData())
                           }
-                          className="text-[10px] text-slate-400 hover:text-white bg-slate-900 px-2.5 py-1 rounded border border-slate-800 cursor-pointer"
+                          className="text-[10px] text-muted-app hover:text-app bg-surface px-2.5 py-1 rounded border border-app cursor-pointer"
                         >
                           Copy Raw JSON
                         </button>
                       </div>
-                      <pre className="text-[10px] font-mono text-slate-300 overflow-x-auto max-h-60 p-3 bg-slate-900/80 rounded-lg">
+                      <pre className="text-[10px] font-mono text-app overflow-x-auto max-h-60 p-3 bg-surface rounded-lg">
                         {getRawData()}
                       </pre>
                     </div>
@@ -631,18 +631,18 @@ export default function About({
               </div>
             ) : (
               /* Shown until a Firebase administrator claim is verified */
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto my-6 shadow-xl">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="bg-surface border border-app rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto my-6 shadow-xl">
+                <div className="w-16 h-16 rounded-2xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center mx-auto">
                   <ShieldAlert className="w-8 h-8" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-100">
+                  <h3 className="text-lg font-bold text-app">
                     Access Restricted
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs text-muted-app mt-1 leading-relaxed">
                     The Administration tab contains local storage diagnostics and a
                     raw data inspector. Access is restricted to{" "}
-                    <code className="text-emerald-400 font-mono bg-slate-950 px-1.5 py-0.5 rounded">
+                    <code className="text-[var(--app-link)] font-mono bg-recessed px-1.5 py-0.5 rounded">
                       administrators
                     </code>
                     .
@@ -651,7 +651,7 @@ export default function About({
                 <div className="pt-2">
                   <button
                     onClick={onOpenCloudModal}
-                    className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
+                    className="w-full bg-recessed hover:bg-recessed text-app font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
                   >
                     <Cloud className="w-4 h-4 text-amber-400" />
                     <span>Sign in with Google</span>

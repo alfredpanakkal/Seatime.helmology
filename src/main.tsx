@@ -83,9 +83,9 @@ function StartupFailure({
   };
 
   return (
-    <main role="alert" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-100 px-5 py-8 text-center text-slate-900">
+    <main role="alert" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--app-bg)] px-5 py-8 text-center text-app">
       <h1 className="text-lg font-semibold">HELM.SEAFARER could not start</h1>
-      <p className="max-w-md text-sm text-slate-600">
+      <p className="max-w-md text-sm text-muted-app">
         The application encountered an error while loading. Your device-stored
         voyage data has not been cleared. The technical details are shown below.
       </p>
@@ -97,23 +97,23 @@ function StartupFailure({
           readOnly
           value={errorDetails}
           rows={12}
-          className="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs leading-5 text-slate-900"
+          className="w-full rounded-lg border border-app bg-surface p-3 font-mono text-xs leading-5 text-app"
         />
         <button
           type="button"
           onClick={copyDiagnostics}
-          className="mt-2 min-h-11 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white"
+          className="mt-2 min-h-11 w-full rounded-xl bg-[var(--app-primary)] px-4 py-3 text-sm font-semibold text-[var(--app-primary-contrast)]"
         >
           Copy error details
         </button>
-        <p className="mt-2 text-xs text-slate-600">
+        <p className="mt-2 text-xs text-muted-app">
           If copying does not work, long-press the error text above and select it.
         </p>
       </section>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="min-h-11 rounded-xl border border-slate-400 px-4 py-3 text-sm font-semibold text-slate-900"
+        className="min-h-11 rounded-xl border border-app px-4 py-3 text-sm font-semibold text-app"
       >
         Reload application
       </button>

@@ -138,7 +138,7 @@ export default function FyOverview({
                       {outside}d / {daysToMD(outside)}
                     </span>
                     {isNRI ? (
-                      <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full px-2.5 py-0.5">
+                      <span className="text-[11px] font-bold bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app rounded-full px-2.5 py-0.5">
                         ✓ NRI
                       </span>
                     ) : (
@@ -169,7 +169,7 @@ export default function FyOverview({
                 >
                   <div className="flex items-center gap-4 mb-4">
                     <span
-                      className={`text-4xl font-bold font-mono leading-none ${isNRI ? "text-emerald-700" : "text-amber-700"}`}
+                      className={`text-4xl font-bold font-mono leading-none ${isNRI ? "text-[var(--app-link)]" : "text-amber-700"}`}
                     >
                       {outside}
                     </span>
@@ -178,7 +178,7 @@ export default function FyOverview({
                         Days Outside India
                       </div>
                       <div
-                        className={`text-xs font-semibold mt-0.5 ${isNRI ? "text-emerald-700" : "text-amber-700"}`}
+                        className={`text-xs font-semibold mt-0.5 ${isNRI ? "text-[var(--app-link)]" : "text-amber-700"}`}
                       >
                         {isNRI
                           ? `+${outside - threshold} days surplus`
@@ -189,7 +189,7 @@ export default function FyOverview({
 
                   <div className="progress-bar w-full bg-recessed h-1.5 rounded-full overflow-hidden mb-6 border border-app">
                     <div
-                      className={`h-full rounded-full ${isNRI ? "bg-emerald-600" : "bg-rose-500"}`}
+                      className={`h-full rounded-full ${isNRI ? "bg-[var(--app-primary)]" : "bg-rose-500"}`}
                       style={{ width: `${pct}%` }}
                     ></div>
                   </div>
@@ -312,7 +312,7 @@ export default function FyOverview({
                               : "Estimated Resident Tax (Resident Status)"}
                           </div>
                           <div className="text-base md:text-lg font-bold font-mono text-app flex items-center gap-2 flex-wrap">
-                            <span className="text-emerald-700">
+                            <span className="text-[var(--app-link)]">
                               ${Math.round(totalUSD).toLocaleString("en-IN")}
                             </span>
                             <span className="text-xs text-muted-app font-normal">
@@ -341,7 +341,7 @@ export default function FyOverview({
                               <div className="text-[10px] text-muted-app font-bold uppercase tracking-wider mb-0.5">
                                 Net Take-Home
                               </div>
-                              <div className="text-sm font-bold font-mono text-emerald-800">
+                              <div className="text-sm font-bold font-mono text-[var(--app-link)]">
                                 ₹{netIncome.toLocaleString("en-IN")}
                               </div>
                             </div>

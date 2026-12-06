@@ -142,9 +142,9 @@ export default function DocumentVault({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-5 bg-emerald-600 rounded-sm"></span>
+            <span className="w-2 h-5 bg-[var(--app-primary)] rounded-sm"></span>
             <h2 className="text-xl font-bold text-app flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-emerald-600" />
+              <CreditCard className="w-5 h-5 text-[var(--app-link)]" />
               CDC &amp; Passport Document Vault
             </h2>
           </div>
@@ -155,7 +155,7 @@ export default function DocumentVault({
 
         <button
           onClick={openAddModal}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+          className="flex items-center justify-center gap-2 px-4 py-2 bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-[var(--app-primary-contrast)] font-bold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Add Document
@@ -165,7 +165,7 @@ export default function DocumentVault({
       {/* Summary KPI Badges */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         <div className="bg-recessed border border-app rounded-xl p-3 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[var(--app-light-accent)] text-[var(--app-link)] flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -204,14 +204,14 @@ export default function DocumentVault({
             placeholder="Search document name, number, authority..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-surface border border-app focus:border-emerald-600 rounded-xl pl-9 pr-4 py-2 text-xs text-app outline-none transition-all placeholder:text-muted-app shadow-sm"
+            className="w-full bg-surface border border-app focus:border-[var(--app-focus)] rounded-xl pl-9 pr-4 py-2 text-xs text-app outline-none transition-all placeholder:text-muted-app shadow-sm"
           />
         </div>
 
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="bg-surface border border-app text-app text-xs rounded-xl px-3 py-2 outline-none focus:border-emerald-600 transition-all shadow-sm"
+          className="bg-surface border border-app text-app text-xs rounded-xl px-3 py-2 outline-none focus:border-[var(--app-focus)] transition-all shadow-sm"
         >
           <option value="all">All Document Types</option>
           <option value="passport">Passport</option>
@@ -244,14 +244,14 @@ export default function DocumentVault({
                     ? "border-rose-300 bg-rose-50/30"
                     : statusInfo.status === "expiring"
                     ? "border-amber-300 bg-amber-50/30"
-                    : "border-app hover:border-emerald-500"
+                    : "border-app hover:border-[var(--app-focus)]"
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-recessed text-emerald-800 border border-app">
+                        <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-recessed text-[var(--app-link)] border border-app">
                           {doc.docType}
                         </span>
                         <h3 className="text-sm font-bold text-app">{doc.name}</h3>
@@ -267,7 +267,7 @@ export default function DocumentVault({
                           ? "bg-rose-100 border-rose-200 text-rose-800"
                           : statusInfo.status === "expiring"
                           ? "bg-amber-100 border-amber-200 text-amber-900"
-                          : "bg-emerald-100 border-emerald-200 text-emerald-800"
+                          : "bg-[var(--app-light-accent)] border-app text-[var(--app-link)]"
                       }`}
                     >
                       {statusInfo.label}
@@ -322,11 +322,11 @@ export default function DocumentVault({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fadeIn">
           <div className="bg-surface border border-app w-full max-w-lg rounded-2xl p-6 shadow-xl relative">
             <div className="flex items-center justify-between pb-4 border-b border-app mb-4">
               <h3 className="text-lg font-bold text-app flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-emerald-600" />
+                <CreditCard className="w-5 h-5 text-[var(--app-link)]" />
                 {editingDoc ? "Edit Document" : "Add New Maritime Document"}
               </h3>
               <button
@@ -348,7 +348,7 @@ export default function DocumentVault({
                   placeholder="e.g. Indian Passport, Indian CDC, US C1/D Visa"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                  className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                 />
               </div>
 
@@ -360,7 +360,7 @@ export default function DocumentVault({
                   <select
                     value={docType}
                     onChange={(e) => setDocType(e.target.value as DocumentItem["docType"])}
-                    className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   >
                     <option value="passport">Passport</option>
                     <option value="cdc">CDC (Seaman's Book)</option>
@@ -380,7 +380,7 @@ export default function DocumentVault({
                     placeholder="e.g. Z1234567 / MUM18273"
                     value={docNumber}
                     onChange={(e) => setDocNumber(e.target.value)}
-                    className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   />
                 </div>
               </div>
@@ -394,7 +394,7 @@ export default function DocumentVault({
                     type="date"
                     value={issueDate}
                     onChange={(e) => setIssueDate(e.target.value)}
-                    className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   />
                 </div>
 
@@ -407,7 +407,7 @@ export default function DocumentVault({
                     required
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}
-                    className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                    className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                   />
                 </div>
               </div>
@@ -421,7 +421,7 @@ export default function DocumentVault({
                   placeholder="e.g. MMD Mumbai / Embassy of USA / MCA UK"
                   value={issuingAuthority}
                   onChange={(e) => setIssuingAuthority(e.target.value)}
-                  className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
+                  className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none shadow-sm"
                 />
               </div>
 
@@ -434,7 +434,7 @@ export default function DocumentVault({
                   placeholder="Additional details, renewal office, or reference notes..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-recessed border border-app focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-app outline-none resize-none shadow-sm"
+                  className="w-full bg-recessed border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs text-app outline-none resize-none shadow-sm"
                 />
               </div>
 
@@ -448,7 +448,7 @@ export default function DocumentVault({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
+                  className="px-5 py-2 bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-[var(--app-primary-contrast)] font-bold text-xs rounded-xl shadow-sm transition-all cursor-pointer"
                 >
                   {editingDoc ? "Save Changes" : "Save Document"}
                 </button>

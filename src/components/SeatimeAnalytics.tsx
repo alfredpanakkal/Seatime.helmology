@@ -177,7 +177,7 @@ export default function SeatimeAnalytics({
               legend: {
                 position: "bottom",
                 labels: {
-                  color: theme === "dark" ? "#8B95A5" : "#475569",
+                  color: theme === "dark" ? getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim() : getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim(),
                   font: { family: "Poppins", size: 10 },
                   boxWidth: 8,
                   padding: 10,
@@ -207,7 +207,7 @@ export default function SeatimeAnalytics({
               {
                 label: "Days on board",
                 data,
-                backgroundColor: "#059669",
+                backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--app-primary").trim() || "#1DA1F2",
                 borderRadius: 6,
                 borderSkipped: false,
                 barThickness: 16,
@@ -222,17 +222,17 @@ export default function SeatimeAnalytics({
             scales: {
               x: {
                 grid: {
-                  color: "rgba(100, 116, 139, 0.12)",
+                  color: getComputedStyle(document.documentElement).getPropertyValue("--app-border").trim(),
                 },
                 ticks: {
-                  color: "#64748B",
+                  color: getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim(),
                   font: { family: "Plus Jakarta Sans", size: 10 },
                 },
               },
               y: {
                 grid: { display: false },
                 ticks: {
-                  color: "#334155",
+                  color: getComputedStyle(document.documentElement).getPropertyValue("--app-text").trim(),
                   font: { family: "Plus Jakarta Sans", size: 11 },
                 },
               },
@@ -259,7 +259,7 @@ export default function SeatimeAnalytics({
               {
                 label: "Days in FY",
                 data: dataDays,
-                backgroundColor: "#059669",
+                backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--app-primary").trim() || "#1DA1F2",
                 borderRadius: 8,
                 borderSkipped: false,
                 barThickness: 28,
@@ -269,14 +269,14 @@ export default function SeatimeAnalytics({
                 label: "Cumulative Career Days",
                 data: dataCumul,
                 type: "line",
-                borderColor: "#0284C7",
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue("--app-link").trim() || "#0879B9",
                 backgroundColor: "rgba(2, 132, 199, 0.08)",
                 borderWidth: 2.5,
                 borderDash: [6, 4],
                 tension: 0.4,
                 fill: false,
                 pointRadius: 4.5,
-                pointBackgroundColor: "#0284C7",
+                pointBackgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--app-link").trim() || "#0879B9",
                 pointBorderColor: "#fff",
                 pointBorderWidth: 2,
                 order: 0,
@@ -291,7 +291,7 @@ export default function SeatimeAnalytics({
                 display: true,
                 position: "top",
                 labels: {
-                  color: theme === "dark" ? "#8B95A5" : "#475569",
+                  color: theme === "dark" ? getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim() : getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim(),
                   font: { family: "Poppins", size: 11 },
                   usePointStyle: true,
                   boxWidth: 8,
@@ -302,7 +302,7 @@ export default function SeatimeAnalytics({
               x: {
                 grid: { display: false },
                 ticks: {
-                  color: theme === "dark" ? "#8B95A5" : "#475569",
+                  color: theme === "dark" ? getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim() : getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim(),
                   font: { family: "Poppins", size: 11 },
                 },
               },
@@ -310,10 +310,10 @@ export default function SeatimeAnalytics({
                 beginAtZero: true,
                 grid: {
                   color:
-                    "rgba(15, 23, 42, 0.08) dark:rgba(42, dark:54, dark:85, dark:0.3)",
+                    getComputedStyle(document.documentElement).getPropertyValue("--app-border").trim(),
                 },
                 ticks: {
-                  color: theme === "dark" ? "#5A6578" : "#64748B",
+                  color: theme === "dark" ? getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim() : getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim(),
                   font: { family: "Poppins", size: 10 },
                 },
               },
@@ -345,10 +345,10 @@ export default function SeatimeAnalytics({
         {/* Bento Stat Counters */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div className="card-surface border border-app rounded-2xl p-6 text-center shadow-sm flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center mb-2">
-              <Ship className="w-5 h-5 text-emerald-700" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--app-light-accent)] flex items-center justify-center mb-2">
+              <Ship className="w-5 h-5 text-[var(--app-link)]" />
             </div>
-            <div className="text-3xl md:text-4xl font-bold text-emerald-700 font-mono tabular-nums leading-none">
+            <div className="text-3xl md:text-4xl font-bold text-[var(--app-link)] font-mono tabular-nums leading-none">
               {grandTotalDays.toLocaleString()}
             </div>
             <div className="text-xs text-muted-app font-semibold uppercase tracking-wider mt-2.5">
@@ -356,10 +356,10 @@ export default function SeatimeAnalytics({
             </div>
           </div>
           <div className="card-surface border border-app rounded-2xl p-6 text-center shadow-sm flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center mb-2">
-              <Calendar className="w-5 h-5 text-emerald-700" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--app-light-accent)] flex items-center justify-center mb-2">
+              <Calendar className="w-5 h-5 text-[var(--app-link)]" />
             </div>
-            <div className="text-3xl md:text-4xl font-bold text-emerald-700 font-mono tabular-nums leading-none">
+            <div className="text-3xl md:text-4xl font-bold text-[var(--app-link)] font-mono tabular-nums leading-none">
               {totalMonths}m
             </div>
             <div className="text-xs text-muted-app font-semibold uppercase tracking-wider mt-2.5">
@@ -367,10 +367,10 @@ export default function SeatimeAnalytics({
             </div>
           </div>
           <div className="card-surface border border-app rounded-2xl p-6 text-center shadow-sm flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center mb-2">
-              <Anchor className="w-5 h-5 text-emerald-700" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--app-light-accent)] flex items-center justify-center mb-2">
+              <Anchor className="w-5 h-5 text-[var(--app-link)]" />
             </div>
-            <div className="text-3xl md:text-4xl font-bold text-emerald-700 font-mono leading-none">
+            <div className="text-3xl md:text-4xl font-bold text-[var(--app-link)] font-mono leading-none">
               {valid.length}
             </div>
             <div className="text-xs text-muted-app font-semibold uppercase tracking-wider mt-2.5">
@@ -384,7 +384,7 @@ export default function SeatimeAnalytics({
           {/* Vessel Doughnut */}
           <div className="card-surface border border-app rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-              <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span>{" "}
+              <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span>{" "}
               Vessel Division
             </h3>
             <div className="relative w-full h-[240px] flex-1">
@@ -395,7 +395,7 @@ export default function SeatimeAnalytics({
           {/* Rank Bar */}
           <div className="card-surface border border-app rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-              <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> Rank
+              <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> Rank
               Distribution
             </h3>
             <div className="relative w-full h-[240px] flex-1">
@@ -407,7 +407,7 @@ export default function SeatimeAnalytics({
         {/* Contract Trend Chart */}
         <div className="card-surface border border-app rounded-2xl p-6 shadow-sm mb-6 flex flex-col justify-between">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> Career
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> Career
             Seatime Trend
           </h3>
           <div className="relative w-full h-[260px] md:h-[280px]">
@@ -418,7 +418,7 @@ export default function SeatimeAnalytics({
         {/* Vessel Table Overview */}
         <div className="card-surface border border-app rounded-2xl p-5 mb-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> Vessel
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> Vessel
             Breakdown
           </h3>
           <div className="overflow-x-auto">
@@ -447,7 +447,7 @@ export default function SeatimeAnalytics({
                         <td className="py-3 px-3 font-sans">{topRank}</td>
                         <td className="py-3 px-3">{vData.count}</td>
                         <td className="py-3 px-3 text-right whitespace-nowrap">
-                          <span className="inline-block bg-recessed border border-app px-2 py-0.5 rounded text-[11px] font-bold text-emerald-700 mr-2">
+                          <span className="inline-block bg-recessed border border-app px-2 py-0.5 rounded text-[11px] font-bold text-[var(--app-link)] mr-2">
                             {vData.days}d
                           </span>
                           <span className="text-xs font-sans text-muted-app">
@@ -490,7 +490,7 @@ export default function SeatimeAnalytics({
                     Math.max(1, parseFloat(e.target.value) || 1),
                   )
                 }
-                className="w-full bg-recessed border border-app rounded-xl px-3 py-2 text-sm font-bold font-mono text-app outline-none focus:border-emerald-600 shadow-sm"
+                className="w-full bg-recessed border border-app rounded-xl px-3 py-2 text-sm font-bold font-mono text-app outline-none focus:border-[var(--app-focus)] shadow-sm"
               />
               <span className="text-xs font-semibold text-muted-app font-mono">
                 INR

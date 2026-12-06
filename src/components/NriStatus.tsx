@@ -116,7 +116,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
       );
     } else {
       deadlineHtml = (
-        <div className="flex items-center gap-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 md:p-5 mt-4">
+        <div className="flex items-center gap-4 bg-[var(--app-light-accent)] border border-app rounded-2xl p-4 md:p-5 mt-4">
           <div className="text-2xl text-red-400">⛔</div>
           <div className="min-w-0">
             <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">
@@ -168,7 +168,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
               <select
                 value={selectedFY}
                 onChange={(e) => setSelectedFY(e.target.value)}
-                className="flex-1 bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-emerald-600 cursor-pointer shadow-sm"
+                className="flex-1 bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-[var(--app-focus)] cursor-pointer shadow-sm"
               >
                 {fyKeys.map((fy) => (
                   <option key={fy} value={fy}>
@@ -230,7 +230,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
               </div>
             </div>
 
-            <div className="text-xl md:text-2xl lg:text-3xl font-bold text-emerald-600 font-mono tabular-nums mb-4">
+            <div className="text-xl md:text-2xl lg:text-3xl font-bold text-[var(--app-link)] font-mono tabular-nums mb-4">
               {Math.round(pct)}%
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
           <div className="flex flex-col w-full max-w-lg lg:text-left border-t lg:border-t-0 lg:border-l border-app pt-6 lg:pt-0 lg:pl-12">
             <div className="flex justify-center lg:justify-start mb-6">
               {isNRI ? (
-                <span className="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2 lg:py-2.5 rounded-full text-xs lg:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2 lg:py-2.5 rounded-full text-xs lg:text-sm font-bold bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app shadow-sm">
                   ✓ NRI Achieved &bull; {outside - threshold} days surplus
                 </span>
               ) : outside > 0 ? (
@@ -263,7 +263,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                 </div>
                 <div className="progress-bar w-full bg-recessed h-1.5 lg:h-2 rounded-full overflow-hidden mt-2 border border-app">
                   <div
-                    className={`h-full rounded-full ${isNRI ? "bg-emerald-600" : "bg-rose-500"}`}
+                    className={`h-full rounded-full ${isNRI ? "bg-[var(--app-primary)]" : "bg-rose-500"}`}
                     style={{ width: `${pct}%` }}
                   ></div>
                 </div>
@@ -273,7 +273,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                   {isNRI ? "Surplus Days" : "Days Remaining"}
                 </div>
                 <div
-                  className={`text-2xl md:text-3xl lg:text-4xl font-bold font-mono ${isNRI ? "text-emerald-700" : "text-amber-700"}`}
+                  className={`text-2xl md:text-3xl lg:text-4xl font-bold font-mono ${isNRI ? "text-[var(--app-link)]" : "text-amber-700"}`}
                 >
                   {Math.abs(remaining)}
                 </div>
@@ -290,7 +290,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         {/* Sailing List for this FY */}
         <div className="card-surface border border-app rounded-2xl p-4 sm:p-5 mb-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span>{" "}
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span>{" "}
             Sailings in FY {selectedFY}
           </h3>
           <div className="table-responsive-container">
@@ -343,7 +343,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                         {s.rank || "—"}
                       </td>
                       <td className="py-3 px-3 text-right whitespace-nowrap">
-                        <span className="inline-block bg-recessed border border-app px-2 py-0.5 rounded text-[11px] font-bold text-emerald-700">
+                        <span className="inline-block bg-recessed border border-app px-2 py-0.5 rounded text-[11px] font-bold text-[var(--app-link)]">
                           {s.daysInFY}d
                         </span>
                       </td>
@@ -358,7 +358,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                   </td>
                   <td className="py-4 px-3 text-right">
                     <span
-                      className={`inline-block border px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${isNRI ? "bg-emerald-100 text-emerald-800 border-emerald-200" : "bg-amber-100 text-amber-900 border-amber-200"}`}
+                      className={`inline-block border px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${isNRI ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border-app" : "bg-amber-100 text-amber-900 border-amber-200"}`}
                     >
                       {outside}d
                     </span>
@@ -372,7 +372,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         {/* NRI Projection Calculator */}
         <div className="card-surface border border-app rounded-3xl p-6 mb-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> NRI
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> NRI
             Projection Calculator
           </h3>
           <p className="text-xs text-muted-app mb-4 leading-relaxed">
@@ -398,7 +398,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                       : Math.max(0, parseInt(e.target.value) || 0);
                   setProjDays(val);
                 }}
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm font-mono text-app outline-none focus:border-emerald-600 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm font-mono text-app outline-none focus:border-[var(--app-focus)] shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -410,7 +410,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                 onChange={(e) =>
                   setProjPort(e.target.value as "indian" | "foreign")
                 }
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-emerald-600 cursor-pointer shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-[var(--app-focus)] cursor-pointer shadow-sm"
               >
                 <option value="indian">Indian Port (CDC)</option>
                 <option value="foreign">Foreign Port (Passport)</option>
@@ -421,7 +421,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
           {projDays !== "" && (
             <div className="bg-recessed border border-app rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeUp">
               <div>
-                <div className="text-[32px] font-bold font-mono text-emerald-700 leading-none">
+                <div className="text-[32px] font-bold font-mono text-[var(--app-link)] leading-none">
                   {projectedTotal}
                 </div>
                 <div className="text-xs text-muted-app mt-1 font-mono">
@@ -429,7 +429,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                 </div>
               </div>
               <span
-                className={`text-xs font-bold border rounded-full px-3 py-1 self-start sm:self-center ${projectedTotal >= threshold ? "bg-emerald-100 text-emerald-800 border-emerald-200" : "bg-amber-100 text-amber-900 border-amber-200"}`}
+                className={`text-xs font-bold border rounded-full px-3 py-1 self-start sm:self-center ${projectedTotal >= threshold ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border-app" : "bg-amber-100 text-amber-900 border-amber-200"}`}
               >
                 {projectedTotal >= threshold
                   ? `✓ Projected NRI Achieved — +${projectedTotal - threshold}d surplus`
@@ -441,8 +441,8 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
 
         {/* Disclaimer / Informational block */}
         <details className="card-surface border border-app rounded-2xl p-4 text-xs text-muted-app leading-relaxed cursor-pointer group">
-          <summary className="font-bold text-app outline-none select-none list-none flex items-center gap-1.5 hover:text-emerald-700">
-            <span className="text-emerald-600 text-sm">⚠</span> Important Rules
+          <summary className="font-bold text-app outline-none select-none list-none flex items-center gap-1.5 hover:text-[var(--app-link)]">
+            <span className="text-[var(--app-link)] text-sm">⚠</span> Important Rules
             &amp; Guidelines for Seafarers (Click to expand)
           </summary>
           <ol className="list-decimal list-inside space-y-2 mt-3 pl-1">
