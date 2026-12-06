@@ -170,14 +170,14 @@ export default function SailingLog({
                 placeholder="Search vessel name or rank..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-surface border border-app focus:border-app rounded-xl pl-9 pr-3 py-1.5 text-xs text-app outline-none"
+                className="w-full bg-surface border border-app focus:border-[var(--app-focus)] rounded-xl pl-9 pr-3 py-1.5 text-xs text-app outline-none"
               />
             </div>
 
             <select
               value={portFilter}
               onChange={(e) => setPortFilter(e.target.value)}
-              className="bg-surface border border-app text-xs text-app rounded-xl px-3 py-1.5 outline-none focus:border-app"
+              className="bg-surface border border-app text-xs text-app rounded-xl px-3 py-1.5 outline-none focus:border-[var(--app-focus)]"
             >
               <option value="all">All Port Types</option>
               <option value="indian">Indian CDC</option>
@@ -406,7 +406,7 @@ export default function SailingLog({
                 value={profile.name}
                 onChange={(e) => onUpdateProfile("name", e.target.value)}
                 placeholder="Your Name"
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-[var(--app-focus)] focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -418,7 +418,7 @@ export default function SailingLog({
                 value={profile.rank}
                 onChange={(e) => onUpdateProfile("rank", e.target.value)}
                 placeholder="e.g. 3rd Officer"
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-[var(--app-focus)] focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -430,7 +430,7 @@ export default function SailingLog({
                 value={profile.vessel}
                 onChange={(e) => onUpdateProfile("vessel", e.target.value)}
                 placeholder="e.g. MV Ocean Star"
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-[var(--app-focus)] focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -441,7 +441,7 @@ export default function SailingLog({
                 type="date"
                 value={profile.dob || ""}
                 onChange={(e) => onUpdateProfile("dob", e.target.value)}
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-[var(--app-focus)] focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
