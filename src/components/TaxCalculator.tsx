@@ -301,7 +301,7 @@ export default function TaxCalculator({
                         <div className="font-bold flex items-center gap-1.5 mb-1 text-sm text-[var(--app-link)]">
                           <span>✓</span> Zero Tax &mdash; NRI Status
                         </div>
-                        <div className="text-emerald-950 text-[11px] font-medium mb-1">
+                        <div className="text-app text-[11px] font-medium mb-1">
                           Ship employment income is fully exempt under{" "}
                           <strong>Sec 10(6)(viii)</strong> of the Income Tax Act
                           for non-resident seafarers.
@@ -428,7 +428,7 @@ export default function TaxCalculator({
         {/* Manual Tax Calculator Form */}
         <div className="card-surface rounded-3xl p-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-app uppercase flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> 🧮
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> 🧮
             Manual Tax Calculator
           </h3>
           <p className="text-xs text-muted-app mb-5 leading-relaxed">
