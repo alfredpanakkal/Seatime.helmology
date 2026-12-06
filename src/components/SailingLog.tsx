@@ -392,7 +392,7 @@ export default function SailingLog({
         {/* Seafarer Profile (Sticky/Permanent Bento panel) */}
         <div className="card-surface border border-app rounded-2xl p-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span>{" "}
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span>{" "}
             Seafarer Profile
           </h3>
 
