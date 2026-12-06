@@ -219,7 +219,7 @@ export default function CloudAuthModal({
                 {screen === "choice" ? "Welcome to Helm.seatime" : screen === "offline" ? "Offline mode" : screen === "online" ? "Online sign-in" : screen === "email" ? "Email & password" : "Phone verification"}
               </h2>
               <p className="text-[11px] text-muted-app">
-                {screen === "choice" ? "Choose how you want to use the app" : "Your voyage and tax records stay on this device"}
+                {screen === "choice" ? "Choose how you want to use the app" : "Your records stay local unless you choose a manual cloud backup"}
               </p>
             </div>
           </div>
