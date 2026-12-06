@@ -35,7 +35,6 @@ import {
   getNriDays,
   fyFromDate,
   fyLabel,
-  fyEnd,
   parseDate,
   formatDateStr,
 } from "../utils/calc";
@@ -95,37 +94,13 @@ export default function Dashboard({
     }
   });
 
-  // Calculate deadline
-  let deadlineText = "—";
-  let deadlineSub = "Log voyages to see";
-  let isDeadlinePassed = false;
-
-  if (curFYData) {
-    const remaining = nriThreshold - outsideDays;
-    if (remaining > 0) {
-      const fe = fyEnd(curFYYear);
-      const lastDep = new Date(fe.getFullYear(), fe.getMonth(), fe.getDate());
-      lastDep.setDate(lastDep.getDate() - remaining + 1);
-      const daysLeft = Math.ceil(
-        (lastDep.getTime() - today.getTime()) / 86400000,
-      );
-
-      deadlineText = formatDateStr(lastDep);
-      if (daysLeft >= 0) {
-        deadlineSub = `${daysLeft} days remaining`;
-      } else {
-        deadlineSub = "Deadline passed";
-        isDeadlinePassed = true;
-      }
-    } else {
-      deadlineText = "Achieved!";
-      deadlineSub = "NRI target met";
-    }
-  }
-
   const recentVoyages = [...sailings]
     .sort((a, b) => parseDate(b.dep).getTime() - parseDate(a.dep).getTime())
     .slice(0, 5);
+
+  const latestDeparture = recentVoyages[0]?.dep
+    ? formatDateStr(parseDate(recentVoyages[0].dep))
+    : "—";
 
   // Setup Chart.js
   useEffect(() => {
@@ -389,12 +364,10 @@ export default function Dashboard({
               Latest departure
             </p>
             <p className="text-xl lg:text-2xl font-bold font-mono tabular-nums text-app mt-2">
-              {deadlineText}
+              {latestDeparture}
             </p>
-            <p
-              className={`text-xs mt-1 ${isDeadlinePassed ? "text-red-600 font-semibold" : "text-muted-app"}`}
-            >
-              {deadlineSub}
+            <p className="text-xs text-muted-app mt-1">
+              {recentVoyages.length ? "Most recently logged voyage" : "No voyages recorded"}
             </p>
           </article>
         </section>
