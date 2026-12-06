@@ -126,6 +126,7 @@ const STORAGE_KEY = "seafarer_calc_data_v2";
 const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
+const ACCESS_MODE_KEY = "seatime_access_mode";
 
 export default function App() {
   // Navigation State
@@ -244,7 +245,13 @@ export default function App() {
 
   const handleConnectGoogle = (email: string, name: string) => {
     setCloudAccount({ email, name, connectedAt: new Date().toISOString() });
-    showToast(`Google account connected: ${email}`);
+    safeSetLocalStorageItem(ACCESS_MODE_KEY, "online");
+    showToast(`Account connected: ${email}`);
+  };
+
+  const handleContinueOffline = () => {
+    safeSetLocalStorageItem(ACCESS_MODE_KEY, "offline");
+    setIsCloudModalOpen(false);
   };
 
   const handleDisconnectGoogle = async () => {
@@ -273,15 +280,16 @@ export default function App() {
     return onAuthStateChanged(
       auth,
       (user) => {
-        if (!user?.email) {
+        if (!user) {
           setCloudAccount(null);
           safeRemoveLocalStorageItem("seafarer_cloud_account");
           return;
         }
 
+        const accountIdentifier = user.email || user.phoneNumber || "Authenticated account";
         setCloudAccount({
-          email: user.email,
-          name: user.displayName || user.email.split("@")[0],
+          email: accountIdentifier,
+          name: user.displayName || user.email?.split("@")[0] || user.phoneNumber || "Seafarer",
           connectedAt: new Date().toISOString(),
         });
       },
@@ -301,7 +309,10 @@ export default function App() {
   // Modals
   const [isVoyageModalOpen, setIsVoyageModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
+  const [isCloudModalOpen, setIsCloudModalOpen] = useState(() => {
+    const savedMode = safeGetLocalStorageItem(ACCESS_MODE_KEY);
+    return savedMode !== "offline" && savedMode !== "online";
+  });
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [editingSailingId, setEditingSailingId] = useState<number | null>(null);
 
@@ -1113,7 +1124,11 @@ export default function App() {
           onConnectGoogle={handleConnectGoogle}
           onDisconnectGoogle={handleDisconnectGoogle}
           onExportJSON={handleExportJSON}
-          onImportBackup={() => setIsImportModalOpen(true)}
+          onImportBackup={() => {
+            setIsCloudModalOpen(false);
+            setIsImportModalOpen(true);
+          }}
+          onContinueOffline={handleContinueOffline}
           totalVoyagesCount={sailings.length}
         />
       )}
