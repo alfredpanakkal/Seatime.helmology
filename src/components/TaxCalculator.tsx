@@ -108,9 +108,9 @@ export default function TaxCalculator({
   const manualTaxDue = isNriManual ? 0 : manualTaxResult.total;
   const manualNetTakeHome = currentGrossINR - manualTaxDue;
   const selectCls =
-    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-emerald-600 cursor-pointer shadow-sm";
+    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-semibold text-app outline-none focus:border-app cursor-pointer shadow-sm";
   const inputCls =
-    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-mono tabular-nums text-app placeholder:text-muted-app outline-none focus:border-emerald-600 shadow-sm";
+    "bg-surface border border-app rounded-xl px-4 py-2.5 text-sm font-mono tabular-nums text-app placeholder:text-muted-app outline-none focus:border-app shadow-sm";
   const labelCls = "text-xs font-semibold text-app";
   const rowCls = "flex justify-between py-1 border-b border-app";
   const valLabelCls = "text-muted-app";
@@ -152,7 +152,7 @@ export default function TaxCalculator({
                 // Left border accent line
                 let indicatorColor = "border-l-4 border-l-blue-600"; // default Resident NIL tax
                 if (card.isNRI) {
-                  indicatorColor = "border-l-4 border-l-emerald-600";
+                  indicatorColor = "border-l-4 border-l-[var(--app-primary)]";
                 } else if (card.tax > 0) {
                   indicatorColor = "border-l-4 border-l-rose-600";
                 }
@@ -177,7 +177,7 @@ export default function TaxCalculator({
                         <span
                           className={`text-[10px] font-bold border rounded-full px-2.5 py-0.5 ${
                             card.isNRI
-                              ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                              ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border-app"
                               : "bg-amber-100 text-amber-800 border-amber-300"
                           }`}
                         >
@@ -204,7 +204,7 @@ export default function TaxCalculator({
                         <span className="text-muted-app font-medium">
                           Standard Deduction
                         </span>
-                        <span className="font-semibold text-emerald-700 font-mono">
+                        <span className="font-semibold text-[var(--app-link)] font-mono">
                           - {inrFmt(card.result.stdDeduction)}
                         </span>
                       </div>
@@ -214,7 +214,7 @@ export default function TaxCalculator({
                           <span className="text-muted-app font-medium">
                             80C / 80D Deductions
                           </span>
-                          <span className="font-semibold text-emerald-700 font-mono">
+                          <span className="font-semibold text-[var(--app-link)] font-mono">
                             - {inrFmt(150000)}
                           </span>
                         </div>
@@ -267,7 +267,7 @@ export default function TaxCalculator({
                             {card.result.taxable <=
                             getTaxConfig(parseInt(card.fy), "new")
                               .rebateLimit ? (
-                              <span className="text-emerald-700 font-sans font-medium">
+                              <span className="text-[var(--app-link)] font-sans font-medium">
                                 87A rebate: Applied &mdash; full tax relief up
                                 to rebate limit
                               </span>
@@ -297,8 +297,8 @@ export default function TaxCalculator({
 
                     {/* Informational Warning / Info Box */}
                     {card.isNRI ? (
-                      <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs leading-relaxed text-emerald-900">
-                        <div className="font-bold flex items-center gap-1.5 mb-1 text-sm text-emerald-800">
+                      <div className="bg-[var(--app-light-accent)] border border-app p-4 rounded-xl text-xs leading-relaxed text-[var(--app-link)]">
+                        <div className="font-bold flex items-center gap-1.5 mb-1 text-sm text-[var(--app-link)]">
                           <span>✓</span> Zero Tax &mdash; NRI Status
                         </div>
                         <div className="text-emerald-950 text-[11px] font-medium mb-1">
@@ -306,7 +306,7 @@ export default function TaxCalculator({
                           <strong>Sec 10(6)(viii)</strong> of the Income Tax Act
                           for non-resident seafarers.
                         </div>
-                        <div className="text-emerald-800 font-semibold font-mono text-[10px]">
+                        <div className="text-[var(--app-link)] font-semibold font-mono text-[10px]">
                           This FY: {card.outside} days outside India &ge;{" "}
                           {card.threshold} days required &rarr; NRI ✓
                         </div>
@@ -359,7 +359,7 @@ export default function TaxCalculator({
                           Tax
                         </div>
                         <div
-                          className={`font-extrabold font-mono text-sm ${card.tax > 0 ? "text-rose-600" : "text-emerald-700"}`}
+                          className={`font-extrabold font-mono text-sm ${card.tax > 0 ? "text-rose-600" : "text-[var(--app-link)]"}`}
                         >
                           {card.tax > 0 ? inrFmt(card.tax) : "NIL"}
                         </div>
@@ -373,7 +373,7 @@ export default function TaxCalculator({
                         <div className="text-[10px] text-muted-app font-bold uppercase tracking-wider mb-1">
                           Net
                         </div>
-                        <div className="font-extrabold font-mono text-emerald-700 text-sm">
+                        <div className="font-extrabold font-mono text-[var(--app-link)] text-sm">
                           {inrFmt(card.net)}
                         </div>
                       </div>
@@ -416,7 +416,7 @@ export default function TaxCalculator({
                   <div className="text-[10px] text-muted-app font-bold">
                     TOTAL NET INCOME
                   </div>
-                  <div className="font-bold font-mono text-emerald-700 text-sm mt-0.5">
+                  <div className="font-bold font-mono text-[var(--app-link)] text-sm mt-0.5">
                     {inrFmt(totalVoyageNetINR)}
                   </div>
                 </div>
@@ -571,7 +571,7 @@ export default function TaxCalculator({
           {currentGrossINR > 0 && (
             <div className="border-t border-app pt-5 mt-5 animate-fadeUp">
               {isNriManual ? (
-                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs md:text-sm font-mono leading-relaxed text-emerald-900 mb-4 flex items-center gap-3">
+                <div className="bg-[var(--app-light-accent)] border border-app p-4 rounded-xl text-xs md:text-sm font-mono leading-relaxed text-[var(--app-link)] mb-4 flex items-center gap-3">
                   <span className="text-xl">✓</span>
                   <div>
                     <strong>NRI Status: Zero Tax on foreign salary.</strong>
@@ -593,7 +593,7 @@ export default function TaxCalculator({
                     </div>
                     <div className={rowCls}>
                       <span className={valLabelCls}>Standard Deduction</span>
-                      <span className="font-bold font-mono text-emerald-700">
+                      <span className="font-bold font-mono text-[var(--app-link)]">
                         − {inrFmt(manualTaxResult.stdDeduction)}
                       </span>
                     </div>
@@ -602,7 +602,7 @@ export default function TaxCalculator({
                         <span className={valLabelCls}>
                           80C / 80D Deductions
                         </span>
-                        <span className="font-bold font-mono text-emerald-700">
+                        <span className="font-bold font-mono text-[var(--app-link)]">
                           − {inrFmt(150000)}
                         </span>
                       </div>
@@ -639,7 +639,7 @@ export default function TaxCalculator({
                         {inrFmt(manualTaxDue)}
                       </span>
                     </div>
-                    <div className="flex justify-between py-2 text-sm font-bold text-emerald-700">
+                    <div className="flex justify-between py-2 text-sm font-bold text-[var(--app-link)]">
                       <span>Net Take-Home</span>
                       <span className="font-mono">
                         {inrFmt(manualNetTakeHome)}
