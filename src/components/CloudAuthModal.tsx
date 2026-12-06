@@ -30,6 +30,7 @@ interface CloudAuthModalProps {
   onConnectGoogle: (email: string, name: string) => void;
   onDisconnectGoogle: () => void;
   onExportJSON: () => void;
+  onImportBackup: () => void;
   totalVoyagesCount: number;
 }
 
@@ -40,6 +41,7 @@ export default function CloudAuthModal({
   onConnectGoogle,
   onDisconnectGoogle,
   onExportJSON,
+  onImportBackup,
   totalVoyagesCount,
 }: CloudAuthModalProps) {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -63,9 +65,23 @@ export default function CloudAuthModal({
           user.displayName || user.email.split("@")[0],
         );
       }
-    } catch (err: any) {
-      console.warn("Firebase popup sign in error or blocked:", err);
-      setAuthError("Google sign-in failed. Check your connection and try again.");
+    } catch (err: unknown) {
+      const firebaseError = err as { code?: string; message?: string };
+      const code = firebaseError.code || "auth/unknown";
+      console.warn("Firebase popup sign in failed:", { code, message: firebaseError.message });
+      const explanations: Record<string, string> = {
+        "auth/unauthorized-domain": "This website domain is not authorized in Firebase Authentication.",
+        "auth/operation-not-allowed": "Google sign-in is not enabled in the Firebase project.",
+        "auth/popup-blocked": "The browser blocked the sign-in popup. Allow popups or try another browser.",
+        "auth/popup-closed-by-user": "The sign-in window was closed before authentication completed.",
+        "auth/cancelled-popup-request": "Another sign-in popup is already open. Close it and try again.",
+        "auth/network-request-failed": "The network request failed. Reconnect and try again.",
+        "auth/invalid-api-key": "The Firebase web API key is invalid for this deployment.",
+        "auth/unauthorized-continue-uri": "The sign-in return URL is not authorized in Firebase.",
+      };
+      setAuthError(
+        `Firebase error: ${code} — ${explanations[code] || firebaseError.message || "Google sign-in could not be completed."}`,
+      );
     } finally {
       setIsAuthenticating(false);
     }
@@ -94,7 +110,7 @@ export default function CloudAuthModal({
                 Google Account
               </h2>
               <p className="text-[11px] text-slate-400">
-                Device storage &bull; Google sign-in
+                Device storage &bull; optional Google sign-in
               </p>
             </div>
           </div>
@@ -152,8 +168,8 @@ export default function CloudAuthModal({
 
               <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
                 {cloudAccount
-                  ? `Logged in as ${cloudAccount.email}. Google sign-in is active. Voyage records remain stored on this device; cloud backup and cross-device sync are not available.`
-                  : `Your ${totalVoyagesCount} voyage entries are stored in this browser on this device.`}
+                  ? `Logged in as ${cloudAccount.email}. Google sign-in is active for authentication only. Your voyage and profile records remain on this device and are never sent to Firebase by this app.`
+                  : `Your ${totalVoyagesCount} voyage entries are stored only in this browser on this device. No voyage or tax records are uploaded to Firebase.`}
               </p>
 
               {cloudAccount && (
@@ -199,7 +215,7 @@ export default function CloudAuthModal({
                     2. Device-Only Default Privacy
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                    Voyage records are stored in this browser. Google sign-in authenticates your account but does not upload or back up voyage records.
+                    Voyage, profile, salary and tax records are stored in this browser's local storage. They are not uploaded to Firebase. Anyone with access to this browser profile may be able to access them.
                   </p>
                 </div>
               </div>
@@ -213,7 +229,7 @@ export default function CloudAuthModal({
                     3. Google Authentication
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                    Google sign-in identifies your account. Voyage records remain stored on this device; cloud backup and cross-device sync are not currently available.
+                    Google sign-in is used only to authenticate your account. Firebase Authentication receives the identity information required for sign-in. This app does not write your voyage, profile, salary, tax or document records to Firebase.
                   </p>
                 </div>
               </div>
@@ -229,6 +245,18 @@ export default function CloudAuthModal({
                   Optional
                 </span>
               </h4>
+
+              <button
+                  onClick={onImportBackup}
+                  type="button"
+                  className="w-full bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/70 font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer text-xs"
+                >
+                  <Database className="w-4 h-4" />
+                  Import an existing JSON backup (offline)
+                </button>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Prefer not to sign in? Continue as a guest and restore your data from a backup stored on your device.
+                </p>
 
               <button
                   onClick={handleQuickConnect}
@@ -288,7 +316,7 @@ export default function CloudAuthModal({
         <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Google sign-in does not upload your voyage records</span>
+            <span>Your records stay on this device. Firebase is used only when you choose Google sign-in.</span>
           </div>
 
           <button

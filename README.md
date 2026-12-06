@@ -49,9 +49,6 @@ Set these Vite variables in `.env.local` and in the Vercel project's Production,
 | `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Authentication domain |
 | `VITE_FIREBASE_PROJECT_ID` | Firebase project ID |
 | `VITE_FIREBASE_APP_ID` | Firebase web app ID |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Messaging sender ID |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Storage bucket |
-| `VITE_FIREBASE_FIRESTORE_DATABASE_ID` | Optional named database; blank uses default |
 
 The first four values are required for optional Google Authentication. Use the actual Web app configuration from one Firebase project. Never use a service-account key or Admin SDK credential.
 
@@ -82,9 +79,12 @@ Run `npm run test:rules` when changing Firestore rules.
 
 ## Data and privacy
 
-- Voyage, profile, and document data is stored in browser storage on the current device.
+- Voyage, profile, salary, tax-input, and document data is stored in browser localStorage on the current device. The app does not currently upload these records to Firebase.
+- Firebase is used only for optional Google Authentication. When a user signs in, Firebase Authentication processes the Google account identity needed to authenticate them. The app does not write user records or session metadata to Firestore.
+- Browser localStorage is not an encrypted vault. Anyone who can use the same unlocked browser profile or access the device may be able to read the data. Browser cleanup, device loss, profile deletion, or storage failure can permanently remove local records.
+- JSON exports contain the user's records in readable form and are not encrypted by the app. Store exported files securely and do not email or share them casually.
 - Clearing browser storage can remove local records. Export JSON backups regularly and keep them secure.
-- Google sign-in authenticates an account but does not currently upload voyage records or provide cloud sync.
+- Google sign-in is optional and does not upload voyage records, profiles, salary/tax inputs, documents, or app session records to Firebase.
 - Firebase web configuration is public client configuration. Firestore Rules and Firebase Authentication enforce access; hiding a browser API key is not a security boundary.
 - Do not commit credentials, private keys, personal voyage exports, or sensitive user data.
 
