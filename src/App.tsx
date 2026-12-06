@@ -23,6 +23,7 @@ import {
 } from "./utils/safeStorage.js";
 import { auth, isFirebaseConfigured } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
+import { backupToCloud, restoreFromCloud } from "./lib/cloudSave";
 
 // Core components loaded upfront
 import Dashboard from "./components/Dashboard";
@@ -127,6 +128,8 @@ const FONT_SCALE_KEY = "seafarer_font_scale";
 const EXCH_RATE_KEY = "seafarer_usd_inr_rate";
 const THEME_PRESET_KEY = "seafarer_theme_preset";
 const ACCESS_MODE_KEY = "seatime_access_mode";
+const LOCAL_UPDATED_AT_KEY = "seafarer_local_updated_at";
+const CLOUD_LAST_BACKUP_KEY = "seafarer_cloud_last_backup_at";
 
 export default function App() {
   // Navigation State
@@ -195,6 +198,7 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem("seafarer_vault_documents", JSON.stringify(documents));
+      safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     } catch (e) {
       console.warn("Error saving documents to localStorage", e);
     }
@@ -221,6 +225,8 @@ export default function App() {
     setUsdInrRate(rate);
     if (!safeSetLocalStorageItem(EXCH_RATE_KEY, rate.toString())) {
       showToast("Exchange rate updated for this session but could not be saved.", "warning");
+    } else {
+      safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     }
   };
 
@@ -229,12 +235,15 @@ export default function App() {
     setFontScale(safeScale);
     if (!safeSetLocalStorageItem(FONT_SCALE_KEY, safeScale.toString())) {
       showToast("Font size updated for this session but could not be saved.", "warning");
+    } else {
+      safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     }
   };
 
   const handleUpdateThemePreset = (theme: string) => {
     setThemePreset(theme);
     const saved = safeSetLocalStorageItem(THEME_PRESET_KEY, theme);
+    if (saved) safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     showToast(
       saved
         ? `Theme updated: ${theme.replace("-", " ")}`
@@ -365,6 +374,7 @@ export default function App() {
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState));
+      safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, rootState.lastUpdated);
     } catch (e) {
       showToast("⚠️ Storage limit exceeded. Clear old logs.", "warning");
       console.warn("QuotaLimitExceeded during sync", e);
@@ -634,26 +644,43 @@ export default function App() {
     (item) => item.id === currentPage,
   );
 
-  // Backup file export
-  const handleExportJSON = () => {
+  // Build the same persisted data shape for JSON export and cloud backup.
+  const buildLocalBackupData = () => {
     const rawData = safeGetLocalStorageItem(STORAGE_KEY);
     let savedProfiles: { profiles: Profile[]; activeProfileId: number } = { profiles, activeProfileId };
+    let storedLastUpdated: string | null = null;
     if (rawData) {
       try {
         const parsed = JSON.parse(rawData);
         if (Array.isArray(parsed.profiles)) {
           savedProfiles = { profiles: parsed.profiles, activeProfileId: parsed.activeProfileId ?? activeProfileId };
+          storedLastUpdated = typeof parsed.lastUpdated === "string" ? parsed.lastUpdated : null;
         }
       } catch {
         // Use current in-memory state if stored JSON is malformed.
       }
     }
-    const backup = {
-      ...savedProfiles,
+    const localUpdatedAt =
+      safeGetLocalStorageItem(LOCAL_UPDATED_AT_KEY) ||
+      storedLastUpdated ||
+      new Date().toISOString();
+    const serializedProfiles = savedProfiles.profiles.map((profile) =>
+      profile.id === savedProfiles.activeProfileId
+        ? { ...profile, sailings, sailingIdCounter }
+        : profile,
+    );
+    return {
+      profiles: serializedProfiles,
+      activeProfileId: savedProfiles.activeProfileId,
       documents,
-      settings: { fontScale, usdInrRate, themePreset },
-      lastUpdated: new Date().toISOString(),
+      settings: { fontScale, usdInrRate, themePreset: themePreset as "dark-night" | "slate-green" },
+      lastUpdated: localUpdatedAt,
     };
+  };
+
+  // Backup file export
+  const handleExportJSON = () => {
+    const backup = buildLocalBackupData();
     const dataStr = JSON.stringify(backup, null, 2);
     const blob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -663,6 +690,74 @@ export default function App() {
     a.click();
     URL.revokeObjectURL(url);
     showToast("📋 JSON backup downloaded successfully");
+  };
+
+  const [isCloudSaveBusy, setIsCloudSaveBusy] = useState(false);
+  const [lastCloudBackupAt, setLastCloudBackupAt] = useState<string | null>(() =>
+    safeGetLocalStorageItem(CLOUD_LAST_BACKUP_KEY),
+  );
+
+  const handleBackupToCloud = async () => {
+    setIsCloudSaveBusy(true);
+    try {
+      const data = buildLocalBackupData();
+      const localUpdatedAt = data.lastUpdated;
+      const backupAt = await backupToCloud(data, localUpdatedAt);
+      setLastCloudBackupAt(backupAt);
+      safeSetLocalStorageItem(CLOUD_LAST_BACKUP_KEY, backupAt);
+      showToast("Cloud backup completed successfully");
+    } catch (error) {
+      console.error("Cloud backup failed:", error);
+      showToast(error instanceof Error ? error.message : "Cloud backup failed. Local data is unchanged.", "warning");
+    } finally {
+      setIsCloudSaveBusy(false);
+    }
+  };
+
+  const handleRestoreFromCloud = async () => {
+    setIsCloudSaveBusy(true);
+    try {
+      const preview = await restoreFromCloud((cloud) => {
+        const local = buildLocalBackupData();
+        const localVoyageCount = local.profiles.reduce((count, profile) =>
+          count + (Array.isArray((profile as any).sailings) ? (profile as any).sailings.length : 0), 0);
+        const formatTime = (value: string) => new Date(value).toLocaleString();
+        return window.confirm(
+          "Replace local data? This replaces all profiles, voyages, documents and saved settings on this device.\\n\\n" +
+          `Local: ${local.profiles.length} profiles, ${localVoyageCount} voyages, ${local.documents.length} documents\\n` +
+          `Local last changed: ${formatTime(local.lastUpdated)}\\n\\n` +
+          `Cloud: ${cloud.profileCount} profiles, ${cloud.voyageCount} voyages, ${cloud.documentCount} documents\\n` +
+          `Last cloud backup: ${formatTime(cloud.lastBackupAt)}\\n\\n` +
+          "Continue with replacement?",
+        );
+      });
+
+      if (!preview) {
+        showToast("No cloud backup was found for this account.", "warning");
+      } else if (!preview.restored) {
+        showToast("Cloud restore cancelled. Local data was not changed.", "warning");
+      } else {
+        const activeProfile = preview.data.profiles.find(
+          (profile) => (profile as any).id === preview.data.activeProfileId,
+        ) as any;
+        setProfiles(preview.data.profiles as Profile[]);
+        setActiveProfileId(preview.data.activeProfileId);
+        setSailings(Array.isArray(activeProfile?.sailings) ? activeProfile.sailings : []);
+        setSailingIdCounter(Number(activeProfile?.sailingIdCounter) || 0);
+        setDocuments(preview.data.documents as DocumentItem[]);
+        setFontScale(preview.data.settings.fontScale);
+        setUsdInrRate(preview.data.settings.usdInrRate);
+        setThemePreset(preview.data.settings.themePreset);
+        setLastCloudBackupAt(preview.lastBackupAt);
+        safeSetLocalStorageItem(CLOUD_LAST_BACKUP_KEY, preview.lastBackupAt);
+        showToast("Cloud backup restored successfully");
+      }
+    } catch (error) {
+      console.error("Cloud restore failed:", error);
+      showToast(error instanceof Error ? error.message : "Cloud restore failed. Local data was not changed.", "warning");
+    } finally {
+      setIsCloudSaveBusy(false);
+    }
   };
 
   const handleExportCSV = () => {
@@ -1134,6 +1229,10 @@ export default function App() {
             setIsImportModalOpen(true);
           }}
           onContinueOffline={handleContinueOffline}
+          onBackupToCloud={handleBackupToCloud}
+          onRestoreFromCloud={handleRestoreFromCloud}
+          isCloudSaveBusy={isCloudSaveBusy}
+          lastBackupAt={lastCloudBackupAt}
           totalVoyagesCount={sailings.length}
         />
       )}
