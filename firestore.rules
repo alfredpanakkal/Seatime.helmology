@@ -33,6 +33,48 @@ service cloud.firestore {
         && request.auth.token.email.lower() == email.lower();
     }
 
+    // Cloud backups are isolated by Firebase UID, separate from email-keyed
+    // account profiles and legacy voyage records. Phone-auth users are supported.
+    function backupOwnerIsAllowed(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && (
+          request.auth.token.email == null
+          || !exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower()))
+          || get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.status != 'suspended'
+        );
+    }
+
+    match /user_backups/{uid} {
+      allow read: if backupOwnerIsAllowed(uid);
+      allow create, update: if backupOwnerIsAllowed(uid)
+        && request.resource.data.keys().hasOnly([
+          'version', 'data', 'localUpdatedAt', 'lastBackupAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'version', 'data', 'localUpdatedAt', 'lastBackupAt'
+        ])
+        && request.resource.data.version == 1
+        && request.resource.data.data is map
+        && request.resource.data.data.keys().hasOnly([
+          'profiles', 'activeProfileId', 'documents', 'settings', 'lastUpdated'
+        ])
+        && request.resource.data.data.keys().hasAll([
+          'profiles', 'activeProfileId', 'documents', 'settings', 'lastUpdated'
+        ])
+        && request.resource.data.data.profiles is list
+        && request.resource.data.data.activeProfileId is int
+        && request.resource.data.data.documents is list
+        && request.resource.data.data.settings is map
+        && request.resource.data.data.settings.fontScale in [90, 100, 110]
+        && request.resource.data.data.settings.usdInrRate is number
+        && request.resource.data.data.settings.themePreset in ['dark-night', 'slate-green']
+        && request.resource.data.data.lastUpdated is string
+        && request.resource.data.localUpdatedAt is string
+        && request.resource.data.lastBackupAt == request.time;
+      allow delete: if backupOwnerIsAllowed(uid);
+    }
+
     match /user_voyages/{email} {
       allow read, write: if (ownsEmail(email) && accountIsNotSuspended()) || isAdmin();
     }
