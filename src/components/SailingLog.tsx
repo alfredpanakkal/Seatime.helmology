@@ -115,8 +115,8 @@ export default function SailingLog({
           id="log-stats"
         >
           <div className="card-surface rounded-xl p-4 flex flex-col items-start gap-1 shadow-sm">
-            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center">
-              <Ship className="w-4 h-4 text-emerald-600" />
+            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center">
+              <Ship className="w-4 h-4 text-[var(--app-link)]" />
             </div>
             <div className="text-xl md:text-2xl font-extrabold text-app font-mono tabular-nums mt-1">
               {totalVoyages}
@@ -126,8 +126,8 @@ export default function SailingLog({
             </div>
           </div>
           <div className="card-surface rounded-xl p-4 flex flex-col items-start gap-1 shadow-sm">
-            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center">
-              <Anchor className="w-4 h-4 text-emerald-600" />
+            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center">
+              <Anchor className="w-4 h-4 text-[var(--app-link)]" />
             </div>
             <div className="text-base font-extrabold text-app truncate max-w-full mt-1">
               {latestVessel}
@@ -137,8 +137,8 @@ export default function SailingLog({
             </div>
           </div>
           <div className="card-surface rounded-xl p-4 flex flex-col items-start gap-1 shadow-sm">
-            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center">
-              <Calendar className="w-4 h-4 text-emerald-600" />
+            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center">
+              <Calendar className="w-4 h-4 text-[var(--app-link)]" />
             </div>
             <div className="text-xl md:text-2xl font-extrabold text-app font-mono tabular-nums mt-1">
               {currentFYDays}
@@ -148,8 +148,8 @@ export default function SailingLog({
             </div>
           </div>
           <div className="card-surface rounded-xl p-4 flex flex-col items-start gap-1 shadow-sm">
-            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center">
-              <Award className="w-4 h-4 text-emerald-600" />
+            <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center">
+              <Award className="w-4 h-4 text-[var(--app-link)]" />
             </div>
             <div className="text-xl md:text-2xl font-extrabold text-app font-mono tabular-nums mt-1">
               {longestDays > 0 ? `${longestDays}d` : "0"}
@@ -170,14 +170,14 @@ export default function SailingLog({
                 placeholder="Search vessel name or rank..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-surface border border-app focus:border-emerald-600 rounded-xl pl-9 pr-3 py-1.5 text-xs text-app outline-none"
+                className="w-full bg-surface border border-app focus:border-app rounded-xl pl-9 pr-3 py-1.5 text-xs text-app outline-none"
               />
             </div>
 
             <select
               value={portFilter}
               onChange={(e) => setPortFilter(e.target.value)}
-              className="bg-surface border border-app text-xs text-app rounded-xl px-3 py-1.5 outline-none focus:border-emerald-600"
+              className="bg-surface border border-app text-xs text-app rounded-xl px-3 py-1.5 outline-none focus:border-app"
             >
               <option value="all">All Port Types</option>
               <option value="indian">Indian CDC</option>
@@ -188,7 +188,7 @@ export default function SailingLog({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setIsTranscriptOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer flex items-center gap-1.5 border-none shadow-sm"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-[var(--app-primary-contrast)] cursor-pointer flex items-center gap-1.5 border-none shadow-sm"
             >
               <FileText className="w-3.5 h-3.5" /> Sea Time Transcript
             </button>
@@ -220,7 +220,7 @@ export default function SailingLog({
                         }}
                         className="w-full px-3 py-2 text-left text-xs font-medium text-app hover:bg-recessed border-none cursor-pointer flex items-center gap-2"
                       >
-                        <FileJson className="w-3.5 h-3.5 text-emerald-600" />
+                        <FileJson className="w-3.5 h-3.5 text-[var(--app-link)]" />
                         Export JSON Backup
                       </button>
                       <button
@@ -230,7 +230,7 @@ export default function SailingLog({
                         }}
                         className="w-full px-3 py-2 text-left text-xs font-medium text-app hover:bg-recessed border-none cursor-pointer flex items-center gap-2"
                       >
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--app-link)]" />
                         Export CSV Spreadsheet
                       </button>
                       <button
@@ -240,7 +240,7 @@ export default function SailingLog({
                         }}
                         className="w-full px-3 py-2 text-left text-xs font-medium text-app hover:bg-recessed border-none cursor-pointer flex items-center gap-2"
                       >
-                        <Printer className="w-3.5 h-3.5 text-emerald-600" />
+                        <Printer className="w-3.5 h-3.5 text-[var(--app-link)]" />
                         Print / Save PDF
                       </button>
                     </div>
@@ -300,7 +300,7 @@ export default function SailingLog({
               const days = dep && arr && arr >= dep ? daysBetween(dep, arr) : 0;
               const pillClass =
                 days >= 60
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border-app"
                   : days >= 30
                     ? "bg-amber-50 text-amber-800 border-amber-200"
                     : "bg-red-50 text-red-800 border-red-200";
@@ -310,7 +310,7 @@ export default function SailingLog({
               return (
                 <div
                   key={s.id}
-                  className="card-surface border-l-4 border-l-emerald-600 rounded-2xl p-5 hover:translate-y-[-1px] transition-all shadow-sm flex flex-col gap-3"
+                  className="card-surface border-l-4 border-l-[var(--app-primary)] rounded-2xl p-5 hover:translate-y-[-1px] transition-all shadow-sm flex flex-col gap-3"
                 >
                   <div className="flex justify-between items-start gap-4">
                     <div className="min-w-0">
@@ -406,7 +406,7 @@ export default function SailingLog({
                 value={profile.name}
                 onChange={(e) => onUpdateProfile("name", e.target.value)}
                 placeholder="Your Name"
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -418,7 +418,7 @@ export default function SailingLog({
                 value={profile.rank}
                 onChange={(e) => onUpdateProfile("rank", e.target.value)}
                 placeholder="e.g. 3rd Officer"
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -430,7 +430,7 @@ export default function SailingLog({
                 value={profile.vessel}
                 onChange={(e) => onUpdateProfile("vessel", e.target.value)}
                 placeholder="e.g. MV Ocean Star"
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -441,7 +441,7 @@ export default function SailingLog({
                 type="date"
                 value={profile.dob || ""}
                 onChange={(e) => onUpdateProfile("dob", e.target.value)}
-                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
+                className="bg-recessed border border-app rounded-xl px-4 py-2.5 text-sm text-app outline-none focus:border-app focus:ring-1 focus:ring-emerald-600/20 shadow-sm"
               />
             </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -454,7 +454,7 @@ export default function SailingLog({
                   onClick={() => onUpdateProfile("userType", "seafarer")}
                   className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     profile.userType !== "nri"
-                      ? "bg-emerald-700 text-white shadow-sm"
+                      ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                       : "text-muted-app hover:text-app"
                   }`}
                 >
@@ -465,7 +465,7 @@ export default function SailingLog({
                   onClick={() => onUpdateProfile("userType", "nri")}
                   className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     profile.userType === "nri"
-                      ? "bg-emerald-700 text-white shadow-sm"
+                      ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm"
                       : "text-muted-app hover:text-app"
                   }`}
                 >
