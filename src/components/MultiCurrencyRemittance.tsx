@@ -37,7 +37,7 @@ export default function MultiCurrencyRemittance({ usdInrRate }: MultiCurrencyRem
   return (
     <div className="card-surface rounded-2xl p-5 md:p-6 shadow-sm mb-8">
       <div className="flex items-center gap-2 mb-1">
-        <span className="w-2 h-5 bg-emerald-600 rounded-sm"></span>
+        <span className="w-2 h-5 bg-[var(--app-primary)] rounded-sm"></span>
         <h2 className="text-xl font-bold text-app flex items-center gap-2">
           <Coins className="w-5 h-5 text-[var(--app-link)]" />
           Multi-Currency Remittance &amp; NRE/NRO Income Simulator
@@ -108,14 +108,14 @@ export default function MultiCurrencyRemittance({ usdInrRate }: MultiCurrencyRem
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-2.5 bg-surface rounded-lg border border-emerald-100 shadow-sm">
+              <div className="p-2.5 bg-surface rounded-lg border border-app shadow-sm">
                 <span className="text-[10px] text-muted-app block">Monthly Equivalent (INR)</span>
                 <span className="text-base font-extrabold text-app">
                   ₹{Math.round(monthlyINR).toLocaleString("en-IN")}
                 </span>
               </div>
 
-              <div className="p-2.5 bg-surface rounded-lg border border-emerald-100 shadow-sm">
+              <div className="p-2.5 bg-surface rounded-lg border border-app shadow-sm">
                 <span className="text-[10px] text-muted-app block">Annual Foreign Income ({currency})</span>
                 <span className="text-sm font-bold text-app">
                   {currency} {annualForeign.toLocaleString()}
