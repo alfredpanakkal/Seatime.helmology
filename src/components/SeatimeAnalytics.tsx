@@ -310,7 +310,7 @@ export default function SeatimeAnalytics({
                 beginAtZero: true,
                 grid: {
                   color:
-                    "rgba(15, 23, 42, 0.08) dark:rgba(42, dark:54, dark:85, dark:0.3)",
+                    getComputedStyle(document.documentElement).getPropertyValue("--app-border").trim(),
                 },
                 ticks: {
                   color: theme === "dark" ? getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim() : getComputedStyle(document.documentElement).getPropertyValue("--app-muted").trim(),
@@ -384,7 +384,7 @@ export default function SeatimeAnalytics({
           {/* Vessel Doughnut */}
           <div className="card-surface border border-app rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-              <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span>{" "}
+              <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span>{" "}
               Vessel Division
             </h3>
             <div className="relative w-full h-[240px] flex-1">
@@ -395,7 +395,7 @@ export default function SeatimeAnalytics({
           {/* Rank Bar */}
           <div className="card-surface border border-app rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-              <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> Rank
+              <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> Rank
               Distribution
             </h3>
             <div className="relative w-full h-[240px] flex-1">
@@ -407,7 +407,7 @@ export default function SeatimeAnalytics({
         {/* Contract Trend Chart */}
         <div className="card-surface border border-app rounded-2xl p-6 shadow-sm mb-6 flex flex-col justify-between">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> Career
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> Career
             Seatime Trend
           </h3>
           <div className="relative w-full h-[260px] md:h-[280px]">
@@ -418,7 +418,7 @@ export default function SeatimeAnalytics({
         {/* Vessel Table Overview */}
         <div className="card-surface border border-app rounded-2xl p-5 mb-6 shadow-sm">
           <h3 className="text-xs font-bold tracking-widest text-muted-app uppercase flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-3 bg-emerald-600 rounded-sm"></span> Vessel
+            <span className="w-1.5 h-3 bg-[var(--app-primary)] rounded-sm"></span> Vessel
             Breakdown
           </h3>
           <div className="overflow-x-auto">
