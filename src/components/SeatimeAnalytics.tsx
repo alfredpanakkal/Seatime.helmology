@@ -490,7 +490,7 @@ export default function SeatimeAnalytics({
                     Math.max(1, parseFloat(e.target.value) || 1),
                   )
                 }
-                className="w-full bg-recessed border border-app rounded-xl px-3 py-2 text-sm font-bold font-mono text-app outline-none focus:border-app shadow-sm"
+                className="w-full bg-recessed border border-app rounded-xl px-3 py-2 text-sm font-bold font-mono text-app outline-none focus:border-[var(--app-focus)] shadow-sm"
               />
               <span className="text-xs font-semibold text-muted-app font-mono">
                 INR
