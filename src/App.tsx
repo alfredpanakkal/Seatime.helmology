@@ -93,8 +93,8 @@ class ComponentErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex flex-col items-center justify-center min-h-[300px] p-8 text-center text-slate-400">
-          <p className="text-sm font-semibold text-emerald-400 mb-2">
+        <div className="flex flex-col items-center justify-center min-h-[300px] p-8 text-center text-muted-app">
+          <p className="text-sm font-semibold text-[var(--app-primary)] mb-2">
             Failed to load view module
           </p>
           <button
@@ -102,7 +102,7 @@ class ComponentErrorBoundary extends React.Component<
               this.setState({ hasError: false });
               window.location.reload();
             }}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 rounded-xl cursor-pointer"
+            className="px-4 py-2 bg-recessed border border-app text-app text-xs font-bold rounded-[var(--app-control-radius)] cursor-pointer"
           >
             Reload App
           </button>
@@ -114,9 +114,9 @@ class ComponentErrorBoundary extends React.Component<
 }
 
 const ViewLoader = () => (
-  <div className="flex flex-col items-center justify-center min-h-[300px] p-8 text-center text-slate-400">
-    <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-    <span className="text-xs font-medium text-slate-400">
+  <div className="flex flex-col items-center justify-center min-h-[300px] p-8 text-center text-muted-app">
+    <div className="w-8 h-8 border-2 border-[var(--app-primary)] border-t-transparent rounded-full animate-spin mb-3"></div>
+    <span className="text-xs font-medium text-muted-app">
       Loading module...
     </span>
   </div>
@@ -756,7 +756,7 @@ export default function App() {
           >
             <div className="flex items-center gap-2.5">
               <Cloud
-                className={`w-5 h-5 shrink-0 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
+                className={`w-5 h-5 shrink-0 ${cloudAccount ? "text-[var(--app-secondary)]" : "text-muted-app"}`}
               />
               <span className="hidden lg:block truncate">
                 {cloudAccount ? "Google Account" : "Device Storage"}
@@ -835,7 +835,7 @@ export default function App() {
               }`}
             >
               <Cloud
-                className={`w-3.5 h-3.5 ${cloudAccount ? "text-emerald-600" : "text-amber-600"}`}
+                className={`w-3.5 h-3.5 ${cloudAccount ? "text-[var(--app-secondary)]" : "text-muted-app"}`}
               />
               <span className="truncate max-w-[110px]">
                 {cloudAccount ? "Google Account" : "Device Storage"}
@@ -1015,7 +1015,7 @@ export default function App() {
               id="mobile-more-menu"
               role="group"
               aria-label="Additional navigation"
-              className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-app bg-surface p-2 shadow-xl"
+              className="absolute bottom-full right-2 mb-2 w-56 rounded-[var(--app-card-radius)] border border-app bg-surface p-2 shadow-lg"
             >
               {mobileMoreItems.map((item) => {
                 const Icon = item.icon;
@@ -1131,7 +1131,7 @@ function showToast(message: string, type: "success" | "warning" = "success") {
   const toastEl = document.createElement("div");
   toastEl.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto mb-2 ${
     type === "success"
-      ? "bg-emerald-950/90 border-emerald-800 text-emerald-400"
+      ? "bg-emerald-950/90 border-emerald-800 text-[var(--app-primary)]"
       : "bg-red-950/90 border-red-900 text-red-400"
   }`;
   const iconSpan = document.createElement("span");
