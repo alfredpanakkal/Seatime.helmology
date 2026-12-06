@@ -36,7 +36,7 @@ export default function ImportModal({
     <div className="fixed inset-0 z-[200] flex max-sm:items-end sm:items-center justify-center p-0 sm:p-4">
       {/* Backdrop overlay */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-[var(--overlay-bg)] backdrop-blur-sm transition-opacity"
         onClick={onClose}
       ></div>
 
@@ -84,7 +84,7 @@ export default function ImportModal({
           </button>
           <button
             onClick={handleImportClick}
-            className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-xs bg-gradient-to-r from-emerald-500 to-teal-500 text-white cursor-pointer"
+            className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-xs bg-[var(--app-primary)] text-[var(--app-primary-contrast)] cursor-pointer"
           >
             Import
           </button>
