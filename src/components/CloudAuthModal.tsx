@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import {
   createUserWithEmailAndPassword,
-  EmailAuthProvider,
   OAuthProvider,
   RecaptchaVerifier,
   sendPasswordResetEmail,
