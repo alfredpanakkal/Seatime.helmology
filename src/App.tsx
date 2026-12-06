@@ -15,24 +15,13 @@ import {
 
 import { Sailing, Profile, DocumentItem } from "./types";
 import { computeAllFYData } from "./utils/calc";
-import { isSessionExpired } from "./utils/sessionLifecycle.js";
 import {
   safeGetLocalStorageItem,
   safeSetLocalStorageItem,
   safeRemoveLocalStorageItem,
 } from "./utils/safeStorage.js";
-import { auth, db, isFirebaseConfigured } from "./lib/firebase";
+import { auth, isFirebaseConfigured } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  onSnapshot,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from "firebase/firestore";
 
 // Core components loaded upfront
 import Dashboard from "./components/Dashboard";
@@ -46,7 +35,6 @@ const FyOverview = lazy(() => import("./components/FyOverview"));
 const SeatimeAnalytics = lazy(() => import("./components/SeatimeAnalytics"));
 const TaxCalculator = lazy(() => import("./components/TaxCalculator"));
 const About = lazy(() => import("./components/About"));
-const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 const VoyageModal = lazy(() => import("./components/VoyageModal"));
 const ImportModal = lazy(() => import("./components/ImportModal"));
 const ProfileModal = lazy(() => import("./components/ProfileModal"));
@@ -64,7 +52,6 @@ const NAV_ITEMS = [
   },
   { id: "tax", label: "Tax Calculator", shortLabel: "Tax", icon: Coins },
   { id: "about", label: "About & Settings", shortLabel: "About", icon: Info },
-  { id: "admin", label: "Admin Dashboard", shortLabel: "Admin", icon: Cloud },
 ] as const;
 
 type PageId = (typeof NAV_ITEMS)[number]["id"];
@@ -317,286 +304,26 @@ export default function App() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [editingSailingId, setEditingSailingId] = useState<number | null>(null);
 
-  // 1. Initial Load - Load Settings, Profiles, and Active State
+  // Load locally saved profiles and voyages. Firebase is used only for optional Google Authentication.
   useEffect(() => {
-    let unsubSession: (() => void) | undefined;
-    let unsubUser: (() => void) | undefined;
-    let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
-    let removeActivityListeners: (() => void) | undefined;
-    let authGeneration = 0;
-    let isEndingSession = false;
-
-    const clearAccountListeners = () => {
-      unsubSession?.();
-      unsubUser?.();
-      if (keepAliveInterval) clearInterval(keepAliveInterval);
-      removeActivityListeners?.();
-      removeActivityListeners = undefined;
-      unsubSession = undefined;
-      unsubUser = undefined;
-      keepAliveInterval = undefined;
-      isEndingSession = false;
-    };
-
-    const endSession = (message: string) => {
-      if (isEndingSession) return;
-      isEndingSession = true;
-      if (keepAliveInterval) clearInterval(keepAliveInterval);
-      keepAliveInterval = undefined;
-      removeActivityListeners?.();
-      removeActivityListeners = undefined;
-      safeRemoveLocalStorageItem("seafarer_session_id");
-      showToast(message, "warning");
-      void signOut(auth).catch((error) => {
-        console.error("Unable to end invalid session", error);
-      });
-    };
-
-    const establishSession = async (
-      uid: string,
-      email: string,
-      generation: number,
-    ) => {
-      let storedSessionId: string | null;
-      try {
-        storedSessionId = localStorage.getItem("seafarer_session_id");
-      } catch (error) {
-        console.error("Unable to read the stored session identifier", error);
-        endSession("Session storage is unavailable. Please enable browser storage and sign in again.");
-        return;
-      }
-      let sessionRef: ReturnType<typeof doc> | undefined;
-      if (storedSessionId) {
-        try {
-          sessionRef = doc(db, "sessions", storedSessionId);
-        } catch {
-          safeRemoveLocalStorageItem("seafarer_session_id");
-        }
-      }
-
-      if (sessionRef) {
-        try {
-          const existing = await getDoc(sessionRef);
-          if (generation !== authGeneration || auth.currentUser?.uid !== uid) {
-            return;
-          }
-
-          if (existing.exists()) {
-            const session = existing.data();
-            if (session.uid !== uid || session.email !== email) {
-              safeRemoveLocalStorageItem("seafarer_session_id");
-              sessionRef = undefined;
-            } else if (session.status === "kicked") {
-              endSession("Your session was ended by an administrator.");
-              return;
-            } else if (session.status !== "online") {
-              endSession("Your session is no longer active. Sign in again.");
-              return;
-            } else {
-              const lastActiveMs = session.lastActive?.toMillis?.();
-              if (isSessionExpired(lastActiveMs)) {
-                endSession("Your session expired. Sign in again to continue.");
-                return;
-              }
-            }
-          } else {
-            safeRemoveLocalStorageItem("seafarer_session_id");
-            sessionRef = undefined;
-          }
-        } catch (error) {
-          const code = (error as { code?: string }).code;
-          // A permission denial can indicate a deleted or foreign stored ID.
-          // Network and unexpected failures must not create duplicate sessions.
-          if (code !== "permission-denied" && code !== "not-found") {
-            console.error("Unable to verify the stored session", error);
-            endSession("Unable to verify your session. Please sign in again.");
-            return;
-          }
-          safeRemoveLocalStorageItem("seafarer_session_id");
-          sessionRef = undefined;
-        }
-      }
-
-      if (!sessionRef) {
-        sessionRef = doc(collection(db, "sessions"));
-        try {
-          await setDoc(sessionRef, {
-            uid,
-            email,
-            status: "online",
-            loginTime: serverTimestamp(),
-            lastActive: serverTimestamp(),
-          });
-        } catch (error) {
-          console.error("Unable to create authenticated session", error);
-          endSession("Unable to establish a secure session. Please sign in again.");
-          return;
-        }
-
-        if (generation !== authGeneration || auth.currentUser?.uid !== uid) {
-          await deleteDoc(sessionRef).catch(() => {});
-          return;
-        }
-        try {
-          localStorage.setItem("seafarer_session_id", sessionRef.id);
-        } catch (error) {
-          console.error("Unable to persist session identifier", error);
-          endSession("Session storage is unavailable. Please enable browser storage and sign in again.");
-          await deleteDoc(sessionRef).catch(() => {});
-          return;
-        }
-      }
-
-      const activeSessionRef = sessionRef;
-      let lastInteractionAt: number | undefined;
-      const recordActivity = () => {
-        const now = Date.now();
-        if (
-          lastInteractionAt !== undefined &&
-          isSessionExpired(lastInteractionAt, now)
-        ) {
-          endSession("Your session expired after inactivity. Sign in again.");
-          return;
-        }
-        lastInteractionAt = now;
-      };
-      const activityEvents = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
-      activityEvents.forEach((event) => {
-        window.addEventListener(event, recordActivity, { passive: true });
-      });
-      removeActivityListeners = () => {
-        activityEvents.forEach((event) => {
-          window.removeEventListener(event, recordActivity);
-        });
-      };
-
-      unsubSession = onSnapshot(
-        activeSessionRef,
-        (snap) => {
-          if (!snap.exists()) {
-            endSession("Your session is no longer active. Sign in again.");
-            return;
-          }
-
-          const session = snap.data();
-          if (session.uid !== uid || session.email !== email) {
-            endSession("Your session could not be verified. Sign in again.");
-            return;
-          }
-
-          if (session.status === "kicked") {
-            endSession("Your session was ended by an administrator.");
-            return;
-          }
-          if (session.status !== "online") {
-            endSession("Your session is no longer active. Sign in again.");
-            return;
-          }
-
-          const lastActiveMs = session.lastActive?.toMillis?.();
-          if (isSessionExpired(lastActiveMs)) {
-            endSession("Your session expired. Sign in again to continue.");
-            return;
-          }
-          // Session IDs are shared by tabs through localStorage. A heartbeat
-          // from another active tab must keep this tab's session alive too.
-          lastInteractionAt = Math.max(lastInteractionAt ?? lastActiveMs, lastActiveMs);
-          if (isSessionExpired(lastInteractionAt)) {
-            endSession("Your session expired after inactivity. Sign in again.");
-            return;
-          }
-
-          if (!keepAliveInterval) {
-            keepAliveInterval = setInterval(() => {
-              if (isSessionExpired(lastInteractionAt)) {
-                endSession("Your session expired after inactivity. Sign in again.");
-                return;
-              }
-
-              updateDoc(activeSessionRef, {
-                lastActive: serverTimestamp(),
-              }).catch((error) => {
-                console.warn("Unable to refresh session activity", error);
-                if ((error as { code?: string }).code === "permission-denied") {
-                  endSession("Your session expired or is no longer active. Sign in again.");
-                }
-              });
-            }, 60000);
-          }
-        },
-        (error) => {
-          console.error("Unable to monitor authenticated session", error);
-          if ((error as { code?: string }).code === "permission-denied") {
-            endSession("Your session could not be verified. Sign in again.");
-          }
-        },
-      );
-    };
-
-    const unsubAuth = isFirebaseConfigured
-      ? onAuthStateChanged(auth, (user) => {
-      authGeneration += 1;
-      const generation = authGeneration;
-      clearAccountListeners();
-
-      if (!user?.email) {
-        safeRemoveLocalStorageItem("seafarer_session_id");
-        return;
-      }
-
-      const email = user.email.toLowerCase();
-      unsubUser = onSnapshot(
-        doc(db, "users", email),
-        (snap) => {
-          if (snap.exists() && snap.data().status === "suspended") {
-            showToast("Your account is currently suspended.", "warning");
-            void signOut(auth).catch((error) => {
-              console.error("Unable to sign out suspended account", error);
-            });
-          }
-        },
-        (error) => {
-          console.error("Unable to monitor account status", error);
-          if ((error as { code?: string }).code === "permission-denied") {
-            void signOut(auth).catch((signOutError) => {
-              console.error("Unable to sign out after account check failure", signOutError);
-            });
-          }
-        },
-      );
-
-      void establishSession(user.uid, email, generation);
-    }, (error) => {
-      console.error("Firebase session observer failed:", error);
-    })
-      : () => {};
-
-    // Load active state from unified storage
     const rawData = safeGetLocalStorageItem(STORAGE_KEY);
-    if (rawData) {
-      try {
-        const parsed = JSON.parse(rawData);
-        if (parsed.profiles) setProfiles(parsed.profiles);
-        if (parsed.activeProfileId) setActiveProfileId(parsed.activeProfileId);
+    if (!rawData) return;
 
-        // Load voyages corresponding to active profile
-        const activeProfile = parsed.profiles?.find(
-          (p: Profile) => p.id === parsed.activeProfileId,
-        );
-        if (activeProfile) {
-          setSailings(activeProfile.sailings || []);
-          setSailingIdCounter(activeProfile.sailingIdCounter || 0);
-        }
-      } catch (e) {
-        console.error("Failed to parse active state from Storage", e);
+    try {
+      const parsed = JSON.parse(rawData);
+      if (parsed.profiles) setProfiles(parsed.profiles);
+      if (parsed.activeProfileId) setActiveProfileId(parsed.activeProfileId);
+
+      const activeProfile = parsed.profiles?.find(
+        (profile: Profile) => profile.id === parsed.activeProfileId,
+      );
+      if (activeProfile) {
+        setSailings(activeProfile.sailings || []);
+        setSailingIdCounter(activeProfile.sailingIdCounter || 0);
       }
+    } catch (error) {
+      console.error("Failed to parse active state from local storage", error);
     }
-
-    return () => {
-      authGeneration += 1;
-      unsubAuth();
-      clearAccountListeners();
-    };
   }, []);
 
   // 2. Synchronize Unified Data to LocalStorage
@@ -814,40 +541,60 @@ export default function App() {
     try {
       const parsed = JSON.parse(jsonStr);
       if (parsed.profiles && Array.isArray(parsed.profiles)) {
+        const nextActiveId = parsed.activeProfileId ?? parsed.profiles[0]?.id;
+        const activeProf = parsed.profiles.find(
+          (profile: Profile) => profile.id === nextActiveId,
+        );
         setProfiles(parsed.profiles);
-        if (parsed.activeProfileId) {
-          setActiveProfileId(parsed.activeProfileId);
-          const activeProf = parsed.profiles.find(
-            (p: Profile) => p.id === parsed.activeProfileId,
-          );
-          if (activeProf) {
-            setSailings(activeProf.sailings || []);
-            setSailingIdCounter(activeProf.sailingIdCounter || 0);
+        if (nextActiveId !== undefined) setActiveProfileId(nextActiveId);
+        if (activeProf) {
+          setSailings(activeProf.sailings || []);
+          setSailingIdCounter(activeProf.sailingIdCounter || 0);
+        }
+
+        if (Array.isArray(parsed.documents)) {
+          setDocuments(parsed.documents);
+          safeSetLocalStorageItem("seafarer_vault_documents", JSON.stringify(parsed.documents));
+        }
+
+        if (parsed.settings && typeof parsed.settings === "object") {
+          const settings = parsed.settings;
+          if ([90, 100, 110].includes(settings.fontScale)) {
+            setFontScale(settings.fontScale);
+            safeSetLocalStorageItem(FONT_SCALE_KEY, String(settings.fontScale));
+          }
+          if (Number.isFinite(settings.usdInrRate) && settings.usdInrRate > 0) {
+            setUsdInrRate(settings.usdInrRate);
+            safeSetLocalStorageItem(EXCH_RATE_KEY, String(settings.usdInrRate));
+          }
+          if (["dark-night", "slate-green"].includes(settings.themePreset)) {
+            setThemePreset(settings.themePreset);
+            safeSetLocalStorageItem(THEME_PRESET_KEY, settings.themePreset);
           }
         }
-        const saved = safeSetLocalStorageItem(STORAGE_KEY, jsonStr);
+
+        const coreData = {
+          profiles: parsed.profiles,
+          activeProfileId: nextActiveId,
+          lastUpdated: parsed.lastUpdated || new Date().toISOString(),
+        };
+        const saved = safeSetLocalStorageItem(STORAGE_KEY, JSON.stringify(coreData));
         showToast(
           saved
-            ? "Backup restored successfully"
+            ? "Backup restored on this device"
             : "Backup restored in memory, but browser storage is unavailable.",
           saved ? "success" : "warning",
         );
       } else if (parsed.sailings && Array.isArray(parsed.sailings)) {
-        // Fallback for flat-file JSON restore
         setSailings(parsed.sailings);
         setSailingIdCounter(parsed.sailingIdCounter || 0);
-        syncToStorage(
-          profiles,
-          activeProfileId,
-          parsed.sailings,
-          parsed.sailingIdCounter || 0,
-        );
+        syncToStorage(profiles, activeProfileId, parsed.sailings, parsed.sailingIdCounter || 0);
         showToast("Backup restored successfully");
       } else {
         alert("Format error: Backup does not match valid JSON specifications.");
       }
-    } catch (e) {
-      alert("Failed to parse backup string: " + e);
+    } catch {
+      alert("Failed to parse backup file. Check that it is a valid HELM.SEAFARER JSON export.");
     }
   };
 
@@ -873,13 +620,24 @@ export default function App() {
   // Backup file export
   const handleExportJSON = () => {
     const rawData = safeGetLocalStorageItem(STORAGE_KEY);
-    const dataStr =
-      rawData ||
-      JSON.stringify(
-        { profiles, activeProfileId, lastUpdated: new Date().toISOString() },
-        null,
-        2,
-      );
+    let savedProfiles: { profiles: Profile[]; activeProfileId: number } = { profiles, activeProfileId };
+    if (rawData) {
+      try {
+        const parsed = JSON.parse(rawData);
+        if (Array.isArray(parsed.profiles)) {
+          savedProfiles = { profiles: parsed.profiles, activeProfileId: parsed.activeProfileId ?? activeProfileId };
+        }
+      } catch {
+        // Use current in-memory state if stored JSON is malformed.
+      }
+    }
+    const backup = {
+      ...savedProfiles,
+      documents,
+      settings: { fontScale, usdInrRate, themePreset },
+      lastUpdated: new Date().toISOString(),
+    };
+    const dataStr = JSON.stringify(backup, null, 2);
     const blob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1152,8 +910,6 @@ export default function App() {
                   usdInrRate={usdInrRate}
                 />
               )}
-
-              {currentPage === "admin" && <AdminDashboard />}
 
               {currentPage === "about" && (
                 <About
