@@ -142,7 +142,7 @@ export default function DocumentVault({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-5 bg-emerald-600 rounded-sm"></span>
+            <span className="w-2 h-5 bg-[var(--app-primary)] rounded-sm"></span>
             <h2 className="text-xl font-bold text-app flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-[var(--app-link)]" />
               CDC &amp; Passport Document Vault
@@ -244,7 +244,7 @@ export default function DocumentVault({
                     ? "border-rose-300 bg-rose-50/30"
                     : statusInfo.status === "expiring"
                     ? "border-amber-300 bg-amber-50/30"
-                    : "border-app hover:border-emerald-500"
+                    : "border-app hover:border-[var(--app-focus)]"
                 }`}
               >
                 <div>
