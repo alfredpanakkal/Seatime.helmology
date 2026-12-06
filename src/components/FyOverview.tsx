@@ -189,7 +189,7 @@ export default function FyOverview({
 
                   <div className="progress-bar w-full bg-recessed h-1.5 rounded-full overflow-hidden mb-6 border border-app">
                     <div
-                      className={`h-full rounded-full ${isNRI ? "bg-emerald-600" : "bg-rose-500"}`}
+                      className={`h-full rounded-full ${isNRI ? "bg-[var(--app-primary)]" : "bg-rose-500"}`}
                       style={{ width: `${pct}%` }}
                     ></div>
                   </div>
