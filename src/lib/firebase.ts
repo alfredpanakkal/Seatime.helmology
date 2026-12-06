@@ -3,7 +3,7 @@ import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
 // Firebase web configuration is public client configuration. Vite exposes VITE_*
 // values in the browser bundle; never put service-account keys or other server
-// secrets here. Firebase is used only for optional Google Authentication.
+// secrets here. Firebase Authentication is optional and never stores voyage or profile records.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
