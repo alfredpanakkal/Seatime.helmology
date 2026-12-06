@@ -1,19 +1,27 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  ShieldCheck,
-  Cloud,
-  Smartphone,
-  Lock,
+  ArrowLeft,
   CheckCircle2,
-  Download,
-  X,
-  LogOut,
-  Info,
-  ChevronRight,
+  Cloud,
   Database,
-  ArrowRight,
+  Download,
+  LockKeyhole,
+  Mail,
+  Phone,
+  Smartphone,
+  X,
 } from "lucide-react";
-import { signInWithPopup } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  OAuthProvider,
+  RecaptchaVerifier,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPhoneNumber,
+  signInWithPopup,
+  type ConfirmationResult,
+} from "firebase/auth";
 import { auth, googleProvider, isFirebaseConfigured } from "../lib/firebase";
 
 interface CloudAccount {
@@ -31,7 +39,33 @@ interface CloudAuthModalProps {
   onDisconnectGoogle: () => void;
   onExportJSON: () => void;
   onImportBackup: () => void;
+  onContinueOffline: () => void;
   totalVoyagesCount: number;
+}
+
+type Screen = "choice" | "offline" | "online" | "email" | "phone";
+
+const providerError: Record<string, string> = {
+  "auth/unauthorized-domain": "This website domain is not authorised in Firebase Authentication.",
+  "auth/operation-not-allowed": "This sign-in provider is not enabled in the Firebase project.",
+  "auth/popup-blocked": "The browser blocked the sign-in popup. Allow popups and try again.",
+  "auth/popup-closed-by-user": "The sign-in window was closed before authentication completed.",
+  "auth/cancelled-popup-request": "Another sign-in popup is already open. Close it and try again.",
+  "auth/network-request-failed": "The network request failed. Check your connection and try again.",
+  "auth/invalid-api-key": "The Firebase web API key is invalid for this deployment.",
+  "auth/invalid-credential": "The email, password or sign-in details are incorrect.",
+  "auth/email-already-in-use": "An account already exists with this email. Choose Sign in instead.",
+  "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+  "auth/invalid-phone-number": "Enter a valid phone number, including the country code.",
+  "auth/too-many-requests": "Too many attempts. Wait a while before trying again.",
+  "auth/code-expired": "That verification code has expired. Request a new code.",
+  "auth/invalid-verification-code": "The verification code is incorrect.",
+};
+
+function getAuthError(error: unknown) {
+  const authError = error as { code?: string; message?: string };
+  const code = authError.code || "auth/unknown";
+  return `Firebase error: ${code} — ${providerError[code] || authError.message || "Sign-in could not be completed."}`;
 }
 
 export default function CloudAuthModal({
@@ -42,291 +76,301 @@ export default function CloudAuthModal({
   onDisconnectGoogle,
   onExportJSON,
   onImportBackup,
+  onContinueOffline,
   totalVoyagesCount,
 }: CloudAuthModalProps) {
+  const [screen, setScreen] = useState<Screen>("choice");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
+      setScreen("choice");
+      setAuthError(null);
+      setConfirmation(null);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleFirebaseAuth = async () => {
+  const completeSignIn = (user: { email: string | null; phoneNumber: string | null; displayName: string | null; uid: string }) => {
+    const identifier = user.email || user.phoneNumber || user.uid;
+    onConnectGoogle(identifier, user.displayName || user.email?.split("@")[0] || "Seafarer");
+    onClose();
+  };
+
+  const runAuth = async (action: () => Promise<{ user: { email: string | null; phoneNumber: string | null; displayName: string | null; uid: string } }>) => {
     setAuthError(null);
     if (!isFirebaseConfigured) {
-      setAuthError("Google sign-in is unavailable because Firebase is not configured for this deployment. Guest mode remains available.");
+      setAuthError("Online sign-in is unavailable because Firebase is not configured for this deployment. You can continue offline.");
       return;
     }
     setIsAuthenticating(true);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
-      if (user && user.email) {
-        onConnectGoogle(
-          user.email,
-          user.displayName || user.email.split("@")[0],
-        );
-      }
-    } catch (err: unknown) {
-      const firebaseError = err as { code?: string; message?: string };
-      const code = firebaseError.code || "auth/unknown";
-      console.warn("Firebase popup sign in failed:", { code, message: firebaseError.message });
-      const explanations: Record<string, string> = {
-        "auth/unauthorized-domain": "This website domain is not authorized in Firebase Authentication.",
-        "auth/operation-not-allowed": "Google sign-in is not enabled in the Firebase project.",
-        "auth/popup-blocked": "The browser blocked the sign-in popup. Allow popups or try another browser.",
-        "auth/popup-closed-by-user": "The sign-in window was closed before authentication completed.",
-        "auth/cancelled-popup-request": "Another sign-in popup is already open. Close it and try again.",
-        "auth/network-request-failed": "The network request failed. Reconnect and try again.",
-        "auth/invalid-api-key": "The Firebase web API key is invalid for this deployment.",
-        "auth/unauthorized-continue-uri": "The sign-in return URL is not authorized in Firebase.",
-      };
-      setAuthError(
-        `Firebase error: ${code} — ${explanations[code] || firebaseError.message || "Google sign-in could not be completed."}`,
-      );
+      const result = await action();
+      completeSignIn(result.user);
+    } catch (error) {
+      console.warn("Firebase sign-in failed:", error);
+      setAuthError(getAuthError(error));
     } finally {
       setIsAuthenticating(false);
     }
   };
 
-  const handleQuickConnect = () => {
-    handleFirebaseAuth();
+  const handleGoogle = () => runAuth(() => signInWithPopup(auth, googleProvider));
+  const handleApple = () => runAuth(() => signInWithPopup(auth, new OAuthProvider("apple.com")));
+
+  const handleEmail = () => runAuth(() =>
+    isCreatingAccount
+      ? createUserWithEmailAndPassword(auth, email.trim(), password)
+      : signInWithEmailAndPassword(auth, email.trim(), password),
+  );
+
+  const handlePasswordReset = async () => {
+    setAuthError(null);
+    if (!email.trim()) {
+      setAuthError("Enter your email address first, then choose Forgot password.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setAuthError("Password reset email sent. Check your inbox.");
+    } catch (error) {
+      setAuthError(getAuthError(error));
+    }
   };
 
+  const handleSendPhoneCode = async () => {
+    setAuthError(null);
+    if (!isFirebaseConfigured) {
+      setAuthError("Firebase is not configured for this deployment.");
+      return;
+    }
+    setIsAuthenticating(true);
+    try {
+      if (!recaptchaRef.current) {
+        recaptchaRef.current = new RecaptchaVerifier(auth, "phone-recaptcha-container", {
+          size: "invisible",
+        });
+      }
+      const result = await signInWithPhoneNumber(auth, phoneNumber.trim(), recaptchaRef.current);
+      setConfirmation(result);
+    } catch (error) {
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
+      setAuthError(getAuthError(error));
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const handleVerifyPhoneCode = async () => {
+    if (!confirmation) return;
+    setAuthError(null);
+    setIsAuthenticating(true);
+    try {
+      const result = await confirmation.confirm(verificationCode.trim());
+      completeSignIn(result.user);
+    } catch (error) {
+      setAuthError(getAuthError(error));
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const panelClass = "rounded-2xl border border-app bg-recessed p-4";
+  const buttonClass = "w-full min-h-12 rounded-xl border border-app bg-surface px-4 py-3 text-left text-sm font-semibold text-app transition-colors hover:bg-recessed disabled:cursor-not-allowed disabled:opacity-60";
+  const primaryButtonClass = "w-full min-h-12 rounded-xl border border-transparent bg-[var(--app-primary)] px-4 py-3 text-sm font-bold text-[var(--app-primary-contrast)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60";
+
   return (
-    <div className="fixed inset-0 z-[100] flex max-sm:items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--overlay-bg)] backdrop-blur-md animate-fadeIn">
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-
-      <div className="relative w-full max-w-lg bg-surface border border-app max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh] max-sm:w-full">
-        {/* Mobile Pull Indicator Bar */}
-        <div className="sm:hidden w-12 h-1.5 bg-recessed rounded-full mx-auto my-2.5 shrink-0"></div>
-
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-app bg-recessed shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center shrink-0">
-              <Cloud className="w-4 h-4" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay-bg)] p-3 backdrop-blur-md sm:p-4">
+      <button className="fixed inset-0 cursor-default" onClick={onClose} aria-label="Close access dialog" />
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="access-dialog-title"
+        className="relative z-10 flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-app bg-surface text-app shadow-2xl"
+      >
+        <header className="flex shrink-0 items-center justify-between border-b border-app bg-recessed px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-app bg-surface text-[var(--app-link)]">
+              {screen === "offline" ? <Smartphone className="h-4 w-4" /> : <Cloud className="h-4 w-4" />}
             </div>
             <div>
-              <h2 className="text-sm font-bold text-app">
-                Google Account
+              <h2 id="access-dialog-title" className="text-sm font-bold">
+                {screen === "choice" ? "Welcome to Helm.seatime" : screen === "offline" ? "Offline mode" : screen === "online" ? "Online sign-in" : screen === "email" ? "Email & password" : "Phone verification"}
               </h2>
               <p className="text-[11px] text-muted-app">
-                Device storage &bull; optional Google sign-in
+                {screen === "choice" ? "Choose how you want to use the app" : "Your voyage and tax records stay on this device"}
               </p>
             </div>
           </div>
-
-          <button
-            onClick={onClose}
-            className="w-9 h-9 rounded-full bg-recessed hover:bg-recessed text-muted-app hover:text-app flex items-center justify-center transition-colors cursor-pointer border-none active:scale-95 shrink-0"
-            aria-label="Close dialog"
-          >
-            <X className="w-4 h-4" />
+          <button onClick={onClose} aria-label="Close dialog" className="flex h-9 w-9 items-center justify-center rounded-full border border-app bg-surface text-muted-app hover:text-app">
+            <X className="h-4 w-4" />
           </button>
-        </div>
+        </header>
 
-        {/* Modal Content Scrollable Area */}
-        <div className="p-6 overflow-y-auto space-y-5 text-app text-xs">
-          {/* Current Status Banner */}
-          <div
-            className={`p-4 rounded-2xl border flex items-start gap-3.5 transition-all ${
-              cloudAccount
-                ? "bg-[var(--app-light-accent)] border-app text-[var(--app-link)]"
-                : "bg-recessed border-app text-app"
-            }`}
-          >
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                cloudAccount
-                  ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app"
-                  : "bg-recessed text-muted-app"
-              }`}
-            >
-              {cloudAccount ? (
-                <ShieldCheck className="w-5 h-5" />
-              ) : (
-                <Smartphone className="w-5 h-5 text-amber-400" />
-              )}
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-sm text-app">
-                  {cloudAccount
-                    ? "Google Account Connected"
-                    : "Guest Mode (Device-Only)"}
-                </span>
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                    cloudAccount
-                      ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app"
-                      : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                  }`}
-                >
-                  {cloudAccount ? "Account Connected" : "Stored on this device"}
-                </span>
-              </div>
-
-              <p className="text-[11px] text-muted-app mt-1 leading-relaxed">
-                {cloudAccount
-                  ? `Logged in as ${cloudAccount.email}. Google sign-in is active for authentication only. Your voyage and profile records remain on this device and are never sent to Firebase by this app.`
-                  : `Your ${totalVoyagesCount} voyage entries are stored only in this browser on this device. No voyage or tax records are uploaded to Firebase.`}
+        <div className="space-y-4 overflow-y-auto p-5">
+          {screen === "choice" && (
+            <>
+              <p className="text-sm leading-relaxed text-muted-app">
+                Start without an account, or sign in using one of the available providers.
               </p>
-
-              {cloudAccount && (
-                <div className="mt-3 pt-2.5 border-t border-app/30 text-[11px] text-muted-app">
-                  Signed in:{" "}
-                  <span className="text-app font-medium">
-                    {cloudAccount.connectedAt}
+              <button className={buttonClass} onClick={() => setScreen("offline")}>
+                <span className="flex items-center gap-3">
+                  <Smartphone className="h-5 w-5 text-[var(--app-secondary)]" />
+                  <span className="flex-1">
+                    <span className="block">Offline</span>
+                    <span className="mt-0.5 block text-xs font-normal text-muted-app">Use this device without signing in</span>
                   </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Three Key Principles Explanations */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-app tracking-wider uppercase">
-              How Data Works Here
-            </h3>
-
-            <div className="grid grid-cols-1 gap-2.5">
-              <div className="bg-recessed border border-app rounded-2xl p-3.5 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-[var(--app-light-accent)] text-[var(--app-link)] flex items-center justify-center shrink-0 mt-0.5">
-                  <Lock className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <div className="font-bold text-app text-xs">
-                    1. Login is 100% Optional
-                  </div>
-                  <p className="text-[11px] text-muted-app mt-0.5 leading-relaxed">
-                    You can log CDC ports, passport dates, calculate tax
-                    regimes, and track sea time without ever creating an
-                    account.
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-recessed border border-app rounded-2xl p-3.5 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <Database className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <div className="font-bold text-app text-xs">
-                    2. Device-Only Default Privacy
-                  </div>
-                  <p className="text-[11px] text-muted-app mt-0.5 leading-relaxed">
-                    Voyage, profile, salary and tax records are stored in this browser's local storage. They are not uploaded to Firebase. Anyone with access to this browser profile may be able to access them.
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-recessed border border-app rounded-2xl p-3.5 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-[var(--app-light-accent)] text-[var(--app-link)] flex items-center justify-center shrink-0 mt-0.5">
-                  <Cloud className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <div className="font-bold text-app text-xs">
-                    3. Google Authentication
-                  </div>
-                  <p className="text-[11px] text-muted-app mt-0.5 leading-relaxed">
-                    Google sign-in is used only to authenticate your account. Firebase Authentication receives the identity information required for sign-in. This app does not write your voyage, profile, salary, tax or document records to Firebase.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Connect / Actions Area */}
-          {!cloudAccount ? (
-            <div className="bg-recessed border border-app rounded-2xl p-4 space-y-3">
-              <h4 className="font-bold text-xs text-app flex items-center justify-between">
-                <span>Connect Google Account</span>
-                <span className="text-[10px] text-[var(--app-link)] bg-[var(--app-light-accent)] px-2 py-0.5 rounded-full border border-app/50">
-                  Optional
+                  <span className="text-xs text-muted-app">Continue</span>
                 </span>
-              </h4>
-
-              <button
-                  onClick={onImportBackup}
-                  type="button"
-                  className="w-full bg-[var(--app-light-accent)] hover:bg-recessed text-[var(--app-link)] border border-app/70 font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer text-xs"
-                >
-                  <Database className="w-4 h-4" />
-                  Import an existing JSON backup (offline)
-                </button>
-                <p className="text-[11px] text-muted-app leading-relaxed">
-                  Prefer not to sign in? Continue as a guest and restore your data from a backup stored on your device.
-                </p>
-
-              <button
-                  onClick={handleQuickConnect}
-                  disabled={isAuthenticating}
-                  className="w-full bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer text-xs"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                  </svg>
-                  <span>{isAuthenticating ? "Connecting..." : "Sign in with Google"}</span>
-                </button>
-              {authError && (
-                <p role="alert" className="text-xs text-red-400 mt-2">
-                  {authError}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="bg-recessed border border-app rounded-2xl p-4 flex items-center justify-between">
-              <div>
-                <div className="text-xs font-bold text-app">
-                  {cloudAccount.name}
-                </div>
-                <div className="text-[11px] text-muted-app">
-                  {cloudAccount.email}
-                </div>
-              </div>
-              <button
-                onClick={onDisconnectGoogle}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-recessed hover:bg-[var(--app-light-accent)] text-app hover:text-[var(--app-link)] border border-app hover:border-app transition-all text-xs font-medium cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Disconnect</span>
               </button>
+              <button className={primaryButtonClass} onClick={() => setScreen("online")}>
+                <span className="flex items-center gap-3">
+                  <Cloud className="h-5 w-5" />
+                  <span className="flex-1 text-left">
+                    <span className="block">Online</span>
+                    <span className="mt-0.5 block text-xs font-normal opacity-80">Sign in with Email, Phone, Google or Apple</span>
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </span>
+              </button>
+              {cloudAccount && (
+                <p className="text-center text-xs text-muted-app">Currently signed in as {cloudAccount.email}</p>
+              )}
+            </>
+          )}
+
+          {screen === "offline" && (
+            <>
+              <div className={panelClass}>
+                <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <LockKeyhole className="h-4 w-4 text-[var(--app-secondary)]" />
+                  Your data stays on this device
+                </div>
+                <p className="text-xs leading-relaxed text-muted-app">
+                  Your profiles, voyages, documents and calculations are saved in this browser only. Nothing is uploaded. Export a JSON backup regularly if you may change or lose this device.
+                </p>
+                <p className="mt-2 text-xs text-muted-app">{totalVoyagesCount} voyage entries currently stored on this device.</p>
+              </div>
+              <button className={buttonClass} onClick={onImportBackup}>
+                <span className="flex items-center gap-3">
+                  <Database className="h-4 w-4 text-[var(--app-link)]" />
+                  <span>
+                    <span className="block">Import previous backup</span>
+                    <span className="mt-0.5 block text-xs font-normal text-muted-app">Restore an exported .JSON file</span>
+                  </span>
+                </span>
+              </button>
+              <button className={primaryButtonClass} onClick={onContinueOffline}>Continue Offline</button>
+            </>
+          )}
+
+          {screen === "online" && (
+            <>
+              <p className="text-xs leading-relaxed text-muted-app">
+                Firebase is used only to authenticate your identity. Signing in does not sync or upload your app records.
+              </p>
+              <div className={panelClass + " space-y-2"}>
+                <div className="grid grid-cols-[1fr_auto] gap-3 border-b border-app pb-2 text-[10px] font-bold uppercase tracking-wider text-muted-app">
+                  <span>Provider</span><span>Status</span>
+                </div>
+                {[
+                  { name: "Email / Password", icon: Mail, action: () => setScreen("email") },
+                  { name: "Phone", icon: Phone, action: () => setScreen("phone") },
+                  { name: "Google", icon: Cloud, action: handleGoogle },
+                  { name: "Apple", icon: Smartphone, action: handleApple },
+                ].map(({ name, icon: Icon, action }) => (
+                  <button key={name} onClick={action} disabled={isAuthenticating} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-xs font-medium text-app hover:bg-surface disabled:opacity-60">
+                    <Icon className="h-4 w-4 text-muted-app" />
+                    <span className="flex-1">{name}</span>
+                    <span className="rounded-full bg-[var(--app-light-accent)] px-2 py-1 text-[10px] font-semibold text-[var(--app-link)]">Enabled</span>
+                    <span className="text-muted-app">›</span>
+                  </button>
+                ))}
+              </div>
+              {cloudAccount && (
+                <div className={panelClass}>
+                  <p className="text-xs font-semibold">{cloudAccount.name}</p>
+                  <p className="text-xs text-muted-app">{cloudAccount.email}</p>
+                  <button onClick={onDisconnectGoogle} className="mt-3 text-xs font-semibold text-[var(--app-link)]">Sign out</button>
+                </div>
+              )}
+            </>
+          )}
+
+          {screen === "email" && (
+            <div className="space-y-3">
+              <div className="flex rounded-xl border border-app bg-recessed p-1">
+                <button onClick={() => setIsCreatingAccount(false)} className={`min-h-10 flex-1 rounded-lg text-xs font-semibold ${!isCreatingAccount ? "bg-surface text-app shadow-sm" : "text-muted-app"}`}>Sign in</button>
+                <button onClick={() => setIsCreatingAccount(true)} className={`min-h-10 flex-1 rounded-lg text-xs font-semibold ${isCreatingAccount ? "bg-surface text-app shadow-sm" : "text-muted-app"}`}>Create account</button>
+              </div>
+              <label className="block space-y-1.5 text-xs font-medium">Email address
+                <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="min-h-11 w-full rounded-xl border border-app bg-recessed px-3 text-sm text-app outline-none focus:border-[var(--app-focus)]" placeholder="you@example.com" />
+              </label>
+              <label className="block space-y-1.5 text-xs font-medium">Password
+                <input type="password" autoComplete={isCreatingAccount ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="min-h-11 w-full rounded-xl border border-app bg-recessed px-3 text-sm text-app outline-none focus:border-[var(--app-focus)]" placeholder="At least 6 characters" />
+              </label>
+              <button className={primaryButtonClass} onClick={handleEmail} disabled={isAuthenticating || !email.trim() || !password}>{isAuthenticating ? "Please wait…" : isCreatingAccount ? "Create account" : "Sign in"}</button>
+              {!isCreatingAccount && <button onClick={handlePasswordReset} className="w-full py-1 text-xs font-medium text-[var(--app-link)]">Forgot password?</button>}
             </div>
           )}
 
-          {/* Backup Fallback */}
-          <div className="pt-2 border-t border-app flex items-center justify-between text-[11px]">
-            <span className="text-muted-app">
-              Need a portable copy of your data?
-            </span>
-            <button
-              onClick={onExportJSON}
-              className="flex items-center gap-1.5 text-app hover:text-app font-medium bg-recessed hover:bg-recessed px-3 py-1.5 rounded-lg border border-app transition-colors cursor-pointer"
-            >
-              <Download className="w-3 h-3 text-[var(--app-link)]" />
-              <span>Export .JSON</span>
-            </button>
-          </div>
+          {screen === "phone" && (
+            <div className="space-y-3">
+              <label className="block space-y-1.5 text-xs font-medium">Phone number (include country code)
+                <input type="tel" autoComplete="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} disabled={!!confirmation} className="min-h-11 w-full rounded-xl border border-app bg-recessed px-3 text-sm text-app outline-none focus:border-[var(--app-focus)]" placeholder="+1 555 123 4567" />
+              </label>
+              {confirmation && (
+                <label className="block space-y-1.5 text-xs font-medium">SMS verification code
+                  <input inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={(event) => setVerificationCode(event.target.value)} className="min-h-11 w-full rounded-xl border border-app bg-recessed px-3 text-sm text-app outline-none focus:border-[var(--app-focus)]" placeholder="Enter the code" />
+                </label>
+              )}
+              <div id="phone-recaptcha-container" />
+              {!confirmation ? (
+                <button className={primaryButtonClass} onClick={handleSendPhoneCode} disabled={isAuthenticating || !phoneNumber.trim()}>{isAuthenticating ? "Sending code…" : "Send SMS code"}</button>
+              ) : (
+                <button className={primaryButtonClass} onClick={handleVerifyPhoneCode} disabled={isAuthenticating || !verificationCode.trim()}>{isAuthenticating ? "Verifying…" : "Verify and sign in"}</button>
+              )}
+            </div>
+          )}
+
+          {authError && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs leading-relaxed text-red-400">{authError}</p>}
+          {!isFirebaseConfigured && screen !== "choice" && screen !== "offline" && <p className="text-xs text-amber-500">Firebase is not configured in this deployment.</p>}
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-4 border-t border-app bg-recessed flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-app">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--app-link)]" />
-            <span>Your records stay on this device. Firebase is used only when you choose Google sign-in.</span>
-          </div>
-
+        <footer className="flex shrink-0 items-center justify-between border-t border-app bg-recessed px-5 py-3">
           <button
-            onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-recessed hover:bg-recessed text-app font-bold text-xs transition-colors cursor-pointer border-none"
+            onClick={() => {
+              setAuthError(null);
+              setScreen(screen === "choice" ? "choice" : screen === "email" || screen === "phone" ? "online" : "choice");
+              setConfirmation(null);
+            }}
+            className="flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-app hover:text-app"
           >
-            Done
+            {screen !== "choice" && <ArrowLeft className="h-3.5 w-3.5" />}
+            {screen === "choice" ? (
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-[var(--app-link)]" /> Local-first data</span>
+            ) : screen === "email" || screen === "phone" ? "Back to providers" : "Back"}
           </button>
-        </div>
-      </div>
+          <div className="flex items-center gap-3">
+            {cloudAccount && screen !== "choice" && (
+              <button onClick={onExportJSON} className="flex items-center gap-1 text-xs font-medium text-muted-app hover:text-app"><Download className="h-3.5 w-3.5" /> Export JSON</button>
+            )}
+            <button onClick={onClose} className="min-h-9 rounded-lg px-3 text-xs font-semibold text-muted-app hover:bg-surface hover:text-app">Close</button>
+          </div>
+        </footer>
+      </section>
     </div>
   );
 }
