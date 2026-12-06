@@ -259,7 +259,7 @@ export default function CloudAuthModal({
                 </p>
 
               <button
-                  onClick={handleQuickConnect
+                  onClick={handleQuickConnect}
                   disabled={isAuthenticating}
                   className="w-full bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer text-xs"
                 >
