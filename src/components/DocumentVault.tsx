@@ -322,7 +322,7 @@ export default function DocumentVault({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fadeIn">
           <div className="bg-surface border border-app w-full max-w-lg rounded-2xl p-6 shadow-xl relative">
             <div className="flex items-center justify-between pb-4 border-b border-app mb-4">
               <h3 className="text-lg font-bold text-app flex items-center gap-2">
