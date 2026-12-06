@@ -726,11 +726,11 @@ export default function App() {
           count + (Array.isArray((profile as any).sailings) ? (profile as any).sailings.length : 0), 0);
         const formatTime = (value: string) => new Date(value).toLocaleString();
         return window.confirm(
-          "Replace local data? This replaces all profiles, voyages, documents and saved settings on this device.\\n\\n" +
-          `Local: ${local.profiles.length} profiles, ${localVoyageCount} voyages, ${local.documents.length} documents\\n` +
-          `Local last changed: ${formatTime(local.lastUpdated)}\\n\\n` +
-          `Cloud: ${cloud.profileCount} profiles, ${cloud.voyageCount} voyages, ${cloud.documentCount} documents\\n` +
-          `Last cloud backup: ${formatTime(cloud.lastBackupAt)}\\n\\n` +
+          "Replace local data? This replaces all profiles, voyages, documents and saved settings on this device.\n\n" +
+          `Local: ${local.profiles.length} profiles, ${localVoyageCount} voyages, ${local.documents.length} documents\n` +
+          `Local last changed: ${formatTime(local.lastUpdated)}\n\n` +
+          `Cloud: ${cloud.profileCount} profiles, ${cloud.voyageCount} voyages, ${cloud.documentCount} documents\n` +
+          `Last cloud backup: ${formatTime(cloud.lastBackupAt)}\n\n` +
           "Continue with replacement?",
         );
       });
