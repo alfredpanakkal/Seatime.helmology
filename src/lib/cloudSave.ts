@@ -139,7 +139,7 @@ export async function restoreFromCloud(
     localUpdatedAt,
     lastBackupAt: lastBackupAt.toISOString(),
     profileCount: data.profiles.length,
-    voyageCount: data.profiles.reduce((count, profile) =>
+    voyageCount: data.profiles.reduce<number>((count, profile) =>
       count + (isRecord(profile) && Array.isArray(profile.sailings) ? profile.sailings.length : 0), 0),
     documentCount: data.documents.length,
     restored: false,
