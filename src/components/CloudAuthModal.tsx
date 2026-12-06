@@ -110,7 +110,7 @@ export default function CloudAuthModal({
                 Google Account
               </h2>
               <p className="text-[11px] text-slate-400">
-                Device storage &bull; Google sign-in
+                Device storage &bull; optional Google sign-in
               </p>
             </div>
           </div>
@@ -168,7 +168,7 @@ export default function CloudAuthModal({
 
               <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
                 {cloudAccount
-                  ? `Logged in as ${cloudAccount.email}. Google sign-in is active. Voyage records remain stored on this device; cloud backup and cross-device sync are not available.`
+                  ? `Logged in as ${cloudAccount.email}. Google sign-in is active for authentication only. Your voyage and profile records remain on this device and are never sent to Firebase by this app.`
                   : `Your ${totalVoyagesCount} voyage entries are stored only in this browser on this device. No voyage or tax records are uploaded to Firebase.`}
               </p>
 
@@ -229,7 +229,7 @@ export default function CloudAuthModal({
                     3. Google Authentication
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                    Google sign-in is only for account authentication. Firebase receives your account identity and the app's session metadata (account ID, email and session timestamps/status). Voyage, profile, salary and tax records remain in this browser and are not uploaded by the app.
+                    Google sign-in is used only to authenticate your account. Firebase Authentication receives the identity information required for sign-in. This app does not write your voyage, profile, salary, tax or document records to Firebase.
                   </p>
                 </div>
               </div>
@@ -316,7 +316,7 @@ export default function CloudAuthModal({
         <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Voyage and tax data stays on this device; Firebase is used for sign-in and session metadata only.</span>
+            <span>Your records stay on this device. Firebase is used only when you choose Google sign-in.</span>
           </div>
 
           <button

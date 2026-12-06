@@ -64,8 +64,7 @@ export default function ImportModal({
         {/* Modal Body */}
         <div className="p-6 space-y-4">
           <p className="text-xs text-slate-500 leading-relaxed">
-            Select a previously exported <strong>.json</strong> backup file to
-            restore your seafarer profiles, rank details, and sailing voyages.
+            Select a previously exported <strong>.json</strong> backup to restore your profiles, voyages, document records, and saved app settings on this device.
           </p>
           <input
             type="file"
