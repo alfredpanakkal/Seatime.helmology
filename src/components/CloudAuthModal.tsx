@@ -96,15 +96,10 @@ export default function CloudAuthModal({
     }
   }, [screen]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      recaptchaRef.current?.clear();
-      recaptchaRef.current = null;
-      setScreen("choice");
-      setAuthError(null);
-      setConfirmation(null);
-    }
-  }, [isOpen]);
+  useEffect(() => () => {
+    recaptchaRef.current?.clear();
+    recaptchaRef.current = null;
+  }, []);
 
   if (!isOpen) return null;
 
