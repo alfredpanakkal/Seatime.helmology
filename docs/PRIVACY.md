@@ -2,7 +2,7 @@
 
 ## Current application behaviour
 
-HELM.SEAFARER is local-first. User-entered information is stored in the browser's localStorage on the current device, including:
+HELM.SEATIME is local-first. User-entered information is stored in the browser's localStorage on the current device, including:
 
 - Seafarer profiles and profile settings
 - Voyage and sailing-day records
