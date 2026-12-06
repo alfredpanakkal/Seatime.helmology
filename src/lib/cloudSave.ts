@@ -10,9 +10,9 @@ const LOCAL_UPDATED_AT_KEY = "seafarer_local_updated_at";
 const MAX_BACKUP_BYTES = 900 * 1024;
 
 export interface CloudBackupData {
-  profiles: Array<Record<string, unknown>>;
+  profiles: unknown[];
   activeProfileId: number;
-  documents: Array<Record<string, unknown>>;
+  documents: unknown[];
   settings: {
     fontScale: number;
     usdInrRate: number;
@@ -140,7 +140,7 @@ export async function restoreFromCloud(
     lastBackupAt: lastBackupAt.toISOString(),
     profileCount: data.profiles.length,
     voyageCount: data.profiles.reduce((count, profile) =>
-      count + (Array.isArray(profile.sailings) ? profile.sailings.length : 0), 0),
+      count + (isRecord(profile) && Array.isArray(profile.sailings) ? profile.sailings.length : 0), 0),
     documentCount: data.documents.length,
     restored: false,
   };
