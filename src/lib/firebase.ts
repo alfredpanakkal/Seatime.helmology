@@ -15,12 +15,20 @@ const firebaseConfig = {
   firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || "",
 };
 
-const app = initializeApp(firebaseConfig);
+// Guest mode must remain usable when optional Firebase sign-in is not configured.
+// These four values are required for Firebase Authentication.
+export const isFirebaseConfigured = [
+  firebaseConfig.apiKey,
+  firebaseConfig.authDomain,
+  firebaseConfig.projectId,
+  firebaseConfig.appId,
+].every((value) => value.trim().length > 0);
 
+const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-// Explicitly pass the databaseId from config if provided
+// An empty database ID selects the project's default Firestore database.
 export const db = firebaseConfig.firestoreDatabaseId
   ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
   : getFirestore(app);

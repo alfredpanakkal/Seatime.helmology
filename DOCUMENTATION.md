@@ -1,94 +1,89 @@
-# Seafarer NRI Seatime & Tax Calculator - Development Documentation
+# HELM.SEAFARER — Development Documentation
 
 ## Overview
-This application is a comprehensive tool designed for Indian Seafarers to track their sea time, monitor their Non-Resident Indian (NRI) status for tax purposes, and calculate potential tax liabilities if the NRI status is not met. It is built as a React single-page application using TypeScript, Vite, and Tailwind CSS.
 
-## Architecture & Tech Stack
-- **Framework**: React 18+ with Vite
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS (Utility-first CSS)
-- **Icons**: Lucide React
-- **State Management**: React Hooks (useState, useEffect, useMemo)
-- **Local Persistence**: Browser `localStorage` (via custom wrapper in `src/lib/db.ts`)
-- **Account Authentication**: Firebase Authentication for optional Google sign-in. Voyage records remain stored locally in the browser; cloud data sync is not currently implemented.
-- **Routing**: Custom lightweight state-based routing (`currentPage` state in `App.tsx`)
+HELM.SEAFARER is a React single-page application for Indian seafarers. It combines sailing-day records, NRI financial-year tracking, career seatime summaries, and Indian income-tax estimates.
 
-## Core Features & Capabilities
+The application is local-first: voyage, profile, and document records are stored in browser storage on the current device. Google sign-in is optional authentication only; it does not currently provide voyage cloud backup or cross-device synchronization.
 
-1. **Dashboard (`Dashboard.tsx`)**
-   - High-level overview of the seafarer's status.
-   - Quick stats: Current FY NRI progress, Career Seatime, Deadline countdown.
-   - Visual progress ring/bar for the 184-day (or 282-day) NRI threshold.
-   - Recent voyages list and a mini bar chart summarizing seatime across financial years.
+## Architecture
 
-2. **Sailing Log (`SailingLog.tsx`)**
-   - CRUD operations for voyages (Sign-on / Sign-off dates, Vessel name, Port, Rank).
-   - Validation to prevent overlapping voyage dates.
-   - Computes total days outside India per voyage.
+- **UI:** React 19 and TypeScript
+- **Build:** Vite 6
+- **Styling:** Tailwind CSS 4 through the Vite plugin
+- **Icons:** Lucide React
+- **Charts:** Chart.js
+- **Authentication:** Optional Firebase Authentication with Google sign-in
+- **Firestore:** Used for authenticated session and account-status checks; not voyage synchronization
+- **Persistence:** Browser localStorage with guarded storage helpers
+- **Navigation:** Lightweight state-based navigation in `src/App.tsx`; no React Router
 
-3. **NRI Status Checker (`NriStatus.tsx`)**
-   - Detailed breakdown of a specific Financial Year (April 1st to March 31st).
-   - Visual ring chart showing days completed vs. threshold.
-   - Indicates whether the user has achieved NRI status, and if not, the remaining days required.
-   - Shows the exact sailing periods falling within the selected financial year.
+## Runtime and startup
 
-4. **Financial Year (FY) Overview (`FyOverview.tsx`)**
-   - Aggregated view of all financial years.
-   - Summarizes total sea days, number of voyages, and NRI status for each FY.
-   - Allows users to expand and view the specific voyages that contributed to that FY.
+`index.html` contains the static loading shell. `src/main.tsx` asynchronously imports the React application and mounts it into `#root`. Import and render failures are logged and shown as a visible startup error rather than leaving the static loading shell indefinitely.
 
-5. **Seatime Analytics (`SeatimeAnalytics.tsx`)**
-   - Visual analytics and charts detailing career progression.
-   - Seatime trends over multiple years using bar charts.
-   - Rank-wise seatime breakdown using pie/donut charts.
-   - Vessel-wise seatime distribution.
+Firebase web configuration is read from Vite's `VITE_FIREBASE_*` variables at build time. Guest mode and local calculations must remain usable when optional Firebase Authentication is not configured. The app does not start Auth state observers when required Firebase configuration is absent.
 
-6. **Tax Calculator (`TaxCalculator.tsx`)**
-   - Estimates income tax for Resident Indians (if NRI status is missed).
-   - Allows input of expected annual income, deductions (80C, 80D, etc.).
-   - Computes tax under both Old Regime and New Regime, helping users choose the better option.
-   - Takes into account standard deductions and cess.
+Required for optional Firebase Authentication:
 
-7. **Multi-Profile System**
-   - Users can create and manage multiple seafarer profiles within the same app.
-   - Easily switch between profiles from the sidebar.
-   - Each profile has its own isolated set of voyages and settings.
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_APP_ID`
 
-8. **Google Account & Local Backup (`CloudAuthModal.tsx`, `ImportModal.tsx`)**
-   - Voyage records are stored locally in the browser and the core calculator works offline.
-   - Optional Google sign-in authenticates an account; it does not currently upload or sync voyage records.
-   - Import/Export functionality supports standard, unencrypted JSON backups. Keep exported files secure.
+The messaging sender ID and storage bucket complete the web-app configuration. The Firestore database ID is optional; blank selects the default database. Never put service-account credentials in Vite variables.
 
-9. **Responsive Design & Theming**
-   - Fully responsive layout: Sidebar navigation on Desktop/Tablet, Bottom navigation bar on Mobile.
-   - Light/Dark appearance modes using the single Slate Green visual identity.
+## Core features
 
-## Key Components & File Structure
+1. Dashboard with NRI progress, career seatime, deadlines, and recent voyages.
+2. Sailing Log for voyage records.
+3. NRI Status with financial-year day-count breakdown.
+4. FY Overview with aggregated voyages and seatime.
+5. Seatime Analytics for career, rank, and vessel summaries.
+6. Tax Calculator for Indian old/new regime estimates.
+7. Multiple local profiles.
+8. Manual JSON backup and restore.
+9. Optional Google Authentication.
+10. Responsive phone, tablet, and desktop layouts with light/dark themes.
 
-- `src/App.tsx`: The main container component. Manages global state (theme, active profile, current page), renders the sidebar/bottom nav, and hosts the active view component.
-- `src/components/`: Contains all the distinct views and modals.
-  - Modals: `VoyageModal.tsx` (Add/Edit voyage form), `ProfileModal.tsx` (Manage profiles), `CloudAuthModal.tsx` (Firebase account sign-in and local JSON export), `ImportModal.tsx` (JSON import).
-- `src/lib/`: Core logic and utilities.
-  - `utils.ts`: Date math, financial year calculations, NRI logic.
-  - `firebase.ts`: Firebase initialization and auth/firestore wrappers.
-- `src/types.ts`: TypeScript interfaces (`Voyage`, `SeafarerProfile`, `FyRecord`).
+## Important code locations
 
-## Recent Development Changes & UI Adjustments
+- `src/App.tsx`: Main state, navigation, local data loading/saving, optional auth/session lifecycle.
+- `src/main.tsx`: React bootstrap and visible startup failure handling.
+- `src/lib/firebase.ts`: Firebase client configuration and initialization.
+- `src/utils/calc.ts`: Sailing-day and financial-year calculations.
+- `src/utils/safeStorage.js`: Guarded browser storage operations.
+- `src/components/`: Screens and dialogs.
+- `firestore.rules`: Firestore access policy.
+- `tests/`: Unit and Firestore Emulator tests.
 
-- **Responsive Enhancements**: 
-  - Adjusted `max-w-6xl` and `max-w-4xl` containers across all main components (`Dashboard`, `SailingLog`, `NriStatus`, `FyOverview`, `SeatimeAnalytics`, `TaxCalculator`, `About`) to `max-w-7xl` with improved padding (`lg:p-8`) for better utilization of screen real estate on desktop/PC, preventing the UI from feeling cramped.
-  - Improved the Sidebar layout in `App.tsx` to handle Tablet (`md:w-20` icon-only view) and Desktop (`lg:w-64` full view) states gracefully.
-- **Dashboard Tweaks**: 
-  - Refined the "Bento Grid" layout for stats cards to span appropriately on tablet and desktop.
-  - Removed the bottom footer (Developer & GitHub links) from the Dashboard to keep it clean, centralizing these links in the `About.tsx` tab.
-- **Component Styling**: 
-  - Standardized card surfaces, restrained transitions, and reduced-motion support.
-  - Replaced native alerts/prompts with custom elegant modals.
+## Development commands
 
-## AI Instructions & Guidelines for Future Edits
-1. **Routing**: Do not introduce `react-router-dom`. The app uses a simple state-based routing mechanism (`currentPage` in `App.tsx`). Maintain this pattern.
-2. **Icons**: Exclusively use `lucide-react` for all iconography.
-3. **Styling**: Stick to Tailwind CSS and the shared light/dark design tokens in `src/index.css`.
-4. **Data Handling**: Voyage, profile, and document state is managed in `src/App.tsx` and persisted in browser `localStorage`. Keep changes compatible with the existing storage format unless a separately reviewed migration is planned.
-5. **Responsiveness**: Always consider Mobile (default), Tablet (`md:`), and Desktop (`lg:`) views.
-6. **Date Math**: Be extremely careful with timezones and date boundaries when modifying voyage calculations. Use UTC or normalize dates to midnight local time to prevent off-by-one day errors.
+```bash
+npm ci
+npm run dev
+npm test
+npm run lint
+npm run build
+```
+
+Run `npm run test:rules` when changing Firestore rules. CI runs dependency audit checks, unit tests, Firestore Emulator tests, TypeScript checking, and a production build.
+
+## Engineering constraints
+
+1. Preserve state-based navigation; do not introduce React Router without an approved architectural change.
+2. Preserve existing localStorage keys and serialized data shapes. Any migration requires dedicated tests and a documented plan.
+3. Keep the calculator usable without Firebase configuration and while offline.
+4. Treat Firebase web configuration as public client configuration; never add Admin SDK credentials to the client.
+5. Keep authentication optional. Do not imply that Google sign-in backs up or synchronizes voyage records.
+6. Preserve date-boundary correctness. Financial years run April 1 through March 31; test leap years and voyages crossing March 31.
+7. Use shared design tokens in `src/index.css` and `design-system.md`.
+8. Verify phone, tablet, and desktop layouts for UI changes.
+9. Make narrow changes, reuse existing helpers, and avoid unrelated refactoring.
+10. Do not modify production Firebase rules, environment variables, or deployment settings in an application-only change.
+
+## Deployment
+
+Vite replaces `VITE_*` variables during the build. After changing Vercel environment variables, create a new deployment; an existing build does not receive the updated values. Test the Preview build before merging and verify the resulting Production deployment after merge.
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/FIREBASE_ADMIN_CLAIMS.md](docs/FIREBASE_ADMIN_CLAIMS.md).
