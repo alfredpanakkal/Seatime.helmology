@@ -14,7 +14,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "../lib/firebase";
+import { auth, googleProvider, isFirebaseConfigured } from "../lib/firebase";
 
 interface CloudAccount {
   email: string;
@@ -48,8 +48,12 @@ export default function CloudAuthModal({
   if (!isOpen) return null;
 
   const handleFirebaseAuth = async () => {
-    setIsAuthenticating(true);
     setAuthError(null);
+    if (!isFirebaseConfigured) {
+      setAuthError("Google sign-in is unavailable because Firebase is not configured for this deployment. Guest mode remains available.");
+      return;
+    }
+    setIsAuthenticating(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;

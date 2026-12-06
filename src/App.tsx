@@ -22,7 +22,7 @@ import {
   safeSetLocalStorageItem,
   safeRemoveLocalStorageItem,
 } from "./utils/safeStorage.js";
-import { auth, db } from "./lib/firebase";
+import { auth, db, isFirebaseConfigured } from "./lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
   collection,
@@ -281,20 +281,28 @@ export default function App() {
   } | null>(null);
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      if (!user?.email) {
-        setCloudAccount(null);
-        safeRemoveLocalStorageItem("seafarer_cloud_account");
-        return;
-      }
+    if (!isFirebaseConfigured) return;
 
-      const account = {
-        email: user.email,
-        name: user.displayName || user.email.split("@")[0],
-        connectedAt: new Date().toISOString(),
-      };
-      setCloudAccount(account);
-    });
+    return onAuthStateChanged(
+      auth,
+      (user) => {
+        if (!user?.email) {
+          setCloudAccount(null);
+          safeRemoveLocalStorageItem("seafarer_cloud_account");
+          return;
+        }
+
+        setCloudAccount({
+          email: user.email,
+          name: user.displayName || user.email.split("@")[0],
+          connectedAt: new Date().toISOString(),
+        });
+      },
+      (error) => {
+        console.error("Firebase authentication state failed:", error);
+        setCloudAccount(null);
+      },
+    );
   }, []);
 
   // Profile switcher dropdown state
@@ -526,7 +534,8 @@ export default function App() {
       );
     };
 
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
+    const unsubAuth = isFirebaseConfigured
+      ? onAuthStateChanged(auth, (user) => {
       authGeneration += 1;
       const generation = authGeneration;
       clearAccountListeners();
@@ -558,7 +567,10 @@ export default function App() {
       );
 
       void establishSession(user.uid, email, generation);
-    });
+    }, (error) => {
+      console.error("Firebase session observer failed:", error);
+    })
+      : () => {};
 
     // Load active state from unified storage
     const rawData = safeGetLocalStorageItem(STORAGE_KEY);
