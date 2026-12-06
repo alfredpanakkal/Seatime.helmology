@@ -195,13 +195,13 @@ export default function About({
             {/* Data & Account */}
             <div className="card-surface rounded-2xl p-5 shadow-sm">
               <h2 className="text-base font-bold text-app mb-4 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>{" "}
+                <span className="w-1.5 h-4 bg-[var(--app-primary)] rounded-sm"></span>{" "}
                 Data &amp; Account
               </h2>
               <div className="flex flex-col gap-3">
                 <button
                   onClick={onOpenCloudModal}
-                  className="w-full flex items-center justify-between px-4 py-3 bg-recessed border border-app hover:border-emerald-500 rounded-xl transition-all cursor-pointer"
+                  className="w-full flex items-center justify-between px-4 py-3 bg-recessed border border-app hover:border-[var(--app-focus)] rounded-xl transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     <Cloud
@@ -227,7 +227,7 @@ export default function About({
 
                 <button
                   onClick={onExportBackup}
-                  className="w-full flex items-center gap-3 px-4 py-3 bg-recessed border border-app hover:border-emerald-500 rounded-xl transition-all cursor-pointer"
+                  className="w-full flex items-center gap-3 px-4 py-3 bg-recessed border border-app hover:border-[var(--app-focus)] rounded-xl transition-all cursor-pointer"
                 >
                   <Download className="w-5 h-5 text-muted-app" />
                   <div className="text-left">
@@ -245,7 +245,7 @@ export default function About({
             {/* Appearance & Design System Settings */}
             <div className="card-surface rounded-2xl p-5 shadow-sm space-y-4">
               <h2 className="text-base font-bold text-app flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>{" "}
+                <span className="w-1.5 h-4 bg-[var(--app-primary)] rounded-sm"></span>{" "}
                 Design System &amp; Appearance
               </h2>
 
@@ -345,7 +345,7 @@ export default function About({
                 </button>
                 <a
                   href="mailto:alphaprime7@protonmail.com"
-                  className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--app-primary)] text-[var(--app-primary-contrast)] hover:bg-emerald-800 text-center select-none flex items-center justify-center gap-1.5 transition-all shadow-sm"
+                  className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--app-primary)] text-[var(--app-primary-contrast)] hover:bg-[var(--app-primary-hover)] text-center select-none flex items-center justify-center gap-1.5 transition-all shadow-sm"
                 >
                   <Mail className="w-3.5 h-3.5" /> Send Feedback
                 </a>
@@ -372,7 +372,7 @@ export default function About({
                   href="https://helmology.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--app-primary)] text-[var(--app-primary-contrast)] hover:bg-emerald-800 flex items-center justify-center gap-2 transition-colors"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--app-primary)] text-[var(--app-primary-contrast)] hover:bg-[var(--app-primary-hover)] flex items-center justify-center gap-2 transition-colors"
                 >
                   Explore more apps
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -412,7 +412,7 @@ export default function About({
                         onOpenCloudModal?.();
                       }}
                       disabled={!onOpenCloudModal}
-                      className="w-full sm:w-auto px-3 py-2 rounded-lg border border-app bg-surface text-app text-xs font-semibold hover:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="w-full sm:w-auto px-3 py-2 rounded-lg border border-app bg-surface text-app text-xs font-semibold hover:border-[var(--app-focus)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       Manage Google sign-in
                     </button>
@@ -458,7 +458,7 @@ export default function About({
             <div className="card-surface rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-base font-bold text-app flex items-center gap-2">
-                  <span className="w-1.5 h-4 bg-emerald-600 rounded-sm"></span>
+                  <span className="w-1.5 h-4 bg-[var(--app-primary)] rounded-sm"></span>
                   Manage Profiles
                 </h2>
                 <button
