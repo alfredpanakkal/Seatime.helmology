@@ -1,8 +1,8 @@
-# HELM.SEAFARER — Development Documentation
+# HELM.SEATIME — Development Documentation
 
 ## Overview
 
-HELM.SEAFARER is a React single-page application for Indian seafarers. It combines sailing-day records, NRI financial-year tracking, career seatime summaries, and Indian income-tax estimates.
+HELM.SEATIME is a React single-page application for Indian seafarers. It combines sailing-day records, NRI financial-year tracking, career seatime summaries, and Indian income-tax estimates.
 
 The application is local-first: voyage, profile, salary, tax-input, and document records are stored in browser localStorage on the current device. These records are not uploaded to Firebase by the current application code. Google sign-in is optional authentication. Firebase Authentication processes the account identity required for sign-in; the client does not initialize or write to Cloud Firestore. No voyage cloud backup or cross-device synchronization is implemented.
 

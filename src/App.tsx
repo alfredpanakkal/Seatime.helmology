@@ -624,7 +624,7 @@ export default function App() {
         alert("Format error: Backup does not match valid JSON specifications.");
       }
     } catch {
-      alert("Failed to parse backup file. Check that it is a valid HELM.SEAFARER JSON export.");
+      alert("Failed to parse backup file. Check that it is a valid HELM.SEATIME JSON export.");
     }
   };
 
@@ -828,7 +828,7 @@ export default function App() {
             className="font-semibold tracking-wide leading-none text-base hidden lg:block text-app"
             style={{ fontFamily: "Cinzel, serif" }}
           >
-            HELM.SEAFARER
+            HELM.SEATIME
           </span>
         </div>
 
@@ -933,7 +933,7 @@ export default function App() {
                 className="font-semibold text-xs tracking-wide block leading-tight text-app"
                 style={{ fontFamily: "Cinzel, serif" }}
               >
-                HELM.SEAFARER
+                HELM.SEATIME
               </span>
             </div>
           </div>

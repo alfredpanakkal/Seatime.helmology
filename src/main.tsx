@@ -84,7 +84,7 @@ function StartupFailure({
 
   return (
     <main role="alert" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--app-bg)] px-5 py-8 text-center text-app">
-      <h1 className="text-lg font-semibold">HELM.SEAFARER could not start</h1>
+      <h1 className="text-lg font-semibold">HELM.SEATIME could not start</h1>
       <p className="max-w-md text-sm text-muted-app">
         The application encountered an error while loading. Your device-stored
         voyage data has not been cleared. The technical details are shown below.

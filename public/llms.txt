@@ -1,9 +1,9 @@
-# HELM.SEAFARER
+# HELM.SEATIME
 
 > A local-first NRI and sailing-day calculator for Indian seafarers.
 
 - Website: https://helm-nri.vercel.app/
-- Product: HELM.SEAFARER — NRI & Seatime Tracker
+- Product: HELM.SEATIME — NRI & Seatime Tracker
 - Audience: Indian seafarers tracking voyages, sailing days, NRI financial-year progress, and tax estimates.
 
 ## Public product capabilities
