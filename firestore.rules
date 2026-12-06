@@ -39,7 +39,8 @@ service cloud.firestore {
       return signedIn()
         && request.auth.uid == uid
         && (
-          request.auth.token.email == null
+          !request.auth.token.keys().hasAny(['email'])
+          || request.auth.token.email == null
           || !exists(/databases/$(database)/documents/users/$(request.auth.token.email.lower()))
           || get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.status != 'suspended'
         );
