@@ -79,7 +79,7 @@ export default function MultiCurrencyRemittance({ usdInrRate }: MultiCurrencyRem
                   type="number"
                   value={monthlyWage}
                   onChange={(e) => setMonthlyWage(Number(e.target.value) || 0)}
-                  className="w-full bg-surface border border-app focus:border-app rounded-xl px-3 py-2 text-xs font-bold text-app outline-none shadow-sm"
+                  className="w-full bg-surface border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs font-bold text-app outline-none shadow-sm"
                 />
               </div>
 
@@ -92,7 +92,7 @@ export default function MultiCurrencyRemittance({ usdInrRate }: MultiCurrencyRem
                   step="0.1"
                   value={customRate}
                   onChange={(e) => setCustomRate(Number(e.target.value) || 0)}
-                  className="w-full bg-surface border border-app focus:border-app rounded-xl px-3 py-2 text-xs font-bold text-[var(--app-link)] outline-none shadow-sm"
+                  className="w-full bg-surface border border-app focus:border-[var(--app-focus)] rounded-xl px-3 py-2 text-xs font-bold text-[var(--app-link)] outline-none shadow-sm"
                 />
               </div>
             </div>
