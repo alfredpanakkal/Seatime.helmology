@@ -92,24 +92,24 @@ export default function CloudAuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex max-sm:items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-[100] flex max-sm:items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--overlay-bg)] backdrop-blur-md animate-fadeIn">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative w-full max-w-lg bg-slate-900 border border-slate-800 max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh] max-sm:w-full">
+      <div className="relative w-full max-w-lg bg-surface border border-app max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh] max-sm:w-full">
         {/* Mobile Pull Indicator Bar */}
-        <div className="sm:hidden w-12 h-1.5 bg-slate-700/80 rounded-full mx-auto my-2.5 shrink-0"></div>
+        <div className="sm:hidden w-12 h-1.5 bg-recessed rounded-full mx-auto my-2.5 shrink-0"></div>
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950/50 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-app bg-recessed shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[var(--app-light-accent)] border border-app text-[var(--app-link)] flex items-center justify-center shrink-0">
               <Cloud className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-100">
+              <h2 className="text-sm font-bold text-app">
                 Google Account
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-muted-app">
                 Device storage &bull; optional Google sign-in
               </p>
             </div>
@@ -117,7 +117,7 @@ export default function CloudAuthModal({
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-slate-800/60 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border-none active:scale-95 shrink-0"
+            className="w-9 h-9 rounded-full bg-recessed hover:bg-recessed text-muted-app hover:text-app flex items-center justify-center transition-colors cursor-pointer border-none active:scale-95 shrink-0"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -125,20 +125,20 @@ export default function CloudAuthModal({
         </div>
 
         {/* Modal Content Scrollable Area */}
-        <div className="p-6 overflow-y-auto space-y-5 text-slate-200 text-xs">
+        <div className="p-6 overflow-y-auto space-y-5 text-app text-xs">
           {/* Current Status Banner */}
           <div
             className={`p-4 rounded-2xl border flex items-start gap-3.5 transition-all ${
               cloudAccount
-                ? "bg-emerald-950/20 border-emerald-800/60 text-emerald-300"
-                : "bg-slate-950 border-slate-800 text-slate-300"
+                ? "bg-emerald-950/20 border-app text-[var(--app-link)]"
+                : "bg-recessed border-app text-app"
             }`}
           >
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                 cloudAccount
-                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                  : "bg-slate-800 text-slate-400"
+                  ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app"
+                  : "bg-recessed text-muted-app"
               }`}
             >
               {cloudAccount ? (
@@ -150,7 +150,7 @@ export default function CloudAuthModal({
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-sm text-slate-100">
+                <span className="font-bold text-sm text-app">
                   {cloudAccount
                     ? "Google Account Connected"
                     : "Guest Mode (Device-Only)"}
@@ -158,7 +158,7 @@ export default function CloudAuthModal({
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                     cloudAccount
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                      ? "bg-[var(--app-light-accent)] text-[var(--app-link)] border border-app"
                       : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                   }`}
                 >
@@ -166,16 +166,16 @@ export default function CloudAuthModal({
                 </span>
               </div>
 
-              <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[11px] text-muted-app mt-1 leading-relaxed">
                 {cloudAccount
                   ? `Logged in as ${cloudAccount.email}. Google sign-in is active for authentication only. Your voyage and profile records remain on this device and are never sent to Firebase by this app.`
                   : `Your ${totalVoyagesCount} voyage entries are stored only in this browser on this device. No voyage or tax records are uploaded to Firebase.`}
               </p>
 
               {cloudAccount && (
-                <div className="mt-3 pt-2.5 border-t border-emerald-800/30 text-[11px] text-slate-400">
+                <div className="mt-3 pt-2.5 border-t border-app/30 text-[11px] text-muted-app">
                   Signed in:{" "}
-                  <span className="text-slate-200 font-medium">
+                  <span className="text-app font-medium">
                     {cloudAccount.connectedAt}
                   </span>
                 </div>
@@ -185,20 +185,20 @@ export default function CloudAuthModal({
 
           {/* Three Key Principles Explanations */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-300 tracking-wider uppercase">
+            <h3 className="text-xs font-bold text-app tracking-wider uppercase">
               How Data Works Here
             </h3>
 
             <div className="grid grid-cols-1 gap-2.5">
-              <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="bg-recessed border border-app rounded-2xl p-3.5 flex items-start gap-3">
+                <div className="w-7 h-7 rounded-lg bg-[var(--app-light-accent)] text-[var(--app-link)] flex items-center justify-center shrink-0 mt-0.5">
                   <Lock className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <div className="font-bold text-slate-200 text-xs">
+                  <div className="font-bold text-app text-xs">
                     1. Login is 100% Optional
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-muted-app mt-0.5 leading-relaxed">
                     You can log CDC ports, passport dates, calculate tax
                     regimes, and track sea time without ever creating an
                     account.
@@ -206,29 +206,29 @@ export default function CloudAuthModal({
                 </div>
               </div>
 
-              <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5 flex items-start gap-3">
+              <div className="bg-recessed border border-app rounded-2xl p-3.5 flex items-start gap-3">
                 <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
                   <Database className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <div className="font-bold text-slate-200 text-xs">
+                  <div className="font-bold text-app text-xs">
                     2. Device-Only Default Privacy
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-muted-app mt-0.5 leading-relaxed">
                     Voyage, profile, salary and tax records are stored in this browser's local storage. They are not uploaded to Firebase. Anyone with access to this browser profile may be able to access them.
                   </p>
                 </div>
               </div>
 
-              <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="bg-recessed border border-app rounded-2xl p-3.5 flex items-start gap-3">
+                <div className="w-7 h-7 rounded-lg bg-[var(--app-light-accent)] text-[var(--app-link)] flex items-center justify-center shrink-0 mt-0.5">
                   <Cloud className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <div className="font-bold text-slate-200 text-xs">
+                  <div className="font-bold text-app text-xs">
                     3. Google Authentication
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-muted-app mt-0.5 leading-relaxed">
                     Google sign-in is used only to authenticate your account. Firebase Authentication receives the identity information required for sign-in. This app does not write your voyage, profile, salary, tax or document records to Firebase.
                   </p>
                 </div>
@@ -238,10 +238,10 @@ export default function CloudAuthModal({
 
           {/* Connect / Actions Area */}
           {!cloudAccount ? (
-            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-              <h4 className="font-bold text-xs text-slate-200 flex items-center justify-between">
+            <div className="bg-recessed border border-app rounded-2xl p-4 space-y-3">
+              <h4 className="font-bold text-xs text-app flex items-center justify-between">
                 <span>Connect Google Account</span>
-                <span className="text-[10px] text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/50">
+                <span className="text-[10px] text-[var(--app-link)] bg-emerald-950/60 px-2 py-0.5 rounded-full border border-app/50">
                   Optional
                 </span>
               </h4>
@@ -249,12 +249,12 @@ export default function CloudAuthModal({
               <button
                   onClick={onImportBackup}
                   type="button"
-                  className="w-full bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/70 font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer text-xs"
+                  className="w-full bg-emerald-950/50 hover:bg-emerald-900/60 text-[var(--app-link)] border border-app/70 font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer text-xs"
                 >
                   <Database className="w-4 h-4" />
                   Import an existing JSON backup (offline)
                 </button>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-muted-app leading-relaxed">
                   Prefer not to sign in? Continue as a guest and restore your data from a backup stored on your device.
                 </p>
 
@@ -278,18 +278,18 @@ export default function CloudAuthModal({
               )}
             </div>
           ) : (
-            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+            <div className="bg-recessed border border-app rounded-2xl p-4 flex items-center justify-between">
               <div>
-                <div className="text-xs font-bold text-slate-200">
+                <div className="text-xs font-bold text-app">
                   {cloudAccount.name}
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-muted-app">
                   {cloudAccount.email}
                 </div>
               </div>
               <button
                 onClick={onDisconnectGoogle}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-emerald-500/10 text-slate-300 hover:text-emerald-400 border border-slate-700 hover:border-emerald-500/30 transition-all text-xs font-medium cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-recessed hover:bg-[var(--app-light-accent)] text-app hover:text-[var(--app-link)] border border-app hover:border-app transition-all text-xs font-medium cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Disconnect</span>
@@ -298,30 +298,30 @@ export default function CloudAuthModal({
           )}
 
           {/* Backup Fallback */}
-          <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">
+          <div className="pt-2 border-t border-app flex items-center justify-between text-[11px]">
+            <span className="text-muted-app">
               Need a portable copy of your data?
             </span>
             <button
               onClick={onExportJSON}
-              className="flex items-center gap-1.5 text-slate-300 hover:text-white font-medium bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-app hover:text-app font-medium bg-recessed hover:bg-recessed px-3 py-1.5 rounded-lg border border-app transition-colors cursor-pointer"
             >
-              <Download className="w-3 h-3 text-emerald-400" />
+              <Download className="w-3 h-3 text-[var(--app-link)]" />
               <span>Export .JSON</span>
             </button>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="p-4 border-t border-app bg-recessed flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-app">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--app-link)]" />
             <span>Your records stay on this device. Firebase is used only when you choose Google sign-in.</span>
           </div>
 
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-colors cursor-pointer border-none"
+            className="px-5 py-2 rounded-xl bg-recessed hover:bg-recessed text-app font-bold text-xs transition-colors cursor-pointer border-none"
           >
             Done
           </button>
