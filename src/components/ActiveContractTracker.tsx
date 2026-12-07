@@ -77,8 +77,8 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
   const progressPct = Math.min(100, Math.max(0, Math.round((daysServed / (totalContractDays || 1)) * 100)));
 
   return (
-    <div className="card-surface rounded-2xl p-5 md:p-6 mb-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div className="card-surface rounded-2xl p-5 md:p-6 mb-8 dashboard-contract-panel">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 dashboard-contract-heading">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="w-1 h-5 bg-[var(--app-primary)] rounded-sm"></span>
@@ -99,7 +99,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
       </div>
 
       {/* Input Configuration Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6 bg-recessed p-4 rounded-xl border border-app">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6 bg-recessed p-4 rounded-xl border border-app dashboard-contract-fields">
         <div>
           <label htmlFor="contract-sign-on-date" className="block text-xs font-semibold text-muted-app mb-1">Sign-on date</label>
           <input

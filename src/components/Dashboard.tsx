@@ -35,7 +35,6 @@ import {
   getNriDays,
   fyFromDate,
   fyLabel,
-  fyEnd,
   parseDate,
   formatDateStr,
 } from "../utils/calc";
@@ -95,37 +94,13 @@ export default function Dashboard({
     }
   });
 
-  // Calculate deadline
-  let deadlineText = "—";
-  let deadlineSub = "Log voyages to see";
-  let isDeadlinePassed = false;
-
-  if (curFYData) {
-    const remaining = nriThreshold - outsideDays;
-    if (remaining > 0) {
-      const fe = fyEnd(curFYYear);
-      const lastDep = new Date(fe.getFullYear(), fe.getMonth(), fe.getDate());
-      lastDep.setDate(lastDep.getDate() - remaining + 1);
-      const daysLeft = Math.ceil(
-        (lastDep.getTime() - today.getTime()) / 86400000,
-      );
-
-      deadlineText = formatDateStr(lastDep);
-      if (daysLeft >= 0) {
-        deadlineSub = `${daysLeft} days remaining`;
-      } else {
-        deadlineSub = "Deadline passed";
-        isDeadlinePassed = true;
-      }
-    } else {
-      deadlineText = "Achieved!";
-      deadlineSub = "NRI target met";
-    }
-  }
-
   const recentVoyages = [...sailings]
     .sort((a, b) => parseDate(b.dep).getTime() - parseDate(a.dep).getTime())
     .slice(0, 5);
+
+  const latestDeparture = recentVoyages[0]?.dep
+    ? formatDateStr(parseDate(recentVoyages[0].dep))
+    : "—";
 
   // Setup Chart.js
   useEffect(() => {
@@ -253,9 +228,9 @@ export default function Dashboard({
   return (
     <div
       id="page-dashboard"
-      className="page active animate-fadeUp w-full max-w-full overflow-x-hidden"
+      className="page active animate-fadeUp dashboard-page w-full max-w-full overflow-x-hidden"
     >
-      <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 pb-4 md:pb-6 w-full">
+      <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 pb-4 md:pb-6 w-full dashboard-container">
         {/* Local Storage Reminder Banner */}
         {!cloudAccount && !isBannerDismissed && (
           <div className="card-surface rounded-2xl p-3 mb-4 flex items-center justify-between gap-3 min-w-0">
@@ -298,9 +273,9 @@ export default function Dashboard({
           </div>
         )}
 
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-5 lg:mb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-5 lg:mb-6 dashboard-heading">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-app">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-app dashboard-kicker">
               Financial year {curFYKey}
             </p>
             <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-app mt-1">
@@ -326,16 +301,16 @@ export default function Dashboard({
         {/* Current financial-year position */}
         <section
           aria-label="Current financial-year status"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 mb-5 lg:mb-6"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 mb-5 lg:mb-6 dashboard-metrics"
         >
-          <article className="card-surface md:col-span-2 lg:col-span-7 rounded-2xl p-5 lg:p-6 min-w-0">
+          <article className="card-surface md:col-span-2 lg:col-span-7 rounded-2xl p-5 lg:p-6 min-w-0 dashboard-nri-panel">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-app">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-app dashboard-kicker">
                   NRI days · FY {curFYKey}
                 </p>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl lg:text-4xl font-bold font-mono tabular-nums text-app">
+                  <span className="text-3xl lg:text-4xl font-bold font-mono tabular-nums text-app dashboard-nri-value">
                     {outsideDays}
                   </span>
                   <span className="text-sm text-muted-app">
@@ -372,7 +347,7 @@ export default function Dashboard({
             </p>
           </article>
 
-          <article className="card-surface lg:col-span-2 rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
+          <article className="card-surface lg:col-span-2 rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0 dashboard-stat dashboard-stat--sea">
             <p className="text-xs font-semibold text-muted-app">
               Sea days recorded
             </p>
@@ -384,45 +359,43 @@ export default function Dashboard({
             </p>
           </article>
 
-          <article className="card-surface lg:col-span-3 rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0">
+          <article className="card-surface lg:col-span-3 rounded-2xl p-4 lg:p-5 flex flex-col justify-between min-w-0 dashboard-stat dashboard-stat--departure">
             <p className="text-xs font-semibold text-muted-app">
               Latest departure
             </p>
             <p className="text-xl lg:text-2xl font-bold font-mono tabular-nums text-app mt-2">
-              {deadlineText}
+              {latestDeparture}
             </p>
-            <p
-              className={`text-xs mt-1 ${isDeadlinePassed ? "text-red-600 font-semibold" : "text-muted-app"}`}
-            >
-              {deadlineSub}
+            <p className="text-xs text-muted-app mt-1">
+              {recentVoyages.length ? "Most recently logged voyage" : "No voyages recorded"}
             </p>
           </article>
         </section>
 
         {/* Quick actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-5 lg:mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-5 lg:mb-6 dashboard-actions">
           <button
             onClick={onOpenVoyageModal}
-            className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 font-semibold text-xs lg:text-sm"
+            className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 font-semibold text-xs lg:text-sm dashboard-action dashboard-action--primary"
           >
             <span className="text-lg lg:text-2xl leading-none">+</span> Log
             Voyage
           </button>
           <button
             onClick={() => onNavigate("nri")}
-            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors"
+            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors dashboard-action dashboard-action--secondary"
           >
             NRI Status
           </button>
           <button
             onClick={() => onNavigate("fy")}
-            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors"
+            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors dashboard-action dashboard-action--secondary"
           >
             FY Overview
           </button>
           <button
             onClick={() => onNavigate("sea")}
-            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors"
+            className="min-h-11 px-3 py-2.5 lg:px-4 lg:py-4 rounded-xl font-semibold text-xs lg:text-sm bg-surface hover:bg-recessed text-app border border-app cursor-pointer text-center transition-colors dashboard-action dashboard-action--secondary"
           >
             Analytics
           </button>
@@ -437,7 +410,7 @@ export default function Dashboard({
           className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6"
         >
           {/* Recent voyages */}
-          <div className="lg:col-span-5 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0">
+          <div className="lg:col-span-5 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0 dashboard-ledger">
             <div className="flex justify-between items-center mb-3 lg:mb-5">
               <h2 id="recent-voyages-heading" className="text-sm font-semibold text-app">
                 Recent voyages
@@ -452,16 +425,16 @@ export default function Dashboard({
 
             <div className="divide-y divide-app max-h-[200px] lg:max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
               {recentVoyages.length === 0 ? (
-                <div className="text-center py-8 lg:py-16 text-muted-app flex flex-col items-center justify-center">
+                <div className="text-center py-8 lg:py-16 text-muted-app flex flex-col items-center justify-center dashboard-empty-state">
                   <Anchor
                     className="w-8 h-8 lg:w-12 lg:h-12 text-muted-app opacity-40 mb-2"
                     strokeWidth={1.5}
                   />
                   <h4 className="text-xs lg:text-base font-semibold text-app">
-                    No voyages yet
+                    No voyages recorded
                   </h4>
                   <p className="text-[11px] lg:text-sm text-muted-app mt-1 max-w-[220px] mx-auto leading-relaxed">
-                    Tap "Log Voyage" to add entry.
+                    Your latest sailings will appear here.
                   </p>
                 </div>
               ) : (
@@ -506,15 +479,15 @@ export default function Dashboard({
           </div>
 
           {/* Bar Chart (Right / Bento Wide) */}
-          <section aria-labelledby="fy-summary-heading" className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0">
+          <section aria-labelledby="fy-summary-heading" className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0 dashboard-chart">
             <h2 id="fy-summary-heading" className="text-sm font-semibold text-app mb-3 lg:mb-5">
               Outside-India days by financial year
             </h2>
             <div className="relative w-full h-[200px] md:h-[260px] lg:h-[300px] flex-1">
               {Object.keys(fyData).length === 0 ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-app text-center">
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-app text-center dashboard-empty-state">
                   <BarChart3 className="w-7 h-7 text-muted-app opacity-40 mb-1" />
-                  <p className="text-xs font-semibold text-app">No data available</p>
+                  <p className="text-xs font-semibold text-app">No financial-year data yet</p>
                   <p className="text-[10px] text-muted-app mt-0.5">
                     Add voyages to view charts
                   </p>

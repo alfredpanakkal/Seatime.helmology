@@ -267,3 +267,158 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Dashboard: chartroom ledger hierarchy, using the shared Helm theme tokens. */
+.dashboard-page { color: var(--app-text); }
+.dashboard-container { max-width: 1320px; }
+.dashboard-heading { align-items: flex-end; padding-bottom: 1.125rem; border-bottom: 1px solid var(--app-border); }
+.dashboard-heading h1 { font-size: clamp(1.8rem, 2.7vw, 2.45rem); line-height: 1.08; letter-spacing: -0.045em; font-weight: 700; }
+.dashboard-kicker { color: var(--app-primary); font-size: 0.68rem; letter-spacing: 0.12em; }
+.dashboard-metrics { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.dashboard-nri-panel { border-radius: 12px; border-top: 3px solid var(--app-primary); padding: clamp(1.25rem, 2.5vw, 2rem); }
+.dashboard-nri-value { font-size: clamp(2.8rem, 5vw, 4.1rem); line-height: 0.98; letter-spacing: -0.065em; font-weight: 750; }
+.dashboard-stat { min-height: 100%; border-radius: 12px; border: 1px solid var(--app-border); background: var(--app-recessed); padding: 1.1rem; }
+.dashboard-stat > p:first-child { font-size: 0.67rem; line-height: 1.3; letter-spacing: 0.11em; text-transform: uppercase; }
+.dashboard-stat > p:nth-child(2) { font-size: clamp(1.65rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: -0.045em; }
+.dashboard-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.dashboard-action { min-height: 44px; padding-inline: 1rem; border-radius: 10px; font-size: 0.8125rem; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease; }
+.dashboard-action--primary { min-width: 156px; }
+.dashboard-action--secondary { background: transparent; border: 1px solid var(--app-border); color: var(--app-muted); }
+.dashboard-action--secondary:hover { background: var(--app-recessed); border-color: var(--app-focus); color: var(--app-text); }
+.dashboard-contract-panel { margin-bottom: 1.5rem; padding: clamp(1rem, 2.4vw, 1.75rem); border-radius: 12px; }
+.dashboard-contract-heading h2 { font-size: 1.1rem; letter-spacing: -0.025em; }
+.dashboard-contract-fields { border-radius: 10px; }
+.dashboard-data-grid { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr); gap: 1rem; }
+.dashboard-ledger, .dashboard-chart { border-radius: 12px; padding: clamp(1rem, 2vw, 1.5rem); }
+.dashboard-voyage-row { border-radius: 8px; transition: background-color 150ms ease; }
+.dashboard-empty-state { min-height: 190px; margin: 0.5rem 0; padding: 1.5rem; border: 1px dashed var(--app-border); border-radius: 10px; background: var(--app-recessed); }
+
+@media (max-width: 1023px) {
+  .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-nri-panel { grid-column: 1 / -1; }
+  .dashboard-stat--sea, .dashboard-stat--departure { grid-column: span 1; }
+  .dashboard-data-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 639px) {
+  .dashboard-container { padding-inline: 14px; }
+  .dashboard-heading { padding-bottom: 0.9rem; }
+  .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-nri-panel, .dashboard-stat--sea, .dashboard-stat--departure { grid-column: 1 / -1; }
+  .dashboard-stat { min-height: 108px; }
+  .dashboard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-action { width: 100%; }
+  .dashboard-action--primary { grid-column: 1 / -1; }
+  .dashboard-contract-panel { padding: 1rem; }
+  .dashboard-data-grid { gap: 0.75rem; }
+  .dashboard-empty-state { min-height: 160px; }
+}
+
+
+/* Shared chartroom language across the working views. */
+.page:not(#page-dashboard) {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  color: var(--app-text);
+}
+.page:not(#page-dashboard) h1 {
+  color: var(--app-text);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+.page:not(#page-dashboard) h2,
+.page:not(#page-dashboard) h3 {
+  letter-spacing: -0.025em;
+}
+.page:not(#page-dashboard) .card-surface,
+.page:not(#page-dashboard) .app-card {
+  border-radius: 12px;
+  box-shadow: none;
+}
+.page:not(#page-dashboard) input:not([type="checkbox"]):not([type="radio"]),
+.page:not(#page-dashboard) select,
+.page:not(#page-dashboard) textarea {
+  min-height: 42px;
+  border-radius: 8px;
+  border-color: var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+.page:not(#page-dashboard) button:not(.unstyled) {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.page:not(#page-dashboard) button:focus-visible,
+.page:not(#page-dashboard) a:focus-visible,
+.page:not(#page-dashboard) input:focus-visible,
+.page:not(#page-dashboard) select:focus-visible,
+.page:not(#page-dashboard) textarea:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+.page:not(#page-dashboard) table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.page:not(#page-dashboard) th {
+  color: var(--app-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.page:not(#page-dashboard) td,
+.page:not(#page-dashboard) th {
+  border-bottom: 1px solid var(--app-border);
+}
+.page:not(#page-dashboard) .bg-recessed {
+  border-color: var(--app-border);
+}
+#page-dashboard button:focus-visible,
+#page-dashboard a:focus-visible,
+#page-dashboard input:focus-visible,
+#page-dashboard select:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+nav[aria-label="Primary navigation"] {
+  border-top-color: var(--app-border);
+  box-shadow: 0 -8px 24px rgba(18, 30, 24, 0.06);
+  backdrop-filter: blur(16px);
+}
+nav[aria-label="Primary navigation"] button[aria-current="page"] {
+  position: relative;
+}
+nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--app-primary);
+}
+@media (max-width: 767px) {
+  .page:not(#page-dashboard) {
+    padding: 1rem 0.875rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .page:not(#page-dashboard) .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  nav[aria-label="Primary navigation"] {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page:not(#page-dashboard) *,
+  nav[aria-label="Primary navigation"] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
