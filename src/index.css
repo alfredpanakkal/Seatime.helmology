@@ -51,6 +51,26 @@
   --app-control-radius: 10px;
 }
 
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    color-scheme: dark;
+    --app-bg: #101715;
+    --app-surface: #18211D;
+    --app-recessed: #202B25;
+    --app-border: #34433B;
+    --app-text: #F2F5F3;
+    --app-muted: #A5B2AA;
+    --app-primary: #55B8EE;
+    --app-primary-hover: #78C9F3;
+    --app-primary-contrast: #10212B;
+    --app-light-accent: #263B30;
+    --app-secondary: #A9D3BB;
+    --app-link: #78C9F3;
+    --app-focus: #78C9F3;
+    --overlay-bg: rgba(3, 8, 6, 0.78);
+  }
+}
+
 /* The interface uses one sans-serif family throughout. */
 .font-inter {
   font-family: var(--font-sans);
