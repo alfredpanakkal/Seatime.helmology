@@ -151,9 +151,10 @@ export default function App() {
     return saved ? parseFloat(saved) : 84;
   });
   const [themePreset, setThemePreset] = useState<string>(() => {
-    return safeGetLocalStorageItem(THEME_PRESET_KEY) === "dark-night"
-      ? "dark-night"
-      : "slate-green";
+    const saved = safeGetLocalStorageItem(THEME_PRESET_KEY);
+    return saved === "dark-night" || saved === "slate-green" || saved === "system"
+      ? saved
+      : "system";
   });
   const fontFamily = "font-inter";
 
@@ -243,12 +244,13 @@ export default function App() {
   };
 
   const handleUpdateThemePreset = (theme: string) => {
+    if (!["system", "slate-green", "dark-night"].includes(theme)) return;
     setThemePreset(theme);
     const saved = safeSetLocalStorageItem(THEME_PRESET_KEY, theme);
     if (saved) safeSetLocalStorageItem(LOCAL_UPDATED_AT_KEY, new Date().toISOString());
     showToast(
       saved
-        ? `Theme updated: ${theme.replace("-", " ")}`
+        ? `Theme updated: ${theme === "system" ? "system" : theme.replace("-", " ")}`
         : "Theme updated for this session but could not be saved.",
       saved ? "success" : "warning",
     );

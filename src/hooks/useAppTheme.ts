@@ -4,13 +4,16 @@ export type AppTheme = "light" | "dark";
 
 function readAppTheme(): AppTheme {
   if (typeof document === "undefined") return "light";
-  return document.documentElement.dataset.theme === "dark-night"
-    ? "dark"
-    : "light";
+  const root = document.documentElement;
+  if (root.dataset.theme === "dark-night") return "dark";
+  if (root.dataset.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    return "dark";
+  }
+  return "light";
 }
 
 /**
- * Tracks the theme selected in application settings.
+ * Tracks the effective appearance selected in application settings.
  * The root data-theme attribute is the shared source of truth for CSS and JS.
  */
 export function useAppTheme(): AppTheme {
@@ -18,20 +21,21 @@ export function useAppTheme(): AppTheme {
 
   useEffect(() => {
     const root = document.documentElement;
-    const syncTheme = () => {
-      setTheme(root.dataset.theme === "dark-night" ? "dark" : "light");
-    };
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncTheme = () => setTheme(readAppTheme());
 
-    // Read again after mount in case App applies the saved theme in its effect.
     syncTheme();
-
     const observer = new MutationObserver(syncTheme);
     observer.observe(root, {
       attributes: true,
       attributeFilter: ["data-theme"],
     });
+    media.addEventListener("change", syncTheme);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", syncTheme);
+    };
   }, []);
 
   return theme;

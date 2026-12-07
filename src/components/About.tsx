@@ -45,7 +45,7 @@ interface AboutProps {
 export default function About({
   fontScale,
   onUpdateFontScale,
-  themePreset = "slate-green",
+  themePreset = "system",
   onUpdateThemePreset = () => {},
   onExportBackup,
   onOpenCloudModal,
@@ -253,10 +253,11 @@ export default function About({
               <div className="bg-recessed p-4 rounded-xl border border-app space-y-3">
                 <div>
                   <div className="text-xs font-semibold text-app">Appearance</div>
-                  <p className="text-xs text-muted-app mt-1">Choose the light or dark bridge display.</p>
+                  <p className="text-xs text-muted-app mt-1">Follow your device appearance or choose a fixed display.</p>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {[
+                    { id: "system", label: "System" },
                     { id: "slate-green", label: "Light" },
                     { id: "dark-night", label: "Dark" },
                   ].map((theme) => (
