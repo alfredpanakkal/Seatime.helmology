@@ -313,3 +313,112 @@ body,
   .dashboard-data-grid { gap: 0.75rem; }
   .dashboard-empty-state { min-height: 160px; }
 }
+
+
+/* Shared chartroom language across the working views. */
+.page:not(#page-dashboard) {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  color: var(--app-text);
+}
+.page:not(#page-dashboard) h1 {
+  color: var(--app-text);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+.page:not(#page-dashboard) h2,
+.page:not(#page-dashboard) h3 {
+  letter-spacing: -0.025em;
+}
+.page:not(#page-dashboard) .card-surface,
+.page:not(#page-dashboard) .app-card {
+  border-radius: 12px;
+  box-shadow: none;
+}
+.page:not(#page-dashboard) input:not([type="checkbox"]):not([type="radio"]),
+.page:not(#page-dashboard) select,
+.page:not(#page-dashboard) textarea {
+  min-height: 42px;
+  border-radius: 8px;
+  border-color: var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+.page:not(#page-dashboard) button:not(.unstyled) {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.page:not(#page-dashboard) button:focus-visible,
+.page:not(#page-dashboard) a:focus-visible,
+.page:not(#page-dashboard) input:focus-visible,
+.page:not(#page-dashboard) select:focus-visible,
+.page:not(#page-dashboard) textarea:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+.page:not(#page-dashboard) table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.page:not(#page-dashboard) th {
+  color: var(--app-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.page:not(#page-dashboard) td,
+.page:not(#page-dashboard) th {
+  border-bottom: 1px solid var(--app-border);
+}
+.page:not(#page-dashboard) .bg-recessed {
+  border-color: var(--app-border);
+}
+#page-dashboard button:focus-visible,
+#page-dashboard a:focus-visible,
+#page-dashboard input:focus-visible,
+#page-dashboard select:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+nav[aria-label="Primary navigation"] {
+  border-top-color: var(--app-border);
+  box-shadow: 0 -8px 24px rgba(18, 30, 24, 0.06);
+  backdrop-filter: blur(16px);
+}
+nav[aria-label="Primary navigation"] button[aria-current="page"] {
+  position: relative;
+}
+nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--app-primary);
+}
+@media (max-width: 767px) {
+  .page:not(#page-dashboard) {
+    padding: 1rem 0.875rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .page:not(#page-dashboard) .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  nav[aria-label="Primary navigation"] {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page:not(#page-dashboard) *,
+  nav[aria-label="Primary navigation"] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
