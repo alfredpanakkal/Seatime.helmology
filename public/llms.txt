@@ -1,29 +1,30 @@
 # HELM.SEATIME
 
-> A local-first NRI and sailing-day calculator for Indian seafarers.
+> A privacy-focused, local-first NRI and sea-time tracker for Indian seafarers.
 
-- Website: https://helm-nri.vercel.app/
-- Product: HELM.SEATIME — NRI & Seatime Tracker
-- Audience: Indian seafarers tracking voyages, sailing days, NRI financial-year progress, and tax estimates.
+- Website: https://seatime.helmology.com/
+- Product: HELM.SEATIME — NRI Calculator & Sea Time Tracker
+- Audience: Indian seafarers tracking voyages, sailing days, financial-year day counts, sea time, and indicative Indian income-tax estimates.
 
 ## Public product capabilities
 
-- Sailing and voyage log
+- Voyage and sailing-day log
 - Indian financial-year day-count overview
-- NRI status progress estimates
-- Career seatime analytics
-- Indian income-tax estimates for old and new regimes
+- NRI residency progress estimates
+- Career sea-time analytics
+- Indicative Indian income-tax estimates for old and new regimes
 - Multiple local profiles
 - JSON export and import
-- Optional Google Authentication
+- Optional Google sign-in
+- Manual cloud backup and restore for signed-in users
 
 ## Data and privacy
 
-Voyage, profile, and document records are stored in browser storage on the current device. Google sign-in is optional authentication and does not currently provide voyage cloud backup or cross-device synchronization. Users should export and securely retain their own JSON backups.
+Voyage, profile, document, and settings data is stored locally in the browser as the primary copy. Signed-in users can manually back up and restore supported data through Firestore. This is not automatic synchronization; users must initiate backup and restore themselves. Keep independent exports of important records.
 
 ## Limitations
 
-Tax calculations are estimates for planning and are not tax, accounting, or legal advice. Verify current law and personal circumstances with a qualified professional.
+NRI day counts and tax calculations are planning aids, not determinations of legal residency or tax liability. Tax outputs are estimates, not tax, accounting, or legal advice. Verify current law and personal circumstances with a qualified professional.
 
 ## Documentation
 
