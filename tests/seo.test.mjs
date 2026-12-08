@@ -7,12 +7,19 @@ const html = read("../index.html");
 const robots = read("../public/robots.txt");
 const sitemap = read("../public/sitemap.xml");
 const llms = read("../public/llms.txt");
+const guideSlugs = [
+  "indian-nri-day-count-for-seafarers",
+  "documents-for-seafarer-day-count",
+  "indian-financial-year-for-seafarers",
+  "indian-tax-estimates-for-seafarers",
+  "track-sailing-days",
+  "sign-on-vs-sign-off-dates",
+  "sea-time-tracker-for-merchant-navy",
+  "prepare-sea-service-records",
+];
 const guidePages = [
   "../public/guides/index.html",
-  "../public/guides/indian-nri-day-count-for-seafarers/index.html",
-  "../public/guides/track-sailing-days/index.html",
-  "../public/guides/sea-time-tracker-for-merchant-navy/index.html",
-  "../public/guides/indian-tax-estimates-for-seafarers/index.html",
+  ...guideSlugs.map((slug) => `../public/guides/${slug}/index.html`),
 ].map(read);
 
 test("homepage exposes descriptive SEO metadata", () => {
@@ -45,9 +52,13 @@ test("XML sitemap contains all canonical public pages", () => {
     "https://seatime.helmology.com/",
     "https://seatime.helmology.com/guides/",
     "https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/",
-    "https://seatime.helmology.com/guides/track-sailing-days/",
-    "https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/",
+    "https://seatime.helmology.com/guides/documents-for-seafarer-day-count/",
+    "https://seatime.helmology.com/guides/indian-financial-year-for-seafarers/",
     "https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/",
+    "https://seatime.helmology.com/guides/track-sailing-days/",
+    "https://seatime.helmology.com/guides/sign-on-vs-sign-off-dates/",
+    "https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/",
+    "https://seatime.helmology.com/guides/prepare-sea-service-records/",
   ];
   for (const url of expectedUrls) assert.ok(sitemap.includes(`<loc>${url}</loc>`), url);
   assert.equal((sitemap.match(/<url>/g) || []).length, expectedUrls.length);
@@ -114,15 +125,30 @@ test("guide pages have unique canonical URLs and valid page metadata", () => {
 });
 
 test("guide hub and homepage link to each educational guide", () => {
-  const guideSlugs = [
-    "indian-nri-day-count-for-seafarers",
-    "track-sailing-days",
-    "sea-time-tracker-for-merchant-navy",
-    "indian-tax-estimates-for-seafarers",
-  ];
   for (const slug of guideSlugs) {
     assert.ok(guidePages[0].includes(`/guides/${slug}/`), `Guide hub missing ${slug}`);
     assert.ok(html.includes(`/guides/${slug}/`), `Homepage missing ${slug}`);
     assert.ok(llms.includes(`https://seatime.helmology.com/guides/${slug}/`), `llms.txt missing ${slug}`);
+  }
+});
+
+test("all eight articles show review dates and Article structured data", () => {
+  for (const page of guidePages.slice(1)) {
+    assert.match(page, /Reviewed: 8 December 2026/);
+    const marker = '<script type="application/ld+json">';
+    const start = page.indexOf(marker);
+    const end = page.indexOf("</script>", start);
+    const schema = JSON.parse(page.slice(start + marker.length, end).trim());
+    assert.equal(schema["@type"], "Article");
+    assert.equal(schema.dateModified, "2026-12-08");
+  }
+});
+
+test("guide-to-guide internal links use known public guide paths", () => {
+  const known = new Set(guideSlugs);
+  for (const page of guidePages.slice(1)) {
+    for (const match of page.matchAll(/href="\\/guides\\/([^/]+)\\/"/g)) {
+      assert.ok(known.has(match[1]), `Unknown guide link: ${match[1]}`);
+    }
   }
 });
