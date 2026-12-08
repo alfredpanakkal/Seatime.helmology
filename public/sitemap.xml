@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://seatime.helmology.com/</loc></url>
-  <url><loc>https://seatime.helmology.com/guides/</loc></url>
-  <url><loc>https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/</loc></url>
-  <url><loc>https://seatime.helmology.com/guides/track-sailing-days/</loc></url>
-  <url><loc>https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/</loc></url>
-  <url><loc>https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/</loc></url>
+  <url><loc>https://seatime.helmology.com/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/documents-for-seafarer-day-count/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/indian-financial-year-for-seafarers/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/track-sailing-days/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/sign-on-vs-sign-off-dates/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://seatime.helmology.com/guides/prepare-sea-service-records/</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>
