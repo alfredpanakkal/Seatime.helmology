@@ -29,10 +29,14 @@ NRI day counts and tax calculations are planning aids, not determinations of leg
 ## Public guides
 
 - [Seafarer guides](https://seatime.helmology.com/guides/)
-- [Indian NRI day count for seafarers](https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/)
-- [How to track sailing days](https://seatime.helmology.com/guides/track-sailing-days/)
-- [Sea time tracker for merchant navy officers](https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/)
-- [Indian tax estimates for seafarers](https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/)
+- [How Indian seafarers should track NRI days](https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/)
+- [Documents for seafarer travel-day records](https://seatime.helmology.com/guides/documents-for-seafarer-day-count/)
+- [Indian financial year explained for seafarers](https://seatime.helmology.com/guides/indian-financial-year-for-seafarers/)
+- [Indian income tax for seafarers](https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/)
+- [How to maintain a merchant navy voyage log](https://seatime.helmology.com/guides/track-sailing-days/)
+- [Sign-on vs sign-off dates](https://seatime.helmology.com/guides/sign-on-vs-sign-off-dates/)
+- [Merchant navy sea-time records](https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/)
+- [Check sea-service records before an examination](https://seatime.helmology.com/guides/prepare-sea-service-records/)
 
 ## Documentation
 

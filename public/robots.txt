@@ -1,6 +1,8 @@
+# Public crawler policy for HELM.SEATIME
 User-agent: *
 Allow: /
 
+# Source maps are build artifacts, not public content.
 Disallow: /*.map$
 
 Sitemap: https://seatime.helmology.com/sitemap.xml
