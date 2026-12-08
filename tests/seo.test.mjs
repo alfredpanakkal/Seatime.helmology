@@ -39,10 +39,18 @@ test("robots.txt declares the public XML sitemap", () => {
 });
 
 test("XML sitemap contains all canonical public pages", () => {
-  assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
-  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-  assert.match(sitemap, /<loc>https:\/\/seatime\.helmology\.com\/</);
-  assert.equal((sitemap.match(/<url>/g) || []).length, 1);
+  assert.match(sitemap, /^<\\?xml version="1\\.0" encoding="UTF-8"\\?>/);
+  assert.match(sitemap, /<urlset xmlns="http:\\/\\/www\\.sitemaps\\.org\\/schemas\\/sitemap\\/0\\.9">/);
+  const expectedUrls = [
+    "https://seatime.helmology.com/",
+    "https://seatime.helmology.com/guides/",
+    "https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/",
+    "https://seatime.helmology.com/guides/track-sailing-days/",
+    "https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/",
+    "https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/",
+  ];
+  for (const url of expectedUrls) assert.ok(sitemap.includes(`<loc>${url}</loc>`), url);
+  assert.equal((sitemap.match(/<url>/g) || []).length, expectedUrls.length);
 });
 
 test("static product introduction is outside the React mount root", () => {
