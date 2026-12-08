@@ -56,9 +56,12 @@ test("AI discovery file uses the current domain and accurate backup wording", ()
 });
 
 test("structured data describes the website, page, and application", () => {
-  const match = html.match(/<script type="application\\/ld\\+json">\\s*([\\s\\S]*?)\\s*<\\/script>/);
-  assert.ok(match, "JSON-LD script should be present");
-  const schema = JSON.parse(match[1]);
+  const marker = '<script type="application/ld+json">';
+  const start = html.indexOf(marker);
+  assert.notEqual(start, -1, "JSON-LD script should be present");
+  const end = html.indexOf("</script>", start);
+  assert.notEqual(end, -1, "JSON-LD script should be closed");
+  const schema = JSON.parse(html.slice(start + marker.length, end).trim());
   assert.equal(schema["@context"], "https://schema.org");
   assert.ok(Array.isArray(schema["@graph"]));
   const types = schema["@graph"].map((entry) => entry["@type"]);
