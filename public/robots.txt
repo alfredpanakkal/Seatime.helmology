@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Disallow: /*.map$
+
+Sitemap: https://seatime.helmology.com/sitemap.xml
