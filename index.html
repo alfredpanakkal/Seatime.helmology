@@ -77,11 +77,11 @@
         </div>
       </div>
     </div>
-    <main class="seo-guide" aria-labelledby="seo-guide-title">
+    <section class="seo-guide" aria-labelledby="seo-guide-title">
       <div class="seo-guide__inner">
         <header class="seo-guide__intro">
           <p class="seo-guide__eyebrow">A practical toolkit for Indian seafarers</p>
-          <h1 id="seo-guide-title">NRI Calculator and Sea Time Tracker for Indian Seafarers</h1>
+          <h1 id="seo-guide-title">NRI Calculator and Sea Time Tracker for Indian Seafarers</h2>
           <p class="seo-guide__lead">
             HELM.SEATIME helps merchant navy professionals organise voyage records,
             review sailing days by Indian financial year, follow NRI day-count progress,
@@ -91,7 +91,7 @@
         </header>
 
         <section aria-labelledby="seo-sailing-title">
-          <h2 id="seo-sailing-title">Track voyages and sailing days</h2>
+          <h3 id="seo-sailing-title">Track voyages and sailing days</h3>
           <p>
             Keep a structured sailing log with voyage dates and review recorded days
             across financial years. A consistent voyage history makes it easier to
@@ -100,7 +100,7 @@
         </section>
 
         <section aria-labelledby="seo-nri-title">
-          <h2 id="seo-nri-title">Review Indian NRI day-count progress</h2>
+          <h3 id="seo-nri-title">Review Indian NRI day-count progress</h3>
           <p>
             Use the financial-year overview to organise your travel-day records and
             monitor day-count progress against the residency thresholds you are
@@ -111,7 +111,7 @@
         </section>
 
         <section aria-labelledby="seo-seatime-title">
-          <h2 id="seo-seatime-title">Understand your accumulated sea time</h2>
+          <h3 id="seo-seatime-title">Understand your accumulated sea time</h3>
           <p>
             Review your recorded service through sea-time analytics. Keeping voyage
             entries together can help you maintain a clearer personal history of
@@ -120,7 +120,7 @@
         </section>
 
         <section aria-labelledby="seo-tax-title">
-          <h2 id="seo-tax-title">Explore indicative Indian income-tax estimates</h2>
+          <h3 id="seo-tax-title">Explore indicative Indian income-tax estimates</h3>
           <p>
             HELM.SEATIME includes estimates for India's old and new tax regimes to
             support early-stage planning. Outputs are indicative only and should be
@@ -130,7 +130,7 @@
         </section>
 
         <section aria-labelledby="seo-privacy-title">
-          <h2 id="seo-privacy-title">Local-first records and user-controlled backup</h2>
+          <h3 id="seo-privacy-title">Local-first records and user-controlled backup</h3>
           <p>
             Your voyage and profile records are stored in your browser on your
             device. Signed-in users can manually back up and restore supported data
@@ -140,7 +140,7 @@
         </section>
 
         <section class="seo-guide__faq" aria-labelledby="seo-faq-title">
-          <h2 id="seo-faq-title">Frequently asked questions</h2>
+          <h3 id="seo-faq-title">Frequently asked questions</h3>
           <details>
             <summary>Is HELM.SEATIME an NRI calculator for Indian seafarers?</summary>
             <p>
@@ -177,62 +177,55 @@
           professional tax or legal advice.
         </p>
       </div>
-    </main>
+    </section>
 
     <style>
       .seo-guide {
         padding: clamp(2.5rem, 7vw, 5.5rem) 1.25rem;
-        background: #f8fafc;
-        color: #172033;
-        border-top: 1px solid #e2e8f0;
+        background: var(--app-bg, #f8fafc);
+        color: var(--app-text, #172033);
+        border-top: 1px solid var(--app-border, #e2e8f0);
         font-family: Inter, system-ui, sans-serif;
       }
       .seo-guide__inner { max-width: 52rem; margin: 0 auto; }
       .seo-guide__intro { padding-bottom: 2rem; }
       .seo-guide__eyebrow {
-        margin: 0 0 .75rem; color: #0879b9; font-size: .75rem;
+        margin: 0 0 .75rem; color: var(--app-link, #0879b9); font-size: .75rem;
         font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
       }
-      .seo-guide h1 {
-        max-width: 46rem; margin: 0 0 1rem; color: #10243a;
+      .seo-guide h2 {
+        max-width: 46rem; margin: 0 0 1rem; color: var(--app-text, #10243a);
         font-size: clamp(2rem, 5vw, 3.35rem); line-height: 1.08;
         letter-spacing: -.045em; font-weight: 750;
       }
-      .seo-guide h2 {
-        margin: 2rem 0 .65rem; color: #10243a; font-size: 1.3rem;
+      .seo-guide h3 {
+        margin: 2rem 0 .65rem; color: var(--app-text, #10243a); font-size: 1.3rem;
         line-height: 1.25; letter-spacing: -.025em; font-weight: 700;
       }
       .seo-guide p {
-        max-width: 48rem; margin: 0; color: #475569;
+        max-width: 48rem; margin: 0; color: var(--app-muted, #475569);
         font-size: 1rem; line-height: 1.75;
       }
       .seo-guide__lead { font-size: 1.1rem !important; }
       .seo-guide__link {
         display: inline-flex; align-items: center; min-height: 44px;
         margin-top: 1.25rem; padding: .65rem 1rem; border-radius: 8px;
-        background: #0879b9; color: #fff; font-size: .9rem;
+        background: var(--app-primary, #0879b9); color: var(--app-primary-contrast, #fff); font-size: .9rem;
         font-weight: 650; text-decoration: none;
       }
-      .seo-guide__link:hover { background: #075f91; }
+      .seo-guide__link:hover { background: var(--app-primary-hover, #075f91); }
       .seo-guide__faq details {
-        margin-top: .65rem; padding: 1rem 1.1rem; border: 1px solid #dbe3ea;
-        border-radius: 10px; background: #fff;
+        margin-top: .65rem; padding: 1rem 1.1rem; border: 1px solid var(--app-border, #dbe3ea);
+        border-radius: 10px; background: var(--app-surface, #fff);
       }
       .seo-guide__faq summary {
-        color: #172033; font-weight: 650; cursor: pointer;
+        color: var(--app-text, #172033); font-weight: 650; cursor: pointer;
         line-height: 1.5;
       }
       .seo-guide__faq details p { margin-top: .65rem; font-size: .95rem; }
       .seo-guide__disclaimer {
         margin-top: 2rem !important; padding-top: 1rem;
-        border-top: 1px solid #dbe3ea; font-size: .85rem !important;
-      }
-      @media (prefers-color-scheme: dark) {
-        .seo-guide { background: #101a24; color: #e2e8f0; border-color: #263647; }
-        .seo-guide h1, .seo-guide h2, .seo-guide__faq summary { color: #f1f5f9; }
-        .seo-guide p { color: #b8c5d3; }
-        .seo-guide__faq details { background: #172535; border-color: #34495e; }
-        .seo-guide__disclaimer { border-color: #34495e; }
+        border-top: 1px solid var(--app-border, #dbe3ea); font-size: .85rem !important;
       }
       @media (max-width: 640px) {
         .seo-guide { padding-inline: 1rem; }
