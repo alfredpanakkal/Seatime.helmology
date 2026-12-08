@@ -26,6 +26,14 @@ Voyage, profile, document, and settings data is stored locally in the browser as
 
 NRI day counts and tax calculations are planning aids, not determinations of legal residency or tax liability. Tax outputs are estimates, not tax, accounting, or legal advice. Verify current law and personal circumstances with a qualified professional.
 
+## Public guides
+
+- [Seafarer guides](https://seatime.helmology.com/guides/)
+- [Indian NRI day count for seafarers](https://seatime.helmology.com/guides/indian-nri-day-count-for-seafarers/)
+- [How to track sailing days](https://seatime.helmology.com/guides/track-sailing-days/)
+- [Sea time tracker for merchant navy officers](https://seatime.helmology.com/guides/sea-time-tracker-for-merchant-navy/)
+- [Indian tax estimates for seafarers](https://seatime.helmology.com/guides/indian-tax-estimates-for-seafarers/)
+
 ## Documentation
 
 - [README](https://github.com/alfredpanakkal/Seatime.helmology/blob/main/README.md)
