@@ -7,6 +7,13 @@ const html = read("../index.html");
 const robots = read("../public/robots.txt");
 const sitemap = read("../public/sitemap.xml");
 const llms = read("../public/llms.txt");
+const guidePages = [
+  "../public/guides/index.html",
+  "../public/guides/indian-nri-day-count-for-seafarers/index.html",
+  "../public/guides/track-sailing-days/index.html",
+  "../public/guides/sea-time-tracker-for-merchant-navy/index.html",
+  "../public/guides/indian-tax-estimates-for-seafarers/index.html",
+].map(read);
 
 test("homepage exposes descriptive SEO metadata", () => {
   assert.match(html, /<title>HELM\.SEATIME – NRI Calculator &amp; Sea Time Tracker for Seafarers<\/title>/);
@@ -31,7 +38,7 @@ test("robots.txt declares the public XML sitemap", () => {
   assert.match(robots, /^Sitemap: https:\/\/seatime\.helmology\.com\/sitemap\.xml$/m);
 });
 
-test("XML sitemap contains only the canonical public homepage", () => {
+test("XML sitemap contains all canonical public pages", () => {
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(sitemap, /<loc>https:\/\/seatime\.helmology\.com\/</);
@@ -73,4 +80,40 @@ test("structured data describes the website, page, and application", () => {
   assert.ok(Array.isArray(application.featureList));
   assert.equal("aggregateRating" in application, false);
   assert.equal("offers" in application, false);
+});
+
+test("guide pages have unique canonical URLs and valid page metadata", () => {
+  const canonicalUrls = guidePages.map((page) => {
+    assert.match(page, /<title>[^<]+<\\/title>/);
+    assert.match(page, /<meta name="description" content="[^"]+"/);
+    assert.match(page, /<h1>[^<]+<\\/h1>/);
+    assert.match(page, /href="\\/guides\\/guides\\.css"/);
+    const canonical = page.match(/<link rel="canonical" href="([^"]+)"/);
+    assert.ok(canonical, "Each guide must declare a canonical URL");
+    const marker = '<script type="application/ld+json">';
+    const start = page.indexOf(marker);
+    const end = page.indexOf("</script>", start);
+    assert.notEqual(start, -1);
+    assert.notEqual(end, -1);
+    const schema = JSON.parse(page.slice(start + marker.length, end).trim());
+    assert.equal(schema.url, canonical[1]);
+    assert.ok(["WebPage", "CollectionPage"].includes(schema["@type"]));
+    return canonical[1];
+  });
+  assert.equal(new Set(canonicalUrls).size, guidePages.length);
+  for (const url of canonicalUrls) assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+});
+
+test("guide hub and homepage link to each educational guide", () => {
+  const guideSlugs = [
+    "indian-nri-day-count-for-seafarers",
+    "track-sailing-days",
+    "sea-time-tracker-for-merchant-navy",
+    "indian-tax-estimates-for-seafarers",
+  ];
+  for (const slug of guideSlugs) {
+    assert.ok(guidePages[0].includes(`/guides/${slug}/`), `Guide hub missing ${slug}`);
+    assert.ok(html.includes(`/guides/${slug}/`), `Homepage missing ${slug}`);
+    assert.ok(llms.includes(`https://seatime.helmology.com/guides/${slug}/`), `llms.txt missing ${slug}`);
+  }
 });
