@@ -39,8 +39,8 @@ test("robots.txt declares the public XML sitemap", () => {
 });
 
 test("XML sitemap contains all canonical public pages", () => {
-  assert.match(sitemap, /^<\\?xml version="1\\.0" encoding="UTF-8"\\?>/);
-  assert.match(sitemap, /<urlset xmlns="http:\\/\\/www\\.sitemaps\\.org\\/schemas\\/sitemap\\/0\\.9">/);
+  assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  assert.ok(sitemap.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
   const expectedUrls = [
     "https://seatime.helmology.com/",
     "https://seatime.helmology.com/guides/",
