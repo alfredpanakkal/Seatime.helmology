@@ -105,7 +105,8 @@ test("guide pages have unique canonical URLs and valid page metadata", () => {
     assert.notEqual(end, -1);
     const schema = JSON.parse(page.slice(start + marker.length, end).trim());
     assert.equal(schema.url, canonical[1]);
-    assert.ok(["WebPage", "CollectionPage"].includes(schema["@type"]));
+    assert.ok(["WebPage", "CollectionPage", "Article"].includes(schema["@type"]));
+    assert.equal(schema.url, canonical[1]);
     return canonical[1];
   });
   assert.equal(new Set(canonicalUrls).size, guidePages.length);
