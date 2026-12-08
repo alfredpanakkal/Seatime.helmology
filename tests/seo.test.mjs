@@ -146,7 +146,7 @@ test("all eight articles show review dates and Article structured data", () => {
 test("guide-to-guide internal links use known public guide paths", () => {
   const known = new Set(guideSlugs);
   for (const page of guidePages.slice(1)) {
-    for (const match of page.matchAll(/href="\\/guides\\/([^/]+)\\/"/g)) {
+    for (const match of page.matchAll(new RegExp('href="/guides/([^/]+)/"', "g"))) {
       assert.ok(known.has(match[1]), `Unknown guide link: ${match[1]}`);
     }
   }
