@@ -54,3 +54,20 @@ test("AI discovery file uses the current domain and accurate backup wording", ()
   assert.match(llms, /manually back up and restore/);
   assert.match(llms, /not automatic synchronization/);
 });
+
+test("structured data describes the website, page, and application", () => {
+  const match = html.match(/<script type="application\\/ld\\+json">\\s*([\\s\\S]*?)\\s*<\\/script>/);
+  assert.ok(match, "JSON-LD script should be present");
+  const schema = JSON.parse(match[1]);
+  assert.equal(schema["@context"], "https://schema.org");
+  assert.ok(Array.isArray(schema["@graph"]));
+  const types = schema["@graph"].map((entry) => entry["@type"]);
+  assert.ok(types.includes("WebSite"));
+  assert.ok(types.includes("WebPage"));
+  assert.ok(types.includes("SoftwareApplication"));
+  const application = schema["@graph"].find((entry) => entry["@type"] === "SoftwareApplication");
+  assert.equal(application.url, "https://seatime.helmology.com/");
+  assert.ok(Array.isArray(application.featureList));
+  assert.equal("aggregateRating" in application, false);
+  assert.equal("offers" in application, false);
+});
