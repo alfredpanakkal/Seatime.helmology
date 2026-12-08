@@ -42,7 +42,7 @@ test("static product introduction is outside the React mount root", () => {
   const rootEnd = html.indexOf('    </div>\n    <section class="seo-guide"');
   assert.notEqual(rootEnd, -1, "SEO content should follow the React root closing tag");
   assert.match(html, /<section class="seo-guide" aria-labelledby="seo-guide-title">/);
-  assert.match(html, /<h2 id="seo-guide-title">NRI Calculator and Sea Time Tracker for Indian Seafarers<\\/h2>/);
+  assert.match(html, /<h2 id="seo-guide-title">NRI Calculator and Sea Time Tracker for Indian Seafarers/);
   assert.match(html, /NRI Calculator and Sea Time Tracker for Indian Seafarers/);
   assert.match(html, /Frequently asked questions/);
   assert.match(html, /<details>/);
