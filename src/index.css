@@ -6,67 +6,78 @@
 }
 
 /*
- * Helm.Ports visual foundation adapted for Seatime.
- * Light mode follows the Ports palette; dark mode preserves its blue/sage
- * identity with maritime-appropriate contrast.
+ * Helm Moss semantic foundation for Seatime.
+ * Keep product-specific status colours in their domain components.
  */
 :root,
 [data-theme="slate-green"] {
   color-scheme: light;
   --app-bg: #FAFAF7;
   --app-surface: #FFFFFF;
-  --app-recessed: #F3F5F1;
-  --app-border: #E1E1DE;
+  --app-recessed: #F0F2EE;
+  --app-border: rgb(0 0 0 / 10%);
   --app-text: #1D211E;
   --app-muted: #5D665F;
-  --app-primary: #1DA1F2;
-  --app-primary-hover: #1688CC;
-  --app-primary-contrast: #10212B;
-  --app-light-accent: #E8F3EC;
-  --app-secondary: #A9D3BB;
-  --app-link: #0879B9;
-  --app-focus: #147DBA;
+  --app-primary: #2F6B4F;
+  --app-primary-hover: #285A43;
+  --app-primary-contrast: #FFFFFF;
+  --app-light-accent: #DDEFE0;
+  --app-secondary: #5D665F;
+  --app-link: #2F6B4F;
+  --app-focus: #2F6B4F;
+  --app-success: #2F6B4F;
+  --app-warning: #A16207;
+  --app-error: #B42318;
+  --app-info: #1D4ED8;
   --overlay-bg: rgba(18, 25, 22, 0.48);
   --app-card-radius: 12px;
-  --app-control-radius: 10px;
+  --app-control-radius: 8px;
 }
 
 [data-theme="dark-night"] {
   color-scheme: dark;
-  --app-bg: #101715;
-  --app-surface: #18211D;
-  --app-recessed: #202B25;
-  --app-border: #34433B;
-  --app-text: #F2F5F3;
-  --app-muted: #A5B2AA;
-  --app-primary: #55B8EE;
-  --app-primary-hover: #78C9F3;
-  --app-primary-contrast: #10212B;
-  --app-light-accent: #263B30;
-  --app-secondary: #A9D3BB;
-  --app-link: #78C9F3;
-  --app-focus: #78C9F3;
+  --app-bg: #0E1210;
+  --app-surface: #151A17;
+  --app-recessed: #1B211E;
+  --app-border: rgb(255 255 255 / 8%);
+  --app-text: #E9EDE9;
+  --app-muted: #9FA69F;
+  --app-primary: #8FCBA8;
+  --app-primary-hover: #B7E2C9;
+  --app-primary-contrast: #0E1210;
+  --app-light-accent: #1C2A22;
+  --app-secondary: #9FA69F;
+  --app-link: #B7E2C9;
+  --app-focus: #8FCBA8;
+  --app-success: #8FCBA8;
+  --app-warning: #D9A24A;
+  --app-error: #F08484;
+  --app-info: #93C5FD;
   --overlay-bg: rgba(3, 8, 6, 0.78);
   --app-card-radius: 12px;
-  --app-control-radius: 10px;
+  --app-control-radius: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
     color-scheme: dark;
-    --app-bg: #101715;
-    --app-surface: #18211D;
-    --app-recessed: #202B25;
-    --app-border: #34433B;
-    --app-text: #F2F5F3;
-    --app-muted: #A5B2AA;
-    --app-primary: #55B8EE;
-    --app-primary-hover: #78C9F3;
-    --app-primary-contrast: #10212B;
-    --app-light-accent: #263B30;
-    --app-secondary: #A9D3BB;
-    --app-link: #78C9F3;
-    --app-focus: #78C9F3;
+    --app-bg: #0E1210;
+    --app-surface: #151A17;
+    --app-recessed: #1B211E;
+    --app-border: rgb(255 255 255 / 8%);
+    --app-text: #E9EDE9;
+    --app-muted: #9FA69F;
+    --app-primary: #8FCBA8;
+    --app-primary-hover: #B7E2C9;
+    --app-primary-contrast: #0E1210;
+    --app-light-accent: #1C2A22;
+    --app-secondary: #9FA69F;
+    --app-link: #B7E2C9;
+    --app-focus: #8FCBA8;
+    --app-success: #8FCBA8;
+    --app-warning: #D9A24A;
+    --app-error: #F08484;
+    --app-info: #93C5FD;
     --overlay-bg: rgba(3, 8, 6, 0.78);
   }
 }
@@ -272,6 +283,16 @@ body,
   transition-duration: 150ms;
 }
 
+:where(button[aria-label], a[aria-label]) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.page button:not(.unstyled),
+#page-dashboard button:not(.unstyled) {
+  min-height: 44px;
+}
+
 :where(button, a, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--app-focus);
   outline-offset: 2px;
@@ -362,7 +383,7 @@ body,
 .page:not(#page-dashboard) input:not([type="checkbox"]):not([type="radio"]),
 .page:not(#page-dashboard) select,
 .page:not(#page-dashboard) textarea {
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 8px;
   border-color: var(--app-border);
   background-color: var(--app-surface);

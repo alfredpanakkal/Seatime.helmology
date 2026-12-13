@@ -594,7 +594,7 @@ export default function App() {
             setUsdInrRate(settings.usdInrRate);
             safeSetLocalStorageItem(EXCH_RATE_KEY, String(settings.usdInrRate));
           }
-          if (["dark-night", "slate-green"].includes(settings.themePreset)) {
+          if (["system", "dark-night", "slate-green"].includes(settings.themePreset)) {
             setThemePreset(settings.themePreset);
             safeSetLocalStorageItem(THEME_PRESET_KEY, settings.themePreset);
           }
@@ -678,7 +678,7 @@ export default function App() {
       profiles: serializedProfiles,
       activeProfileId: savedProfiles.activeProfileId,
       documents,
-      settings: { fontScale, usdInrRate, themePreset: themePreset as "dark-night" | "slate-green" },
+      settings: { fontScale, usdInrRate, themePreset: themePreset as "system" | "dark-night" | "slate-green" },
       lastUpdated: localUpdatedAt,
     };
   };
