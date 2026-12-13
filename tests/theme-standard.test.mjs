@@ -52,3 +52,14 @@ test("standalone 404 uses the saved theme and Helm Moss palette", () => {
   assert.ok(page.includes("#8FCBA8"));
   assert.ok(page.includes('[data-theme="system"]'));
 });
+
+test("shared brand fallbacks no longer use the retired Ports blue", () => {
+  const css = read("../src/index.css");
+  const dashboard = read("../src/components/Dashboard.tsx");
+  const analytics = read("../src/components/SeatimeAnalytics.tsx");
+  for (const retired of ["#1DA1F2", "#1688CC", "#0879B9", "#147DBA", "#55B8EE", "#78C9F3"]) {
+    assert.ok(!css.includes(retired), `Retired brand token remains in CSS: ${retired}`);
+    assert.ok(!dashboard.includes(retired), `Retired dashboard fallback remains: ${retired}`);
+    assert.ok(!analytics.includes(retired), `Retired analytics fallback remains: ${retired}`);
+  }
+});
