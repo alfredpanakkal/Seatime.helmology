@@ -17,8 +17,6 @@
         } catch {
           // Private browsing/storage restrictions fall back to the system setting.
         }
-        const dark = theme === "dark-night" ||
-          (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = theme;
         const media = window.matchMedia("(prefers-color-scheme: dark)");
         const updateThemeColor = () => {

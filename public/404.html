@@ -14,8 +14,6 @@
     const saved = localStorage.getItem("seafarer_theme_preset");
     if (saved === "slate-green" || saved === "dark-night" || saved === "system") theme = saved;
   } catch {}
-  const dark = theme === "dark-night" ||
-    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = theme;
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   const updateThemeColor = () => {

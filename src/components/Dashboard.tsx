@@ -122,7 +122,7 @@ export default function Dashboard({
     const data = fyKeys.map((key) => fyData[key].outsideDays);
     const themeStyles = getComputedStyle(document.documentElement);
     const chartAccent =
-      themeStyles.getPropertyValue("--app-primary").trim() || "#1DA1F2";
+      themeStyles.getPropertyValue("--app-primary").trim() || "#2F6B4F";
     const chartTextColor =
       themeStyles.getPropertyValue("--app-muted").trim() || "#5D665F";
     const bgColors = fyKeys.map(() => chartAccent);
