@@ -20,9 +20,15 @@
         const dark = theme === "dark-night" ||
           (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = dark ? "dark" : "light";
-        const themeColor = document.getElementById("theme-color");
-        if (themeColor) themeColor.content = dark ? "#0E1210" : "#FAFAF7";
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const updateThemeColor = () => {
+          const selected = document.documentElement.dataset.theme;
+          const isDark = selected === "dark-night" || (selected === "system" && media.matches);
+          const themeColor = document.getElementById("theme-color");
+          if (themeColor) themeColor.content = isDark ? "#0E1210" : "#FAFAF7";
+        };
+        updateThemeColor();
+        media.addEventListener("change", updateThemeColor);
       })();
     </script>
     

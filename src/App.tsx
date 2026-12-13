@@ -159,7 +159,19 @@ export default function App() {
   const fontFamily = "font-inter";
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", themePreset);
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const updateTheme = () => {
+      root.setAttribute("data-theme", themePreset);
+      const isDark = themePreset === "dark-night" || (themePreset === "system" && media.matches);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute(
+        "content",
+        isDark ? "#0E1210" : "#FAFAF7",
+      );
+    };
+    updateTheme();
+    media.addEventListener("change", updateTheme);
+    return () => media.removeEventListener("change", updateTheme);
   }, [themePreset]);
 
   useEffect(() => {
