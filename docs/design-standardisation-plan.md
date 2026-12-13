@@ -46,6 +46,8 @@
 | `index.html` | Add a small pre-hydration theme bootstrap using the established key; update static theme colours and loading shell to Moss/Inter; remove Cinzel request. Preserve SEO, structured data, PWA metadata and entry point. |
 | `src/App.tsx` | Preserve theme state/key; allow System when importing existing backup settings; keep export compatibility and all data structures untouched. |
 | `src/components/About.tsx` | Ensure appearance choices remain System/Light/Dark and meet minimum target size; retain text-scale control and existing settings workflow. |
+| `src/components/Dashboard.tsx` | Replace the legacy blue chart fallback with the shared Moss accent; retain the chart data and semantic status colours. |
+| `src/components/SeatimeAnalytics.tsx` | Replace legacy blue chart fallbacks with the shared Moss accent; retain chart series and numeric presentation. |
 | `src/main.tsx` | Replace raw-diagnostic failure UI with a plain-language, branded recovery screen; keep technical details in developer console only. |
 | `public/404.html` | Align standalone 404 with Moss and the saved System/Light/Dark preference; retain Seatime recovery copy and standalone resilience. |
 | `design-system.md` | Replace obsolete Ports-blue/2-theme guidance with the central Helm Moss contract and document Seatime-specific exceptions. |
