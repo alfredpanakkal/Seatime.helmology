@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, getIdTokenResult } from "firebase/auth";
-import { auth } from "../lib/firebase";
+import { auth, isFirebaseConfigured } from "../lib/firebase";
 import {
   Anchor,
   Download,
@@ -66,6 +66,13 @@ export default function About({
   const [showPrivacyChoices, setShowPrivacyChoices] = useState(false);
 
   useEffect(() => {
+    // Firebase is optional in preview/offline deployments. Do not pass a
+    // missing Auth instance to the Firebase listener; About must still render.
+    if (!isFirebaseConfigured || !auth) {
+      setIsAdminLoggedIn(false);
+      return;
+    }
+
     let isActive = true;
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
