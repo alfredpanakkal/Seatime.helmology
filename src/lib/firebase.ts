@@ -1,5 +1,5 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
 
 // Firebase web configuration is public client configuration. Vite exposes VITE_*
 // values in the browser bundle; never put service-account keys or other server
@@ -22,8 +22,11 @@ export const isFirebaseConfigured = [
   firebaseConfig.appId,
 ].every((value) => value.trim().length > 0);
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+// Do not initialise Firebase with an empty config. Preview deployments without
+// optional Firebase variables must still load the local-first application.
+const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth = (app ? getAuth(app) : null) as Auth;
 export const googleProvider = new GoogleAuthProvider();
 
-export default app;
+// Cloud backup code is only reachable after Firebase authentication succeeds.
+export default app as FirebaseApp;

@@ -159,7 +159,19 @@ export default function App() {
   const fontFamily = "font-inter";
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", themePreset);
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const updateTheme = () => {
+      root.setAttribute("data-theme", themePreset);
+      const isDark = themePreset === "dark-night" || (themePreset === "system" && media.matches);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute(
+        "content",
+        isDark ? "#0E1210" : "#FAFAF7",
+      );
+    };
+    updateTheme();
+    media.addEventListener("change", updateTheme);
+    return () => media.removeEventListener("change", updateTheme);
   }, [themePreset]);
 
   useEffect(() => {
@@ -594,7 +606,7 @@ export default function App() {
             setUsdInrRate(settings.usdInrRate);
             safeSetLocalStorageItem(EXCH_RATE_KEY, String(settings.usdInrRate));
           }
-          if (["dark-night", "slate-green"].includes(settings.themePreset)) {
+          if (["system", "dark-night", "slate-green"].includes(settings.themePreset)) {
             setThemePreset(settings.themePreset);
             safeSetLocalStorageItem(THEME_PRESET_KEY, settings.themePreset);
           }
@@ -678,7 +690,7 @@ export default function App() {
       profiles: serializedProfiles,
       activeProfileId: savedProfiles.activeProfileId,
       documents,
-      settings: { fontScale, usdInrRate, themePreset: themePreset as "dark-night" | "slate-green" },
+      settings: { fontScale, usdInrRate, themePreset: themePreset as "system" | "dark-night" | "slate-green" },
       lastUpdated: localUpdatedAt,
     };
   };

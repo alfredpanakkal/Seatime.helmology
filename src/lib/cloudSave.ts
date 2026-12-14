@@ -16,7 +16,7 @@ export interface CloudBackupData {
   settings: {
     fontScale: number;
     usdInrRate: number;
-    themePreset: "dark-night" | "slate-green";
+    themePreset: "system" | "dark-night" | "slate-green";
   };
   lastUpdated: string;
 }
@@ -65,7 +65,7 @@ function validateBackup(value: unknown): CloudBackupData {
   if (!isRecord(settings) ||
       ![90, 100, 110].includes(settings.fontScale) ||
       !Number.isFinite(settings.usdInrRate) || settings.usdInrRate <= 0 ||
-      !["dark-night", "slate-green"].includes(settings.themePreset)) {
+      !["system", "dark-night", "slate-green"].includes(settings.themePreset)) {
     throw new Error("Cloud backup contains invalid application settings.");
   }
 

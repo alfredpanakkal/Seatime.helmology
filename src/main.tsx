@@ -8,8 +8,6 @@ interface StartupErrorBoundaryProps {
 
 interface StartupErrorBoundaryState {
   hasError: boolean;
-  error: Error | null;
-  componentStack: string;
 }
 
 class StartupErrorBoundary extends Component<
@@ -18,8 +16,6 @@ class StartupErrorBoundary extends Component<
 > {
   state: StartupErrorBoundaryState = {
     hasError: false,
-    error: null,
-    componentStack: "",
   };
 
   static getDerivedStateFromError(): Partial<StartupErrorBoundaryState> {
@@ -27,96 +23,46 @@ class StartupErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // Keep diagnostics in the developer console; never expose stack traces in the UI.
     console.error("Application startup/render failed:", error, info.componentStack);
-    this.setState({ error, componentStack: info.componentStack || "" });
   }
 
   render() {
     return this.state.hasError
-      ? <StartupFailure error={this.state.error} componentStack={this.state.componentStack} />
+      ? <StartupFailure />
       : this.props.children;
   }
 }
 
-function formatError(error: unknown): string {
-  if (error instanceof Error) {
-    const details = [`${error.name}: ${error.message}`];
-    if (error.stack) details.push(`Stack trace:\n${error.stack}`);
-    if (error.cause !== undefined) {
-      details.push(`Cause: ${error.cause instanceof Error ? error.cause.stack || error.cause.message : String(error.cause)}`);
-    }
-    return details.join("\n\n");
-  }
-
-  if (typeof error === "string") return error;
-  try {
-    return JSON.stringify(error, null, 2) || String(error);
-  } catch {
-    return String(error);
-  }
-}
-
-function StartupFailure({
-  error,
-  componentStack = "",
-}: {
-  error: unknown;
-  componentStack?: string;
-}) {
-  const errorDetails = [
-    formatError(error),
-    componentStack ? `React component stack:\n${componentStack}` : "",
-    `Browser: ${navigator.userAgent}`,
-    `Page: ${window.location.origin}${window.location.pathname}`,
-    `Time: ${new Date().toISOString()}`,
-  ].filter(Boolean).join("\n\n");
-
-  const copyDiagnostics = async () => {
-    const textArea = document.getElementById("startup-error-details") as HTMLTextAreaElement | null;
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-      await navigator.clipboard.writeText(errorDetails);
-    } catch {
-      textArea?.focus();
-      textArea?.select();
-    }
-  };
-
+function StartupFailure() {
   return (
-    <main role="alert" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--app-bg)] px-5 py-8 text-center text-app">
-      <h1 className="text-lg font-semibold">HELM.SEATIME could not start</h1>
-      <p className="max-w-md text-sm text-muted-app">
-        The application encountered an error while loading. Your device-stored
-        voyage data has not been cleared. The technical details are shown below.
-      </p>
-      <section className="w-full max-w-2xl text-left">
-        <h2 className="mb-2 text-sm font-semibold">Error details</h2>
-        <textarea
-          id="startup-error-details"
-          aria-label="Technical error details"
-          readOnly
-          value={errorDetails}
-          rows={12}
-          className="w-full rounded-lg border border-app bg-surface p-3 font-mono text-xs leading-5 text-app"
-        />
-        <button
-          type="button"
-          onClick={copyDiagnostics}
-          className="mt-2 min-h-11 w-full rounded-xl bg-[var(--app-primary)] px-4 py-3 text-sm font-semibold text-[var(--app-primary-contrast)]"
-        >
-          Copy error details
-        </button>
-        <p className="mt-2 text-xs text-muted-app">
-          If copying does not work, long-press the error text above and select it.
+    <main
+      role="alert"
+      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--app-bg)] px-5 py-8 text-center text-app"
+    >
+      <div className="w-full max-w-md space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--app-primary)]">
+          HELM.SEATIME
         </p>
-      </section>
+        <h1 className="text-xl font-semibold">We couldn't open your sea-time workspace.</h1>
+        <p className="text-sm leading-6 text-muted-app">
+          Something went wrong while loading the application. Your saved voyage
+          records remain on this device. Reload the page to try again.
+        </p>
+      </div>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="min-h-11 rounded-xl border border-app px-4 py-3 text-sm font-semibold text-app"
+        className="min-h-11 rounded-lg bg-[var(--app-primary)] px-5 py-3 text-sm font-semibold text-[var(--app-primary-contrast)]"
       >
-        Reload application
+        Reload HELM.SEATIME
       </button>
+      <a
+        href="https://helmology.com/"
+        className="inline-flex min-h-11 items-center px-4 text-sm font-medium text-[var(--app-link)] underline-offset-4 hover:underline"
+      >
+        Visit Helmology
+      </a>
     </main>
   );
 }
@@ -127,11 +73,11 @@ const root = createRoot(rootElement);
 
 function showFatalError(error: unknown) {
   console.error("Uncaught application error:", error);
-  root.render(<StartupFailure error={error} />);
+  root.render(<StartupFailure />);
 }
 
 // Capture uncaught runtime errors and rejected promises as well as React render
-// failures, so mobile users can read and share diagnostics without DevTools.
+// failures, so users can recover without seeing internal diagnostics.
 window.addEventListener("error", (event) => {
   if (event.error || event.message) {
     const error = event.error || new Error(event.message);

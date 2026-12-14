@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, getIdTokenResult } from "firebase/auth";
-import { auth } from "../lib/firebase";
+import { auth, isFirebaseConfigured } from "../lib/firebase";
 import {
   Anchor,
   Download,
@@ -66,6 +66,13 @@ export default function About({
   const [showPrivacyChoices, setShowPrivacyChoices] = useState(false);
 
   useEffect(() => {
+    // Firebase is optional in preview/offline deployments. Do not pass a
+    // missing Auth instance to the Firebase listener; About must still render.
+    if (!isFirebaseConfigured || !auth) {
+      setIsAdminLoggedIn(false);
+      return;
+    }
+
     let isActive = true;
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -266,7 +273,7 @@ export default function About({
                       type="button"
                       aria-pressed={themePreset === theme.id}
                       onClick={() => onUpdateThemePreset(theme.id)}
-                      className={`px-3 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
+                      className={`min-h-11 px-3 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
                         themePreset === theme.id
                           ? "bg-surface border-app text-app"
                           : "bg-surface border-app text-muted-app hover:text-app"
@@ -287,7 +294,7 @@ export default function About({
                 <div className="flex items-center gap-1 bg-surface p-1 rounded-lg border border-app">
                   <button
                     onClick={() => onUpdateFontScale(90)}
-                    className={`px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale <= 90 ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
+                    className={`min-h-11 min-w-11 px-3 py-1.5 flex items-center justify-center rounded-md text-xs font-bold cursor-pointer transition-all border-none ${fontScale <= 90 ? "bg-[var(--app-primary)] text-[var(--app-primary-contrast)] shadow-sm" : "bg-transparent text-muted-app hover:text-app"}`}
                   >
                     Small
                   </button>
