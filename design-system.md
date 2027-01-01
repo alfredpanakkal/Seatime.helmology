@@ -68,10 +68,12 @@ Use green for brand actions, links and selected navigation. Keep amber for warni
 
 ## 6. Responsive behaviour
 
-- Phones: 320–430px, single-column content, safe-area-aware bottom navigation and contained table scrolling.
+- Phones: 320–430px, compact content with a single consistent 16px page gutter, safe-area-aware bottom navigation and contained table scrolling.
+- The mobile bottom bar shows four primary destinations plus More (five visible controls); secondary destinations remain accessible from More.
+- The dashboard uses a full-width NRI summary with a two-column grid for supporting metrics where content permits. NRI and financial-year summaries use compact empty states, and analytics cards reduce padding on phones while keeping table scrolling contained.
 - Tablets: 768–1023px, collapse multi-column content in a logical reading order.
 - Desktop: 1024px and wider, retain the sidebar and readable content width.
-- Test 320px, 360px, 390px, 768px, 1024px and 1440px viewports.
+- Test 320px, 360px, 390px, 430px, 768px, 1024px and 1440px viewports.
 - Browser zoom and the font-scale control must remain usable.
 
 ## 7. Accessibility and motion
@@ -97,3 +99,24 @@ Design changes must not alter calculation algorithms, voyage records, financial-
 ## 10. Verification
 
 Use `npm test`, `npm run lint` and `npm run build`. Run `npm run test:rules` when Firestore rules change. Check System/Light/Dark persistence, theme bootstrap, backup import, startup recovery, 404 rendering, reduced motion, keyboard focus and responsive layouts. Record any environment-dependent check that could not be run.
+
+ 
+## Simple and Advanced interface modes
+
+- The default interface mode is **Simple**. It keeps the dashboard and Sailing Log as the primary destinations and prioritises the active-contract calculator.
+- **Advanced** reveals the full navigation, dashboard quick actions, voyage-history panel and financial-year charting without changing the underlying page identifiers or calculation behaviour.
+- Store this presentation preference separately from voyage/profile data. It must never be included in the voyage backup schema or cloud backup payload.
+- Switching back to Simple from an advanced-only page returns the user to Dashboard; it must not clear, migrate or rewrite their voyage records.
+- Keep the mode selector keyboard-operable, visibly selected, and available at mobile and desktop widths.
+
+
+## 11. Mobile-first content and density rules
+
+- Mobile working views are calculator-first: hide the long-form homepage SEO guide, article collection and FAQ block below the application at widths below 768px. Keep dedicated guide URLs intact and retain the long-form guide on desktop.
+- Do not hide essential calculator instructions, validation, legal/tax disclaimers or contextual warnings. Those belong beside the relevant input or result.
+- Use compact mobile card padding (normally 12–16px) and tighter section gaps. Apply exceptions where a complex form or result needs additional breathing room.
+- Group related metrics into compact grids when labels remain readable. Avoid forcing three narrow columns on small phones; use two columns where that improves scanning.
+- Keep primary calculator inputs, action and result in one clear workflow. Secondary details may follow, but do not add nested menus for simple choices.
+- Preserve minimum 44px interactive targets even when surrounding cards are reduced.
+- Simple/Advanced controls and responsive content visibility are independent: Advanced must not restore long-form articles or FAQs on mobile.
+- Desktop retains educational content and detailed reading areas; do not remove dedicated guide routes or their content as part of mobile simplification.

@@ -218,7 +218,7 @@ export default function CloudAuthModal({
               <h2 id="access-dialog-title" className="text-sm font-bold">
                 {screen === "choice" ? "Welcome to Helm.seatime" : screen === "offline" ? "Offline mode" : screen === "online" ? "Online sign-in" : screen === "email" ? "Email & password" : "Phone verification"}
               </h2>
-              <p className="text-[11px] text-muted-app">
+              <p className="text-xs text-muted-app">
                 {screen === "choice" ? "Choose how you want to use the app" : "Your records stay local unless you choose a manual cloud backup"}
               </p>
             </div>
@@ -319,7 +319,7 @@ export default function CloudAuthModal({
                     <div>
                       <p className="text-xs font-semibold">Cloud backup</p>
                       <p className="mt-1 text-xs leading-relaxed text-muted-app">Manual backup only. Local storage remains the primary copy.</p>
-                      {lastBackupAt && <p className="mt-2 text-[11px] text-muted-app">Last successful backup: {new Date(lastBackupAt).toLocaleString()}</p>}
+                      {lastBackupAt && <p className="mt-2 text-xs text-muted-app">Last successful backup: {new Date(lastBackupAt).toLocaleString()}</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <button onClick={onBackupToCloud} disabled={isCloudSaveBusy} className={primaryButtonClass}>
@@ -382,7 +382,7 @@ export default function CloudAuthModal({
               setScreen(screen === "choice" ? "choice" : screen === "email" || screen === "phone" ? "online" : "choice");
               setConfirmation(null);
             }}
-            className="flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-app hover:text-app"
+            className="flex min-h-11 items-center gap-1.5 text-xs font-medium text-muted-app hover:text-app"
           >
             {screen !== "choice" && <ArrowLeft className="h-3.5 w-3.5" />}
             {screen === "choice" ? (
@@ -393,7 +393,7 @@ export default function CloudAuthModal({
             {cloudAccount && screen !== "choice" && (
               <button onClick={onExportJSON} className="flex items-center gap-1 text-xs font-medium text-muted-app hover:text-app"><Download className="h-3.5 w-3.5" /> Export JSON</button>
             )}
-            <button onClick={onClose} className="min-h-9 rounded-lg px-3 text-xs font-semibold text-muted-app hover:bg-surface hover:text-app">Close</button>
+            <button onClick={onClose} className="min-h-11 rounded-lg px-3 text-xs font-semibold text-muted-app hover:bg-surface hover:text-app">Close</button>
           </div>
         </footer>
       </section>

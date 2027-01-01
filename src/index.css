@@ -344,9 +344,10 @@ body,
 @media (max-width: 639px) {
   .dashboard-container { padding-inline: 14px; }
   .dashboard-heading { padding-bottom: 0.9rem; }
-  .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
-  .dashboard-nri-panel, .dashboard-stat--sea, .dashboard-stat--departure { grid-column: 1 / -1; }
-  .dashboard-stat { min-height: 108px; }
+  .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-nri-panel { grid-column: 1 / -1; padding: 1rem; }
+  .dashboard-stat--sea, .dashboard-stat--departure { grid-column: span 1; }
+  .dashboard-stat { min-height: 104px; padding: 0.875rem; }
   .dashboard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-action { width: 100%; }
   .dashboard-action--primary { grid-column: 1 / -1; }
@@ -361,7 +362,7 @@ body,
   width: 100%;
   max-width: 1320px;
   margin-inline: auto;
-  padding: clamp(1rem, 2.5vw, 2rem);
+  padding: 0;
   color: var(--app-text);
 }
 .page:not(#page-dashboard) h1 {
@@ -446,7 +447,7 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
 }
 @media (max-width: 767px) {
   .page:not(#page-dashboard) {
-    padding: 1rem 0.875rem calc(1.5rem + env(safe-area-inset-bottom));
+    padding: 0;
   }
   .page:not(#page-dashboard) .overflow-x-auto {
     -webkit-overflow-scrolling: touch;
@@ -461,5 +462,127 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile-first refinements: compact metrics, readable controls and safe navigation. */
+@media (max-width: 639px) {
+  .dashboard-stat > p:first-child { font-size: 0.75rem; letter-spacing: 0.045em; }
+  .dashboard-stat > p:nth-child(2) { font-size: clamp(1.35rem, 6vw, 1.75rem); }
+  .page:not(#page-dashboard) .page-header { margin-bottom: 1.125rem; }
+  nav[aria-label="Primary navigation"] {
+    min-height: calc(4.25rem + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav[aria-label="Primary navigation"] button span { font-size: 0.75rem; line-height: 1rem; }
+}
+
+
+/* Compact mobile treatment for secondary data and reporting screens. */
+@media (max-width: 639px) {
+  #page-nri .card-surface,
+  #page-fy .card-surface,
+  #page-sea .card-surface {
+    border-radius: 0.75rem;
+  }
+
+  #page-nri .grid.grid-cols-2 { gap: 0.75rem; }
+  #page-nri .card-surface.rounded-3xl { padding: 1rem; }
+  #page-fy .card-surface.rounded-2xl { padding: 1rem; }
+  #page-sea .card-surface.rounded-2xl { padding: 1rem; }
+
+  #page-fy .overflow-x-auto,
+  #page-nri .overflow-x-auto,
+  #page-sea .overflow-x-auto {
+    max-width: 100%;
+  }
+
+  #page-fy table,
+  #page-nri table,
+  #page-sea table {
+    font-size: 0.75rem;
+  }
+
+  #page-fy th,
+  #page-nri th,
+  #page-sea th {
+    white-space: nowrap;
+  }
+
+  #page-sea canvas {
+    max-width: 100%;
+  }
+}
+
+
+/* Mobile UX follow-up: compact information density without changing desktop layouts. */
+@media (max-width: 639px) {
+  /* Keep working views concise: reduce oversized outer panels and repeated card padding. */
+  .page:not(#page-dashboard) .card-surface,
+  .page:not(#page-dashboard) .app-card {
+    padding: 0.875rem;
+    border-radius: 0.75rem;
+  }
+
+  /* Preserve deliberate spacing around the main page heading and primary workflow. */
+  .page:not(#page-dashboard) .page-header {
+    margin-bottom: 0.875rem;
+  }
+
+  #page-nri .grid.grid-cols-2 {
+    gap: 0.625rem;
+  }
+
+  #page-nri .card-surface.rounded-3xl,
+  #page-fy .card-surface.rounded-2xl,
+  #page-sea .card-surface.rounded-2xl {
+    padding: 0.875rem;
+  }
+
+  /* Sea-time statistics should share the first viewport where their labels allow. */
+  #page-sea .grid.grid-cols-1.sm\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  #page-sea .grid.grid-cols-1.sm\:grid-cols-3 > .card-surface {
+    min-width: 0;
+    padding: 0.75rem;
+  }
+
+  /* Dashboard: tighten the main summary and grouped secondary information. */
+  .dashboard-metrics {
+    gap: 0.625rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-nri-panel,
+  .dashboard-contract-panel,
+  .dashboard-ledger,
+  .dashboard-chart {
+    padding: 0.875rem;
+  }
+
+  .dashboard-contract-panel {
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-stat {
+    min-height: 88px;
+    padding: 0.75rem;
+  }
+
+  .dashboard-data-grid {
+    gap: 0.625rem;
+  }
+
+  /* Voyage summaries remain easy to tap but take less vertical space. */
+  #page-log .card-surface {
+    padding: 0.875rem;
+  }
+
+  /* Tax result panels are compact while input controls retain 44px targets. */
+  #page-tax .card-surface {
+    padding: 0.875rem;
   }
 }

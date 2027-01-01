@@ -121,7 +121,7 @@ export default function SailingLog({
             <div className="text-xl md:text-2xl font-extrabold text-app font-mono tabular-nums mt-1">
               {totalVoyages}
             </div>
-            <div className="text-[11px] text-muted-app font-semibold uppercase tracking-wider">
+            <div className="text-xs text-muted-app font-semibold uppercase tracking-wider">
               Voyages Logged
             </div>
           </div>
@@ -132,7 +132,7 @@ export default function SailingLog({
             <div className="text-base font-extrabold text-app truncate max-w-full mt-1">
               {latestVessel}
             </div>
-            <div className="text-[11px] text-muted-app font-semibold uppercase tracking-wider">
+            <div className="text-xs text-muted-app font-semibold uppercase tracking-wider">
               Latest Vessel
             </div>
           </div>
@@ -143,7 +143,7 @@ export default function SailingLog({
             <div className="text-xl md:text-2xl font-extrabold text-app font-mono tabular-nums mt-1">
               {currentFYDays}
             </div>
-            <div className="text-[11px] text-muted-app font-semibold uppercase tracking-wider">
+            <div className="text-xs text-muted-app font-semibold uppercase tracking-wider">
               Days this FY
             </div>
           </div>
@@ -154,16 +154,16 @@ export default function SailingLog({
             <div className="text-xl md:text-2xl font-extrabold text-app font-mono tabular-nums mt-1">
               {longestDays > 0 ? `${longestDays}d` : "0"}
             </div>
-            <div className="text-[11px] text-muted-app font-semibold uppercase tracking-wider">
+            <div className="text-xs text-muted-app font-semibold uppercase tracking-wider">
               Longest Voyage
             </div>
           </div>
         </div>
 
         {/* Voyage Entries Controls */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 bg-recessed p-3 rounded-2xl border border-app">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1">
-            <div className="relative flex-1 min-w-[180px]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-4 bg-recessed p-2.5 sm:p-3 rounded-xl border border-app">
+          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 min-w-0 basis-full sm:basis-[180px]">
               <Search className="w-3.5 h-3.5 text-muted-app absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -177,7 +177,7 @@ export default function SailingLog({
             <select
               value={portFilter}
               onChange={(e) => setPortFilter(e.target.value)}
-              className="bg-surface border border-app text-xs text-app rounded-xl px-3 py-1.5 outline-none focus:border-[var(--app-focus)]"
+              className="w-full sm:w-auto min-w-0 flex-1 bg-surface border border-app text-sm text-app rounded-lg px-3 py-1.5 outline-none focus:border-[var(--app-focus)]"
             >
               <option value="all">All Port Types</option>
               <option value="indian">Indian CDC</option>
@@ -185,10 +185,10 @@ export default function SailingLog({
             </select>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex w-full md:w-auto items-center gap-2 shrink-0">
             <button
               onClick={() => setIsTranscriptOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-[var(--app-primary-contrast)] cursor-pointer flex items-center gap-1.5 border-none shadow-sm"
+              className="min-h-11 flex-1 md:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-[var(--app-primary-contrast)] cursor-pointer flex items-center justify-center gap-1.5 border-none"
             >
               <FileText className="w-3.5 h-3.5" /> Sea Time Transcript
             </button>
@@ -197,8 +197,10 @@ export default function SailingLog({
             <div className="relative">
               <button
                 onClick={() => setIsExportOpen(!isExportOpen)}
-                className="p-1.5 px-2.5 rounded-xl text-xs font-semibold bg-surface border border-app text-app hover:bg-recessed cursor-pointer select-none flex items-center gap-1 shadow-sm"
+                className="min-h-11 min-w-11 p-1.5 px-2.5 rounded-lg text-xs font-semibold bg-surface border border-app text-app hover:bg-recessed cursor-pointer select-none flex items-center justify-center gap-1"
                 title="More actions"
+                aria-label="More sailing log actions"
+                aria-expanded={isExportOpen}
               >
                 <MoreHorizontal className="w-4 h-4 text-app" />
               </button>
@@ -334,15 +336,17 @@ export default function SailingLog({
                     <div className="flex gap-1.5 flex-shrink-0">
                       <button
                         onClick={() => onOpenVoyageModal(s.id)}
-                        className="w-8 h-8 rounded-lg bg-surface border border-app text-muted-app hover:text-app hover:bg-recessed flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-11 h-11 shrink-0 rounded-lg bg-surface border border-app text-muted-app hover:text-app hover:bg-recessed flex items-center justify-center transition-colors cursor-pointer"
                         title="Edit Voyage"
+                        aria-label={"Edit voyage on " + (s.vessel || "unnamed vessel")}
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => onDeleteVoyage(s.id)}
-                        className="w-8 h-8 rounded-lg bg-surface border border-app text-muted-app hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-11 h-11 shrink-0 rounded-lg bg-surface border border-app text-muted-app hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
                         title="Delete Voyage"
+                        aria-label={"Delete voyage on " + (s.vessel || "unnamed vessel")}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

@@ -124,7 +124,7 @@ export default function VoyageModal({
       ></div>
 
       {/* Dialog container - Bottom sheet on mobile, modal on desktop */}
-      <section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="relative z-10 flex w-full max-w-lg max-sm:max-h-[92vh] flex-col overflow-hidden border border-app bg-surface text-app shadow-2xl max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-2xl animate-fadeUp">
+      <section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="relative z-10 flex w-full max-w-lg max-sm:max-h-[92dvh] flex-col overflow-hidden border border-app bg-surface text-app shadow-2xl max-sm:rounded-t-3xl max-sm:rounded-b-none sm:rounded-2xl animate-fadeUp">
         {/* Mobile Pull Indicator Bar */}
         <div className="sm:hidden w-12 h-1.5 bg-[var(--app-border)] rounded-full mx-auto my-2.5 shrink-0"></div>
 
@@ -146,7 +146,7 @@ export default function VoyageModal({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto max-h-[70vh] space-y-4">
+        <div className="p-5 sm:p-6 overflow-y-auto max-h-[70dvh] space-y-4">
           {/* Quick-add templates */}
           <div className="flex flex-wrap gap-2">
             {[90, 180, 270, 365].map((days) => {

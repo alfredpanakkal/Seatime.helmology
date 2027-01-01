@@ -49,7 +49,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
               Review the applicable outside-India day threshold for each financial year.
             </p>
           </div>
-          <div className="card-surface border border-app rounded-2xl p-12 text-center text-muted-app shadow-sm flex flex-col items-center justify-center">
+          <div className="card-surface border border-app rounded-2xl p-6 sm:p-8 text-center text-muted-app shadow-sm flex flex-col items-center justify-center">
             <Shield className="w-12 h-12 text-muted-app mb-3 opacity-40 animate-pulse" />
             <h3 className="text-base font-semibold text-app">
               No sailing data available
@@ -105,7 +105,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         <div className="flex items-center gap-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 md:p-5 mt-4">
           <div className="text-2xl text-amber-400">📅</div>
           <div className="min-w-0">
-            <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">
+            <div className="text-xs text-muted-app font-bold uppercase tracking-wider mb-1">
               Last Date to Sail (CDC Sign-on)
             </div>
             <div className="text-sm md:text-base font-bold text-amber-400 font-mono">
@@ -119,7 +119,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         <div className="flex items-center gap-4 bg-[var(--app-light-accent)] border border-app rounded-2xl p-4 md:p-5 mt-4">
           <div className="text-2xl text-red-400">⛔</div>
           <div className="min-w-0">
-            <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">
+            <div className="text-xs text-muted-app font-bold uppercase tracking-wider mb-1">
               Deadline Passed
             </div>
             <div className="text-sm md:text-base font-bold text-red-400">
@@ -255,7 +255,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
 
             <div className="grid grid-cols-2 gap-4 md:gap-8 lg:gap-12 mb-6">
               <div>
-                <div className="text-[10px] lg:text-xs text-muted-app font-bold uppercase tracking-wider mb-1">
+                <div className="text-xs lg:text-sm text-muted-app font-bold uppercase tracking-wider mb-1">
                   Days Outside India
                 </div>
                 <div className="text-2xl md:text-3xl lg:text-4xl font-bold font-mono text-app">
@@ -269,7 +269,7 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] lg:text-xs text-muted-app font-bold uppercase tracking-wider mb-1">
+                <div className="text-xs lg:text-sm text-muted-app font-bold uppercase tracking-wider mb-1">
                   {isNRI ? "Surplus Days" : "Days Remaining"}
                 </div>
                 <div
