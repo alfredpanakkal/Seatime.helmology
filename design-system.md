@@ -99,3 +99,12 @@ Design changes must not alter calculation algorithms, voyage records, financial-
 ## 10. Verification
 
 Use `npm test`, `npm run lint` and `npm run build`. Run `npm run test:rules` when Firestore rules change. Check System/Light/Dark persistence, theme bootstrap, backup import, startup recovery, 404 rendering, reduced motion, keyboard focus and responsive layouts. Record any environment-dependent check that could not be run.
+
+ 
+## Simple and Advanced interface modes
+
+- The default interface mode is **Simple**. It keeps the dashboard and Sailing Log as the primary destinations and prioritises the active-contract calculator.
+- **Advanced** reveals the full navigation, dashboard quick actions, voyage-history panel and financial-year charting without changing the underlying page identifiers or calculation behaviour.
+- Store this presentation preference separately from voyage/profile data. It must never be included in the voyage backup schema or cloud backup payload.
+- Switching back to Simple from an advanced-only page returns the user to Dashboard; it must not clear, migrate or rewrite their voyage records.
+- Keep the mode selector keyboard-operable, visibly selected, and available at mobile and desktop widths.
