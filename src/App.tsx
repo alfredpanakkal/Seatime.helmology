@@ -1144,6 +1144,8 @@ export default function App() {
             );
           })}
 
+          {isAdvancedMode && (
+            <>
           <button
             ref={mobileMoreButtonRef}
             type="button"
@@ -1194,6 +1196,8 @@ export default function App() {
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </nav>
 
