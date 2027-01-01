@@ -129,10 +129,23 @@ const THEME_PRESET_KEY = "seafarer_theme_preset";
 const ACCESS_MODE_KEY = "seatime_access_mode";
 const LOCAL_UPDATED_AT_KEY = "seafarer_local_updated_at";
 const CLOUD_LAST_BACKUP_KEY = "seafarer_cloud_last_backup_at";
+const UI_MODE_KEY = "seatime_ui_mode";
+const SIMPLE_NAV_IDS = ["dashboard", "log"] as const;
 
 export default function App() {
   // Navigation State
   const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
+  const [uiMode, setUiMode] = useState<"simple" | "advanced">(() =>
+    safeGetLocalStorageItem(UI_MODE_KEY) === "advanced" ? "advanced" : "simple",
+  );
+  const isAdvancedMode = uiMode === "advanced";
+  const handleUiModeChange = (mode: "simple" | "advanced") => {
+    setUiMode(mode);
+    safeSetLocalStorageItem(UI_MODE_KEY, mode);
+    if (mode === "simple" && !SIMPLE_NAV_IDS.includes(currentPage as (typeof SIMPLE_NAV_IDS)[number])) {
+      setCurrentPage("dashboard");
+    }
+  };
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
   const mobileMoreButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -645,12 +658,17 @@ export default function App() {
   const activeProfile =
     profiles.find((p) => p.id === activeProfileId) || profiles[0];
   const computedFYData = computeAllFYData(sailings);
-  const mobilePrimaryItems = NAV_ITEMS.filter((item) =>
+  const visibleNavItems = isAdvancedMode
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) =>
+        SIMPLE_NAV_IDS.includes(item.id as (typeof SIMPLE_NAV_IDS)[number]),
+      );
+  const mobilePrimaryItems = visibleNavItems.filter((item) =>
     MOBILE_PRIMARY_NAV_IDS.includes(
       item.id as (typeof MOBILE_PRIMARY_NAV_IDS)[number],
     ),
   );
-  const mobileMoreItems = NAV_ITEMS.filter(
+  const mobileMoreItems = visibleNavItems.filter(
     (item) =>
       !MOBILE_PRIMARY_NAV_IDS.includes(
         item.id as (typeof MOBILE_PRIMARY_NAV_IDS)[number],
@@ -850,7 +868,7 @@ export default function App() {
           aria-label="Main navigation"
           className="flex-1 px-3 lg:px-4 space-y-1.5 overflow-x-hidden"
         >
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
@@ -973,6 +991,13 @@ export default function App() {
 
         {/* Render Active View */}
         <div className="flex-grow">
+          <div className="flex justify-end mb-3" aria-label="Interface complexity">
+            <div className="inline-flex items-center gap-1 rounded-xl border border-app bg-recessed p-1" role="group" aria-label="Interface mode">
+              <button type="button" onClick={() => handleUiModeChange("simple")} aria-pressed={!isAdvancedMode} className={`min-h-10 px-3 rounded-lg text-xs font-semibold transition-colors ${!isAdvancedMode ? "bg-surface text-app shadow-sm" : "text-muted-app hover:text-app"}`}>Simple</button>
+              <button type="button" onClick={() => handleUiModeChange("advanced")} aria-pressed={isAdvancedMode} className={`min-h-10 px-3 rounded-lg text-xs font-semibold transition-colors ${isAdvancedMode ? "bg-surface text-app shadow-sm" : "text-muted-app hover:text-app"}`}>Advanced</button>
+            </div>
+          </div>
+
           {currentPage === "dashboard" && (
             <Dashboard
               cloudAccount={cloudAccount}
@@ -985,7 +1010,7 @@ export default function App() {
                 setIsVoyageModalOpen(true);
               }}
               onOpenCloudModal={() => setIsCloudModalOpen(true)}
-              
+              advancedMode={isAdvancedMode}
             />
           )}
 
