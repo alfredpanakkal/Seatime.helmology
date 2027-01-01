@@ -540,12 +540,12 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
   }
 
   /* Sea-time statistics should share the first viewport where their labels allow. */
-  #page-sea .grid.grid-cols-1.sm\\:grid-cols-3 {
+  #page-sea .grid.grid-cols-1.sm\:grid-cols-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
   }
 
-  #page-sea .grid.grid-cols-1.sm\\:grid-cols-3 > .card-surface {
+  #page-sea .grid.grid-cols-1.sm\:grid-cols-3 > .card-surface {
     min-width: 0;
     padding: 0.75rem;
   }
