@@ -316,6 +316,10 @@
         margin-top: 2rem !important; padding-top: 1rem;
         border-top: 1px solid var(--app-border, #dbe3ea); font-size: .85rem !important;
       }
+      /* Keep long-form guides and FAQs on desktop; mobile stays calculator-first. */
+      @media (max-width: 767px) {
+        .seo-guide { display: none; }
+      }
       @media (max-width: 640px) {
         .seo-guide { padding-inline: 1rem; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
         .seo-guide h2 { font-size: 1.15rem; }
