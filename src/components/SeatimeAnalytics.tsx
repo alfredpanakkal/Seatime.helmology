@@ -71,7 +71,7 @@ export default function SeatimeAnalytics({
               Comprehensive analysis of your time at sea.
             </p>
           </div>
-          <div className="card-surface border border-app rounded-2xl p-12 text-center text-muted-app shadow-sm">
+          <div className="card-surface border border-app rounded-2xl p-6 sm:p-8 text-center text-muted-app shadow-sm">
             <div className="text-4xl mb-3 opacity-40">⏱</div>
             <h3 className="text-base font-semibold text-app">
               No sailing data available

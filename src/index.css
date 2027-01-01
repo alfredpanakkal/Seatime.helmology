@@ -476,3 +476,40 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
   }
   nav[aria-label="Primary navigation"] button span { font-size: 0.75rem; line-height: 1rem; }
 }
+
+
+/* Compact mobile treatment for secondary data and reporting screens. */
+@media (max-width: 639px) {
+  #page-nri .card-surface,
+  #page-fy .card-surface,
+  #page-sea .card-surface {
+    border-radius: 0.75rem;
+  }
+
+  #page-nri .grid.grid-cols-2 { gap: 0.75rem; }
+  #page-nri .card-surface.rounded-3xl { padding: 1rem; }
+  #page-fy .card-surface.rounded-2xl { padding: 1rem; }
+  #page-sea .card-surface.rounded-2xl { padding: 1rem; }
+
+  #page-fy .overflow-x-auto,
+  #page-nri .overflow-x-auto,
+  #page-sea .overflow-x-auto {
+    max-width: 100%;
+  }
+
+  #page-fy table,
+  #page-nri table,
+  #page-sea table {
+    font-size: 0.75rem;
+  }
+
+  #page-fy th,
+  #page-nri th,
+  #page-sea th {
+    white-space: nowrap;
+  }
+
+  #page-sea canvas {
+    max-width: 100%;
+  }
+}

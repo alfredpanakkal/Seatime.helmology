@@ -146,7 +146,7 @@ export default function VoyageModal({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto max-h-[70vh] space-y-4">
+        <div className="p-5 sm:p-6 overflow-y-auto max-h-[70dvh] space-y-4">
           {/* Quick-add templates */}
           <div className="flex flex-wrap gap-2">
             {[90, 180, 270, 365].map((days) => {

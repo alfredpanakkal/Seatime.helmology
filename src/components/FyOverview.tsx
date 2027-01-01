@@ -46,7 +46,7 @@ export default function FyOverview({
               Non-Resident Indian compliance across all financial years.
             </p>
           </div>
-          <div className="card-surface border border-app rounded-2xl p-12 text-center text-muted-app shadow-sm flex flex-col items-center justify-center">
+          <div className="card-surface border border-app rounded-2xl p-6 sm:p-8 text-center text-muted-app shadow-sm flex flex-col items-center justify-center">
             <BarChart3 className="w-12 h-12 text-muted-app mb-3 opacity-40 animate-pulse" />
             <h3 className="text-base font-semibold text-app">
               No data available
@@ -300,7 +300,7 @@ export default function FyOverview({
                   {/* Salary block inside collapsible card */}
                   {totalUSD > 0 && (
                     <div className="border-t border-app pt-5 mt-5">
-                      <div className="text-[10px] font-bold text-muted-app uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                      <div className="text-xs font-bold text-muted-app uppercase tracking-wider mb-3 flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5 text-muted-app" />
                         Financial &amp; Tax Report
                       </div>
@@ -330,7 +330,7 @@ export default function FyOverview({
                         {!isNRI && (
                           <div className="flex gap-4 border-t border-app md:border-t-0 pt-3 md:pt-0">
                             <div>
-                              <div className="text-[10px] text-muted-app font-bold uppercase tracking-wider mb-0.5">
+                              <div className="text-xs text-muted-app font-bold uppercase tracking-wider mb-0.5">
                                 Tax Due
                               </div>
                               <div className="text-sm font-bold font-mono text-rose-700">
@@ -338,7 +338,7 @@ export default function FyOverview({
                               </div>
                             </div>
                             <div>
-                              <div className="text-[10px] text-muted-app font-bold uppercase tracking-wider mb-0.5">
+                              <div className="text-xs text-muted-app font-bold uppercase tracking-wider mb-0.5">
                                 Net Take-Home
                               </div>
                               <div className="text-sm font-bold font-mono text-[var(--app-link)]">

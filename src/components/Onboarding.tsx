@@ -119,7 +119,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 <span>General NRI / Expat</span>
               </button>
             </div>
-            <p className="text-[11px] text-muted-app leading-relaxed px-1">
+            <p className="text-xs text-muted-app leading-relaxed px-1">
               {userType === "seafarer"
                 ? "Ideal for Merchant Navy, Cruise Ships, and offshore crew calculating CDC or Passport-based seatime."
                 : "Ideal for land-based expats and general NRIs tracking global stays and Indian tax residency."}
@@ -233,7 +233,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-muted-app">
+          <div className="flex items-center justify-center gap-2 pt-2 text-xs text-muted-app">
             <Shield className="w-3.5 h-3.5 text-[var(--app-link)]" />
             <span>
               Voyage records are stored locally on this device
