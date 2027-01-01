@@ -25,3 +25,20 @@ test("voyage sheet uses the dynamic mobile viewport height", () => {
   const modal = read("../src/components/VoyageModal.tsx");
   assert.match(modal, /max-sm:max-h-\[92dvh\]/);
 });
+
+ 
+test("simple-first mode persists and limits navigation without changing page identifiers", () => {
+  const app = read("../src/App.tsx");
+  assert.match(app, /const UI_MODE_KEY = "seatime_ui_mode"/);
+  assert.match(app, /safeGetLocalStorageItem\(UI_MODE_KEY\) === "advanced" \? "advanced" : "simple"/);
+  assert.match(app, /safeSetLocalStorageItem\(UI_MODE_KEY, mode\)/);
+  assert.match(app, /const SIMPLE_NAV_IDS = \["dashboard", "log"\] as const/);
+  assert.match(app, /const visibleNavItems = isAdvancedMode\s*\? NAV_ITEMS/);
+  assert.match(app, /aria-label="Interface mode"/);
+});
+test("dashboard keeps the contract calculator in simple mode and hides secondary quick links", () => {
+  const dashboard = read("../src/components/Dashboard.tsx");
+  assert.match(dashboard, /advancedMode\?: boolean/);
+  assert.match(dashboard, /\{advancedMode && <div[\s\S]*?dashboard-actions/);
+  assert.match(dashboard, /<ActiveContractTracker fyData=\{Object\.values\(fyData\)\} \/>/);
+});
