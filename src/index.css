@@ -513,3 +513,76 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
     max-width: 100%;
   }
 }
+
+
+/* Mobile UX follow-up: compact information density without changing desktop layouts. */
+@media (max-width: 639px) {
+  /* Keep working views concise: reduce oversized outer panels and repeated card padding. */
+  .page:not(#page-dashboard) .card-surface,
+  .page:not(#page-dashboard) .app-card {
+    padding: 0.875rem;
+    border-radius: 0.75rem;
+  }
+
+  /* Preserve deliberate spacing around the main page heading and primary workflow. */
+  .page:not(#page-dashboard) .page-header {
+    margin-bottom: 0.875rem;
+  }
+
+  #page-nri .grid.grid-cols-2 {
+    gap: 0.625rem;
+  }
+
+  #page-nri .card-surface.rounded-3xl,
+  #page-fy .card-surface.rounded-2xl,
+  #page-sea .card-surface.rounded-2xl {
+    padding: 0.875rem;
+  }
+
+  /* Sea-time statistics should share the first viewport where their labels allow. */
+  #page-sea .grid.grid-cols-1.sm\\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  #page-sea .grid.grid-cols-1.sm\\:grid-cols-3 > .card-surface {
+    min-width: 0;
+    padding: 0.75rem;
+  }
+
+  /* Dashboard: tighten the main summary and grouped secondary information. */
+  .dashboard-metrics {
+    gap: 0.625rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-nri-panel,
+  .dashboard-contract-panel,
+  .dashboard-ledger,
+  .dashboard-chart {
+    padding: 0.875rem;
+  }
+
+  .dashboard-contract-panel {
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-stat {
+    min-height: 88px;
+    padding: 0.75rem;
+  }
+
+  .dashboard-data-grid {
+    gap: 0.625rem;
+  }
+
+  /* Voyage summaries remain easy to tap but take less vertical space. */
+  #page-log .card-surface {
+    padding: 0.875rem;
+  }
+
+  /* Tax result panels are compact while input controls retain 44px targets. */
+  #page-tax .card-surface {
+    padding: 0.875rem;
+  }
+}
