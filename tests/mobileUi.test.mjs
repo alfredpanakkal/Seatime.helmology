@@ -42,3 +42,8 @@ test("dashboard keeps the contract calculator in simple mode and hides secondary
   assert.match(dashboard, /\{advancedMode && <div[\s\S]*?dashboard-actions/);
   assert.match(dashboard, /<ActiveContractTracker fyData=\{Object\.values\(fyData\)\} \/>/);
 });
+
+test("simple mode does not show an empty More navigation control", () => {
+  const app = read("../src/App.tsx");
+  assert.match(app, /\{isAdvancedMode && \(\s*<>[\s\S]*?aria-label="More navigation"/);
+});
