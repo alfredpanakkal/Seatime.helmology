@@ -47,3 +47,11 @@ test("simple mode does not show an empty More navigation control", () => {
   const app = read("../src/App.tsx");
   assert.match(app, /\{isAdvancedMode && \(\s*<>[\s\S]*?aria-label="More navigation"/);
 });
+
+test("simple contract calculator hides NRI-specific advanced controls", () => {
+  const tracker = read("../src/components/ActiveContractTracker.tsx");
+  assert.match(tracker, /advancedMode\?: boolean/);
+  assert.match(tracker, /Active Contract Calculator/);
+  assert.match(tracker, /\{advancedMode && \([\s\S]*?nri-target-days/);
+  assert.match(tracker, /\{advancedMode && \([\s\S]*?NRI target estimate/);
+});
