@@ -55,6 +55,7 @@ interface DashboardProps {
   onOpenVoyageModal: () => void;
   onOpenCloudModal?: () => void;
   cloudAccount?: { email: string; name: string } | null;
+  advancedMode?: boolean;
 }
 
 export default function Dashboard({
@@ -65,6 +66,7 @@ export default function Dashboard({
   onOpenVoyageModal,
   onOpenCloudModal,
   cloudAccount,
+  advancedMode = false,
 }: DashboardProps) {
   const theme = useAppTheme();
   const chartRef = useRef<HTMLCanvasElement | null>(null);
@@ -373,7 +375,7 @@ export default function Dashboard({
         </section>
 
         {/* Quick actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-5 lg:mb-6 dashboard-actions">
+        {advancedMode && <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mb-5 lg:mb-6 dashboard-actions">
           <button
             onClick={onOpenVoyageModal}
             className="btn-primary-cta min-h-11 w-full px-3 lg:px-4 lg:py-4 font-semibold text-xs lg:text-sm dashboard-action dashboard-action--primary"
@@ -401,9 +403,13 @@ export default function Dashboard({
           </button>
         </div>
 
+        }
+
         {/* Active Contract & NRI Target Predictor */}
         <ActiveContractTracker fyData={Object.values(fyData)} />
 
+        {advancedMode && (
+          <>
         {/* Layout Sections: Recent voyages & Chart */}
         <section
           aria-label="Voyage activity and financial-year history"
@@ -503,6 +509,8 @@ export default function Dashboard({
             </div>
           </section>
         </section>
+          </>
+        )}
       </div>
     </div>
   );
