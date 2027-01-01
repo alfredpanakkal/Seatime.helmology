@@ -6,6 +6,7 @@ import { Ship, Calendar, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ActiveContractTrackerProps {
   fyData: FYData[];
+  advancedMode?: boolean;
 }
 
 function toLocalDateInputValue(date: Date): string {
@@ -15,7 +16,7 @@ function toLocalDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export default function ActiveContractTracker({ fyData }: ActiveContractTrackerProps) {
+export default function ActiveContractTracker({ fyData, advancedMode = false }: ActiveContractTrackerProps) {
   const now = new Date();
   const todayStr = toLocalDateInputValue(now);
   const currentFYYear = fyFromDate(now);
@@ -84,11 +85,13 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
             <span className="w-1 h-5 bg-[var(--app-primary)] rounded-sm"></span>
             <h2 className="text-xl font-bold text-app flex items-center gap-2">
               <Ship className="w-5 h-5 text-[var(--app-primary)]" />
-              Active Contract &amp; NRI Target Predictor
+              {advancedMode ? "Active Contract & NRI Target Predictor" : "Active Contract Calculator"}
             </h2>
           </div>
           <p className="text-xs text-muted-app">
-            Estimate when your selected {targetNRIDays}-day NRI target aligns with the planned contract dates. This is a planning estimate, not a tax-status determination.
+            {advancedMode
+              ? `Estimate when your selected ${targetNRIDays}-day NRI target aligns with the planned contract dates. This is a planning estimate, not a tax-status determination.`
+              : "Enter your sign-on date and contract duration to estimate your sign-off date."}
           </p>
         </div>
 
@@ -129,6 +132,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
           </select>
         </div>
 
+        {advancedMode && (
         <div>
           <label htmlFor="nri-target-days" className="block text-xs font-semibold text-muted-app mb-1">NRI target days in FY</label>
           <select
@@ -142,6 +146,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
             <option value={120}>120 Days (High Income &gt; ₹15 Lakh Rule)</option>
           </select>
         </div>
+        )}
 
       </div>
 
@@ -181,6 +186,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
         </div>
 
         {/* NRI Milestone Predictor Card */}
+{advancedMode && (
         <div className="bg-surface border border-app rounded-xl p-4 flex flex-col justify-between text-app">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
@@ -219,6 +225,7 @@ export default function ActiveContractTracker({ fyData }: ActiveContractTrackerP
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );
