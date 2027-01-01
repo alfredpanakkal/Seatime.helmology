@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+test("mobile page gutters are not duplicated by the global page shell", () => {
+  const css = read("../src/index.css");
+  assert.match(css, /\.page:not\(#page-dashboard\)\s*\{[^}]*padding:\s*0;/s);
+  assert.match(css, /\.dashboard-metrics\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.dashboard-nri-panel\s*\{\s*grid-column:\s*1\s*\/\s*-1/);
+});
+test("mobile navigation has four primary destinations plus More", () => {
+  const app = read("../src/App.tsx");
+  const ids = app.slice(app.indexOf("const MOBILE_PRIMARY_NAV_IDS"), app.indexOf("interface ErrorBoundaryProps"));
+  assert.equal((ids.match(/"dashboard"|"log"|"nri"|"sea"/g) || []).length, 4);
+  assert.doesNotMatch(ids, /"tax"/);
+  assert.match(app, /text-xs font-medium tracking-tight/);
+});
+test("Sailing Log row actions have accessible names and 44px targets", () => {
+  const log = read("../src/components/SailingLog.tsx");
+  assert.match(log, /w-11 h-11 shrink-0[\s\S]*?aria-label=/);
+  assert.match(log, /aria-label=\{"Edit voyage/);
+  assert.match(log, /aria-label=\{"Delete voyage/);
+});
+test("voyage sheet uses the dynamic mobile viewport height", () => {
+  const modal = read("../src/components/VoyageModal.tsx");
+  assert.match(modal, /max-sm:max-h-\[92dvh\]/);
+});

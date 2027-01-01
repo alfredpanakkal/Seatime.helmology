@@ -68,10 +68,12 @@ Use green for brand actions, links and selected navigation. Keep amber for warni
 
 ## 6. Responsive behaviour
 
-- Phones: 320–430px, single-column content, safe-area-aware bottom navigation and contained table scrolling.
+- Phones: 320–430px, compact content with a single consistent 16px page gutter, safe-area-aware bottom navigation and contained table scrolling.
+- The mobile bottom bar shows four primary destinations plus More (five visible controls); secondary destinations remain accessible from More.
+- The dashboard uses a full-width NRI summary with a two-column grid for supporting metrics where content permits.
 - Tablets: 768–1023px, collapse multi-column content in a logical reading order.
 - Desktop: 1024px and wider, retain the sidebar and readable content width.
-- Test 320px, 360px, 390px, 768px, 1024px and 1440px viewports.
+- Test 320px, 360px, 390px, 430px, 768px, 1024px and 1440px viewports.
 - Browser zoom and the font-scale control must remain usable.
 
 ## 7. Accessibility and motion

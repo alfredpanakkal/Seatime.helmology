@@ -63,7 +63,6 @@ const MOBILE_PRIMARY_NAV_IDS = [
   "log",
   "nri",
   "sea",
-  "tax",
 ] as const;
 
 interface ErrorBoundaryProps {
@@ -1091,7 +1090,7 @@ export default function App() {
               mobileMoreButtonRef.current?.focus();
             }
           }}
-          className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-[calc(4rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-around px-1 pb-[env(safe-area-inset-bottom)] border-t border-app bg-surface text-app"
+          className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md h-[calc(4.25rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-around gap-0.5 px-1 pb-[env(safe-area-inset-bottom)] border-t border-app bg-surface text-app"
         >
           {mobilePrimaryItems.map((item) => {
             const Icon = item.icon;
@@ -1113,7 +1112,7 @@ export default function App() {
                 }`}
               >
                 <Icon className="h-5 w-5" strokeWidth={2.2} />
-                <span className="text-[10px] tracking-tight truncate max-w-full px-0.5">
+                <span className="text-xs font-medium tracking-tight truncate max-w-full px-0.5">
                   {item.shortLabel}
                 </span>
               </button>
@@ -1135,7 +1134,7 @@ export default function App() {
             }`}
           >
             <MoreHorizontal className="h-5 w-5" strokeWidth={2.2} />
-            <span className="text-[10px] tracking-tight">More</span>
+            <span className="text-xs font-medium tracking-tight">More</span>
           </button>
 
           {isMobileMoreOpen && (
