@@ -406,7 +406,7 @@ export default function Dashboard({
         }
 
         {/* Active Contract & NRI Target Predictor */}
-        <ActiveContractTracker fyData={Object.values(fyData)} />
+        <ActiveContractTracker fyData={Object.values(fyData)} advancedMode={advancedMode} />
 
         {advancedMode && (
           <>
