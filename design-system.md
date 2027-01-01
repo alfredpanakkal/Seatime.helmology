@@ -108,3 +108,15 @@ Use `npm test`, `npm run lint` and `npm run build`. Run `npm run test:rules` whe
 - Store this presentation preference separately from voyage/profile data. It must never be included in the voyage backup schema or cloud backup payload.
 - Switching back to Simple from an advanced-only page returns the user to Dashboard; it must not clear, migrate or rewrite their voyage records.
 - Keep the mode selector keyboard-operable, visibly selected, and available at mobile and desktop widths.
+
+
+## 11. Mobile-first content and density rules
+
+- Mobile working views are calculator-first: hide the long-form homepage SEO guide, article collection and FAQ block below the application at widths below 768px. Keep dedicated guide URLs intact and retain the long-form guide on desktop.
+- Do not hide essential calculator instructions, validation, legal/tax disclaimers or contextual warnings. Those belong beside the relevant input or result.
+- Use compact mobile card padding (normally 12–16px) and tighter section gaps. Apply exceptions where a complex form or result needs additional breathing room.
+- Group related metrics into compact grids when labels remain readable. Avoid forcing three narrow columns on small phones; use two columns where that improves scanning.
+- Keep primary calculator inputs, action and result in one clear workflow. Secondary details may follow, but do not add nested menus for simple choices.
+- Preserve minimum 44px interactive targets even when surrounding cards are reduced.
+- Simple/Advanced controls and responsive content visibility are independent: Advanced must not restore long-form articles or FAQs on mobile.
+- Desktop retains educational content and detailed reading areas; do not remove dedicated guide routes or their content as part of mobile simplification.
