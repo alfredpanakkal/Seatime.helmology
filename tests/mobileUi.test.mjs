@@ -55,3 +55,21 @@ test("simple contract calculator hides NRI-specific advanced controls", () => {
   assert.match(tracker, /\{advancedMode && \([\s\S]*?nri-target-days/);
   assert.match(tracker, /\{advancedMode && \([\s\S]*?NRI target estimate/);
 });
+
+
+test("mobile hides long-form SEO guides and FAQs while retaining desktop content", () => {
+  const html = read("../index.html");
+  assert.match(html, /\.seo-guide\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(html, /@media\s*\(max-width:\s*767px\)/);
+  assert.match(html, /Guides for Indian seafarers/);
+  assert.match(html, /Frequently asked questions/);
+  assert.match(html, /\/guides\/indian-nri-day-count-for-seafarers\//);
+});
+
+test("mobile card density is reduced without shrinking accessible controls", () => {
+  const css = read("../src/index.css");
+  assert.match(css, /Mobile UX follow-up: compact information density/);
+  assert.match(css, /\.page:not\(#page-dashboard\) \.card-surface,[\s\S]*?padding:\s*0\.875rem/);
+  assert.match(css, /\.dashboard-stat\s*\{\s*min-height:\s*88px;\s*padding:\s*0\.75rem/);
+  assert.match(css, /min-height:\s*44px/);
+});
