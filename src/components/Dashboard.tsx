@@ -408,7 +408,6 @@ export default function Dashboard({
         {/* Active Contract & NRI Target Predictor */}
         <ActiveContractTracker fyData={Object.values(fyData)} advancedMode={advancedMode} />
 
-        <>
         {/* Recent voyages stay visible in Simple mode; the chart remains an advanced detail. */}
         <section
           aria-label="Voyage activity and financial-year history"
@@ -509,7 +508,6 @@ export default function Dashboard({
           </section>
           )}
         </section>
-          </>
       </div>
     </div>
   );
