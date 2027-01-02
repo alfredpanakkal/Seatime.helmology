@@ -18,3 +18,17 @@ test("tablet and narrow-phone breakpoints have deliberate spacing", () => {
   assert.match(css, /@media \(min-width:\s*640px\) and \(max-width:\s*1023px\)/);
   assert.match(css, /@media \(max-width:\s*359px\)/);
 });
+
+test("simple dashboard keeps recent voyages visible while advanced chart stays gated", () => {
+  const dashboard = readFileSync(new URL("../src/components/Dashboard.tsx", import.meta.url), "utf8");
+  assert.match(dashboard, /Recent voyages stay visible in Simple mode/);
+  assert.match(dashboard, /\{advancedMode && \(/);
+  assert.match(dashboard, /advancedMode \? "lg:col-span-5" : "lg:col-span-12"/);
+});
+
+test("NRI progress ring is compact on phones", () => {
+  const nri = readFileSync(new URL("../src/components/NriStatus.tsx", import.meta.url), "utf8");
+  assert.match(nri, /nri-progress-card/);
+  assert.match(nri, /nri-progress-ring/);
+  assert.match(css, /#page-nri \.nri-progress-ring\s*\{[^}]*width:\s*8\.5rem/s);
+});
