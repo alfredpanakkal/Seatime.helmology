@@ -484,7 +484,6 @@ export default function Dashboard({
           </div>
 
           {advancedMode && (
-          {/* Bar Chart (Right / Bento Wide) */}
           <section aria-labelledby="fy-summary-heading" className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0 dashboard-chart">
             <h2 id="fy-summary-heading" className="text-sm font-semibold text-app mb-3 lg:mb-5">
               Outside-India days by financial year
@@ -511,7 +510,6 @@ export default function Dashboard({
           )}
         </section>
           </>
-        )}
       </div>
     </div>
   );
