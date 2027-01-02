@@ -586,3 +586,98 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
     padding: 0.875rem;
   }
 }
+
+/* Responsive composition: retain the existing visual language while prioritising
+   the working task on phones and using available width on tablets. */
+@media (max-width: 767px) {
+  .page:not(#page-dashboard) > .max-w-7xl {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 1rem;
+    padding-top: 1rem;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .page:not(#page-dashboard) .page-header h1 {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .page:not(#page-dashboard) .page-header p {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  /* Keep primary working controls together; allow labels and inputs to wrap. */
+  #page-log input,
+  #page-log select,
+  #page-tax input,
+  #page-tax select,
+  #page-nri input,
+  #page-nri select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #page-log .grid,
+  #page-tax .grid,
+  #page-nri .grid {
+    min-width: 0;
+  }
+
+  #page-log .overflow-x-auto,
+  #page-tax .overflow-x-auto,
+  #page-fy .overflow-x-auto,
+  #page-sea .overflow-x-auto {
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  /* Long explanatory content follows the calculator, not competing with it. */
+  #page-nri details,
+  #page-tax details {
+    margin-top: 0.75rem;
+  }
+
+  #page-nri details summary,
+  #page-tax details summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+
+  #page-sea canvas {
+    max-height: 13rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .page:not(#page-dashboard) > .max-w-7xl {
+    padding-inline: 1.5rem;
+  }
+
+  #page-nri .grid.grid-cols-2,
+  #page-fy .grid.grid-cols-1,
+  #page-sea .grid.grid-cols-1 {
+    gap: 1rem;
+  }
+
+  #page-sea canvas {
+    max-height: 17rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .page:not(#page-dashboard) > .max-w-7xl {
+    padding-inline: 0.75rem;
+  }
+
+  .dashboard-stat {
+    padding: 0.625rem;
+  }
+
+  .dashboard-stat > p:nth-child(2) {
+    font-size: 1.25rem;
+  }
+}
