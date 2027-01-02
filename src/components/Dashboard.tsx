@@ -408,15 +408,13 @@ export default function Dashboard({
         {/* Active Contract & NRI Target Predictor */}
         <ActiveContractTracker fyData={Object.values(fyData)} advancedMode={advancedMode} />
 
-        {advancedMode && (
-          <>
-        {/* Layout Sections: Recent voyages & Chart */}
+        {/* Recent voyages stay visible in Simple mode; the chart remains an advanced detail. */}
         <section
           aria-label="Voyage activity and financial-year history"
           className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6"
         >
           {/* Recent voyages */}
-          <div className="lg:col-span-5 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0 dashboard-ledger">
+          <div className={`${advancedMode ? "lg:col-span-5" : "lg:col-span-12"} card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0 dashboard-ledger`}>
             <div className="flex justify-between items-center mb-3 lg:mb-5">
               <h2 id="recent-voyages-heading" className="text-sm font-semibold text-app">
                 Recent voyages
@@ -484,7 +482,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          {/* Bar Chart (Right / Bento Wide) */}
+          {advancedMode && (
           <section aria-labelledby="fy-summary-heading" className="lg:col-span-7 card-surface rounded-2xl p-4 lg:p-6 flex flex-col justify-between min-w-0 dashboard-chart">
             <h2 id="fy-summary-heading" className="text-sm font-semibold text-app mb-3 lg:mb-5">
               Outside-India days by financial year
@@ -508,9 +506,8 @@ export default function Dashboard({
               )}
             </div>
           </section>
+          )}
         </section>
-          </>
-        )}
       </div>
     </div>
   );
