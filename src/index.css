@@ -753,7 +753,7 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
     margin-bottom: 0.875rem;
   }
 
-  .dashboard-contract-panel .grid.grid-cols-1.lg\\:grid-cols-3 {
+  .dashboard-contract-panel > .grid {
     gap: 0.625rem;
     margin-bottom: 0;
   }
@@ -762,7 +762,7 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
     padding: 0.875rem;
   }
 
-  .dashboard-ledger .max-h-\\[200px\\] {
+  .dashboard-ledger > div:last-child {
     max-height: none;
   }
 
