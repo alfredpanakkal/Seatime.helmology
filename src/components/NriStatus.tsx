@@ -188,10 +188,10 @@ export default function NriStatus({ sailings, fyData }: NriStatusProps) {
         </div>
 
         {/* Circular Progress Ring Card */}
-        <div className="card-surface border border-app rounded-3xl p-6 md:p-8 mb-6 lg:mb-8 shadow-sm text-center flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-12">
+        <div className="nri-progress-card card-surface border border-app rounded-3xl p-6 md:p-8 mb-6 lg:mb-8 shadow-sm text-center flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-12">
           {/* Ring Side */}
           <div className="flex flex-col items-center">
-            <div className="relative w-52 h-52 md:w-60 md:h-60 mx-auto mb-4">
+            <div className="nri-progress-ring relative w-52 h-52 md:w-60 md:h-60 mx-auto mb-4">
               <svg
                 viewBox="0 0 220 220"
                 className="w-full h-full transform -rotate-90"
