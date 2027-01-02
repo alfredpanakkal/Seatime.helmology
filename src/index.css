@@ -681,3 +681,117 @@ nav[aria-label="Primary navigation"] button[aria-current="page"]::before {
     font-size: 1.25rem;
   }
 }
+
+
+/* Prototype-aligned mobile information hierarchy. */
+@media (max-width: 639px) {
+  /* Keep the NRI result and its supporting figures in one compact first-view panel. */
+  #page-nri .nri-progress-card {
+    align-items: stretch;
+    gap: 0.75rem;
+    text-align: left;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  #page-nri .nri-progress-ring {
+    width: 8.5rem;
+    height: 8.5rem;
+    margin: 0 auto 0.25rem;
+  }
+
+  #page-nri .nri-progress-ring + div {
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  #page-nri .nri-progress-card > div:last-child {
+    max-width: none;
+    border-top: 1px solid var(--app-border);
+    border-left: 0;
+    padding: 0.75rem 0 0;
+  }
+
+  #page-nri .nri-progress-card > div:last-child > div:nth-child(2) {
+    margin-bottom: 0.75rem;
+  }
+
+  /* Dashboard summary values and contract controls use a denser mobile rhythm. */
+  .dashboard-heading {
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+  }
+
+  .dashboard-nri-panel {
+    padding: 1rem;
+  }
+
+  .dashboard-nri-panel > div:first-child {
+    margin-bottom: 0.75rem;
+  }
+
+  .dashboard-contract-panel {
+    padding: 1rem;
+  }
+
+  .dashboard-contract-heading {
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-contract-heading h2 {
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+
+  .dashboard-contract-fields {
+    padding: 0.75rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .dashboard-contract-panel .grid.grid-cols-1.lg\\:grid-cols-3 {
+    gap: 0.625rem;
+    margin-bottom: 0;
+  }
+
+  .dashboard-ledger {
+    padding: 0.875rem;
+  }
+
+  .dashboard-ledger .max-h-\\[200px\\] {
+    max-height: none;
+  }
+
+  #page-log #log-stats {
+    gap: 0.625rem;
+    margin-bottom: 0.875rem;
+  }
+
+  #page-log #log-stats > div {
+    padding: 0.75rem;
+    gap: 0.25rem;
+  }
+
+  #page-log #log-stats > div > div:first-child {
+    display: none;
+  }
+
+  #page-log .page-header {
+    margin-bottom: 0.875rem;
+  }
+
+  #page-fy .page-header,
+  #page-sea .page-header,
+  #page-tax .page-header {
+    margin-bottom: 0.875rem;
+  }
+
+  #page-tax details,
+  #page-nri details {
+    padding: 0.875rem;
+  }
+}
